@@ -1,0 +1,9 @@
+Nom_du_POI,Categories_de_POI,Latitude,Longitude,Adresse_postale,Code_postal_et_commune,Periodes_regroupees,Covid19_periodes_d_ouvertures_confirmees,Createur_de_la_donnee,SIT_diffuseur,Date_de_mise_a_jour,Contacts_du_POI,Classements_du_POI,Description,URI_ID_du_POI
+[TEST] Concert jazz au port,https://www.datatourisme.fr/ontology/core#Concert|EntertainmentAndEvent,43.2951,5.3740,Quai du Port,13002#Marseille,2026-12-18<>2026-12-18 20:30,,OT,SIT,2026-12-10,#https://exemple.test/jazz,,Soirée jazz. Entrée libre.,https://data.datatourisme.fr/test/1
+[TEST] Exposition photo,Exhibition|CulturalEvent,48.8606,2.3376,Rue de Rivoli,75001#Paris,2026-11-01<>2027-02-28,,OT,SIT,2026-12-10,,,Une exposition de photographies contemporaines.,https://data.datatourisme.fr/test/2
+[TEST] Atelier enfants Noël,EntertainmentAndEvent,45.7600,4.8400,Place Bellecour,69002#Lyon,2026-12-19 14:00<>2026-12-19 16:00|2026-12-20 14:00<>2026-12-20 16:00,,OT,SIT,2026-12-10,,,"Atelier créatif pour les enfants dès 4 ans, gratuit.",https://data.datatourisme.fr/test/3
+[TEST] Marché de Noël,SaleEvent,48.5820,7.7500,Place Kléber,67000#Strasbourg,2026-11-27<>2026-12-24,,OT,SIT,2026-12-10,,,Marché traditionnel.,https://data.datatourisme.fr/test/4
+[TEST] Événement passé,Concert,44.8400,-0.5800,Cours,33000#Bordeaux,2026-01-10<>2026-01-10,,OT,SIT,2026-12-10,,,Passé.,https://data.datatourisme.fr/test/5
+[TEST] Hors zone,Concert,45.1885,5.7245,Rue,38000#Grenoble,2026-12-20<>2026-12-20,,OT,SIT,2026-12-10,,,Grenoble n'est pas dans le top 10.,https://data.datatourisme.fr/test/6
+[TEST] Concert jazz au port,Concert,43.2951,5.3740,Quai du Port,13002#Marseille,2026-12-18<>2026-12-18 20:30,,OT2,SIT2,2026-12-10,,,Doublon.,https://data.datatourisme.fr/test/7
+[TEST] Visite guidée du Capitole,Visit,43.6045,1.4440,Place du Capitole,31000#Toulouse,2026-12-17 10:00,,OT,SIT,2026-12-10,,,Visite contemporaine du patrimoine.,https://data.datatourisme.fr/test/8

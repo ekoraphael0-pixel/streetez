@@ -1,0 +1,36 @@
+name: Collecte des sorties
+
+on:
+  schedule:
+    - cron: "17 3,9,15,21 * * *"   # 4 fois par jour (heures UTC)
+  workflow_dispatch: {}            # bouton "Run workflow" pour lancer à la main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collecte
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Collecte
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optionnel
+          MAX_LLM_CALLS: "400"
+        run: python -m collector.main
+      - name: Publication des données
+        run: |
+          git config user.name "collecteur-bot"
+          git config user.email "collecteur-bot@users.noreply.github.com"
+          git add docs/data
+          git diff --cached --quiet || git commit -m "Collecte $(date -u +'%Y-%m-%d %H:%M')"
+          git push
