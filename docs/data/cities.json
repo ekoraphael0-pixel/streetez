@@ -1,0 +1,57 @@
+{
+ "updated_at": "2026-12-21T17:32+01:00",
+ "llm": false,
+ "llm_calls": 0,
+ "cities": [
+  {
+   "slug": "paris",
+   "name": "Paris",
+   "count": 2
+  },
+  {
+   "slug": "marseille",
+   "name": "Marseille",
+   "count": 381
+  },
+  {
+   "slug": "lyon",
+   "name": "Lyon",
+   "count": 1
+  },
+  {
+   "slug": "toulouse",
+   "name": "Toulouse",
+   "count": 233
+  },
+  {
+   "slug": "nice",
+   "name": "Nice",
+   "count": 0
+  },
+  {
+   "slug": "nantes",
+   "name": "Nantes",
+   "count": 3
+  },
+  {
+   "slug": "montpellier",
+   "name": "Montpellier",
+   "count": 291
+  },
+  {
+   "slug": "strasbourg",
+   "name": "Strasbourg",
+   "count": 0
+  },
+  {
+   "slug": "bordeaux",
+   "name": "Bordeaux",
+   "count": 12
+  },
+  {
+   "slug": "lille",
+   "name": "Lille",
+   "count": 71
+  }
+ ]
+}
