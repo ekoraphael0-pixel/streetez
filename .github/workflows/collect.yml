@@ -2,7 +2,7 @@ name: Collecte des sorties
 
 on:
   schedule:
-    - cron: "17 3,9,15,21 * * *"   # 4 fois par jour (heures UTC)
+    - cron: "17 5,13 * * *"        # 2 fois par jour (heures UTC) ; la source est mise à jour une fois, vers 4 h
   workflow_dispatch: {}            # bouton "Run workflow" pour lancer à la main
 
 permissions:

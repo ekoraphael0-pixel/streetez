@@ -19,15 +19,15 @@ CATEGORIES = ["Concert", "Spectacle", "Expo", "Festival", "Marché", "Sport",
 RULES = [
     ("Festival",   ["festival", "fete de la", "fete des", "fetes", "carnaval", "feria"]),
     ("Concert",    ["concert", "musique", "music", "jazz", "rock", "rap", "hip-hop", "orchestre", "chorale", "recital", "symphon*", "dj", "electro"]),
-    ("Spectacle",  ["spectacle", "theatre", "theater", "danse", "dance", "cirque", "humour", "humor", "comedie", "opera", "ballet", "one man show", "marionnette", "conte", "stand-up"]),
-    ("Expo",       ["exposition", "exhibition", "expo", "galerie", "vernissage", "musee", "museum"]),
-    ("Marché",     ["marche", "market", "brocante", "vide-grenier", "vide grenier", "foire", "braderie", "puces", "artisanat"]),
+    ("Spectacle",  ["spectacle", "theatre", "theater", "danse", "dance", "cirque", "humour", "humor", "comedie", "opera", "ballet", "one man show", "marionnette", "conte", "stand-up", "cabaret", "acrobatie", "magie", "comedy"]),
+    ("Expo",       ["exposition", "exhibition", "expo", "galerie", "vernissage", "musee", "museum", "visual arts"]),
+    ("Marché",     ["marche", "market", "brocante", "vide-grenier", "vide grenier", "foire", "braderie", "puces", "artisanat", "bourse aux", "sale event"]),
     ("Sport",      ["sport*", "match", "course a pied", "marathon", "trail", "randonnee", "velo", "football", "rugby", "tournoi", "yoga", "fitness", "natation"]),
-    ("Atelier",    ["atelier", "workshop", "stage", "initiation", "cours de", "masterclass"]),
-    ("Visite",     ["visite", "visites guidees", "balade", "decouverte", "patrimoine", "promenade", "circuit"]),
+    ("Atelier",    ["atelier", "workshop", "stage", "initiation", "cours de", "masterclass", "activite manuelle", "activite enfant", "activite creative", "loisirs creatifs"]),
+    ("Visite",     ["visite", "visites guidees", "balade", "decouverte", "patrimoine", "promenade", "circuit", "sortie nature", "escape game", "rambling", "chasse au tresor"]),
     ("Cinéma",     ["cinema", "projection", "film", "court-metrage", "screening"]),
     ("Conférence", ["conference", "rencontre", "debat", "table ronde", "lecture", "dedicace", "talk"]),
-    ("Soirée",     ["soiree", "party", "club", "afterwork", "apero", "bal", "guinguette"]),
+    ("Soirée",     ["soiree", "party", "club", "afterwork", "apero", "bal", "guinguette", "karaoke", "reveillon"]),
 ]
 
 
@@ -48,19 +48,24 @@ def _norm(text):
     return re.sub(r"\s+", " ", text.lower())
 
 
+def _first_match(source):
+    """Catégorie dont un mot-clé apparaît en premier ("[Atelier] Les contes" -> Atelier)."""
+    best = None
+    for rank, (cat, rx) in enumerate(RULE_RE):
+        m = rx.search(source)
+        if m and (best is None or (m.start(), rank) < best[:2]):
+            best = (m.start(), rank, cat)
+    return best[2] if best else None
+
+
 def rule_based(event):
-    """Renvoie (catégorie, gratuit, famille) à partir des types et du texte."""
-    types = _norm(event.get("types", ""))
-    text = _norm(event.get("name", "") + " " + event.get("description", ""))
-    category = "Autre"
-    # Les types officiels DATAtourisme sont plus fiables que le texte libre.
-    for source in (types, _norm(event.get("name", "")), text):
-        for cat, rx in RULE_RE:
-            if rx.search(source):
-                category = cat
-                break
-        if category != "Autre":
-            break
+    """Renvoie (catégorie, gratuit, famille) : d'abord le titre, puis les types officiels, puis la description."""
+    title = _norm(event.get("title", ""))
+    names = re.findall(r"[#/]([A-Za-z]+)(?=\||$)", event.get("types", "")) or [event.get("types", "")]
+    types = _norm(" ".join(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", n) for n in names))
+    description = _norm(event.get("description", ""))
+    category = _first_match(title) or _first_match(types) or _first_match(description) or "Autre"
+    text = title + " " + description
     free = any(w in text for w in FREE_WORDS)
     family = any(w in text for w in FAMILY_WORDS)
     return category, free, family

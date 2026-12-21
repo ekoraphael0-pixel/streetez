@@ -21,7 +21,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import datatourisme
+from . import datatourisme, hours
 from .categorize import LLMEnricher, rule_based
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,6 +35,42 @@ MAX_LLM_CALLS = int(os.environ.get("MAX_LLM_CALLS", "400"))
 
 def tile_key(lat, lon):
     return f"{math.floor(lat / TILE) * TILE:.1f}_{math.floor(lon / TILE) * TILE:.1f}"
+
+
+def previous_periods():
+    """Horaires de la collecte précédente, utilisés si l'export complet est indisponible."""
+    old = {}
+    for path in glob.glob(os.path.join(TILE_DIR, "*.json")):
+        try:
+            with open(path, encoding="utf-8") as f:
+                for e in json.load(f):
+                    if any(p.get("start_time") for p in e["periods"]):
+                        old[e["id"]] = e["periods"]
+        except (OSError, ValueError, KeyError):
+            continue
+    return old
+
+
+def event_id(raw):
+    return "dt-" + hashlib.sha1((raw["uri"] or clean(raw["name"], 140)).encode()).hexdigest()[:14]
+
+
+def add_hours(raws, today, nt_path=None):
+    """Remplace les périodes sans heure par les périodes détaillées."""
+    wanted = {r["uri"] for r in raws}
+    detailed, old = {}, {}
+    try:
+        detailed = hours.parse(nt_path, wanted) if nt_path else hours.fetch(wanted)
+    except Exception as exc:
+        print(f"! Horaires indisponibles ({exc}) : reprise de ceux de la collecte précédente")
+        old = previous_periods()
+    for r in raws:
+        periods = detailed.get(r["uri"]) or old.get(event_id(r)) or []
+        periods = [p for p in periods if p["end_date"] >= today]
+        if periods:
+            r["periods"] = sorted(periods, key=lambda p: (p["start_date"], p.get("start_time") or "99"))
+    n = sum(any(p.get("start_time") for p in r["periods"]) for r in raws)
+    print(f"Horaires : {n} événements sur {len(raws)} ont une heure de début")
 
 
 def clean(text, limit=None):
@@ -51,18 +87,18 @@ def build_event(raw, today, horizon):
     if not title:
         return None
     first = periods[0]
-    uid = "dt-" + hashlib.sha1((raw["uri"] or title).encode()).hexdigest()[:14]
-    span = (datetime.fromisoformat(periods[-1]["end_date"]) - datetime.fromisoformat(first["start_date"])).days
+    uid = event_id(raw)
+    span = (datetime.fromisoformat(max(p["end_date"] for p in periods)) - datetime.fromisoformat(first["start_date"])).days
     return {
         "id": uid,
         "title": title,
         "venue": clean(raw["address"], 120),
         "commune": raw["commune"],
         "lat": round(raw["lat"], 5), "lon": round(raw["lon"], 5),
-        "periods": periods[:60],
+        "periods": [{k: v for k, v in p.items() if v is not None} for p in periods[:120]],
         "start_date": max(first["start_date"], today),
-        "end_date": periods[-1]["end_date"],
-        "start_time": first["start_time"],
+        "end_date": max(p["end_date"] for p in periods),
+        "start_time": first.get("start_time"),
         "long_running": span > 14,
         "types": raw["types"],
         "description": clean(raw["description"], 600),
@@ -84,6 +120,7 @@ def dedupe(events):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sample", help="CSV local à utiliser à la place du téléchargement")
+    ap.add_argument("--sample-hours", help="fichier N-Triples local pour tester les horaires")
     ap.add_argument("--today", help="date du jour forcée (AAAA-MM-JJ), pour les tests")
     args = ap.parse_args()
 
@@ -110,14 +147,18 @@ def main():
             print(f"  {len(got)} événements à venir")
             raws.extend(got)
 
-    # 2. Rangement par zone GPS
+    # 2. Horaires de début et de fin
+    if args.sample_hours or not args.sample:
+        add_hours(raws, today, args.sample_hours)
+
+    # 3. Rangement par zone GPS
     tiles = defaultdict(list)
     for raw in raws:
         ev = build_event(raw, today, horizon)
         if ev:
             tiles[tile_key(ev["lat"], ev["lon"])].append(ev)
 
-    # 3. Catégorisation et écriture
+    # 4. Catégorisation et écriture
     os.makedirs(TILE_DIR, exist_ok=True)
     for old in glob.glob(os.path.join(TILE_DIR, "*.json")):
         os.remove(old)
