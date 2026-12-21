@@ -94,6 +94,8 @@
   .empty { text-align:center; color:var(--muted); padding:50px 20px; font-size:15px; line-height:1.5; }
   .more { display:block; margin:0 16px; padding:13px; border-radius:16px; background:#f3f4fa; font-weight:700; width:calc(100% - 32px); }
   .meta { color:var(--muted); font-size:13px; padding:8px 16px 0; }
+  .thin { margin:16px 16px 0; padding:12px 14px; border-radius:14px; background:#fff6e0; color:#6b4e00; font-size:14px; line-height:1.4; }
+  .empty b { color:var(--ink); font-size:18px; }
   .credits { color:var(--muted); font-size:11.5px; padding:18px 16px 0; line-height:1.5; }
   #map { height:calc(100vh - 190px); min-height:380px; margin:12px 16px; border-radius:20px; overflow:hidden; background:#e9ecf3; }
   .page { padding:20px 16px; }
@@ -140,6 +142,8 @@
      autour de la position, partout en France.
    - DATAtourisme (Licence Ouverte) : collecté 2 fois par jour par le
      robot GitHub et rangé par zones GPS dans data/tiles/.
+   - Monde : agendas officiels en open data (villes, régions), collectés
+     par collector/world.mjs et rangés dans data/world/.
    ========================================================= */
 const OA = "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records";
 const WINDOW_DAYS = 30, OA_PAGES = 3, RADII = [3, 5, 10, 25, 50];
@@ -174,30 +178,86 @@ function categorize(title, extra) {
 const cat = c => CATS[c] || CATS.Autre;
 const grad = c => `linear-gradient(150deg, ${cat(c)[1]}, ${cat(c)[2]})`;
 
+/* ---------- Langue ---------- */
+const TXT = {
+ fr: { tonight:"Ce soir", weekend:"Ce week-end", week:"Cette semaine", month:"Ce mois-ci", count:n => `${n} activité${n > 1 ? "s" : ""}`,
+  today:"Aujourd'hui", tomorrow:"Demain", now:"En ce moment", until:d => "jusqu'au " + d, free:"Gratuit", family:"Famille", full:"Complet",
+  from_to:(a, b) => `De ${a} à ${b}`, starts:a => `Début à ${a}`, nohour:"Horaire non précisé par l'organisateur", midnight:"minuit",
+  go:"Itinéraire", fav:"Favori", share:"Partager", info:"Plus d'infos / billets", seemore:"Voir la fiche", find:"Chercher sur le web", seeall:"Tout voir", more:"Voir plus",
+  slogan:"Toutes les sorties autour de toi : ce soir, ce week-end, cette semaine.", around:"Sorties autour de moi", orplace:"ou choisis un lieu", place_ph:"Ville ou code postal…",
+  where:"Où cherches-tu ?", useme:"Utiliser ma position", other:"Ou une autre ville", radius:"Rayon", noplace:"Aucun lieu trouvé", mypos:"Ma position",
+  geo_no:"La localisation n'est pas disponible sur cet appareil. Cherche ta ville.", geo_wait:"Localisation en cours…", geo_city:"Position trouvée, recherche de ta ville…",
+  geo_denied:"Localisation refusée. Autorise-la dans les réglages du navigateur, ou cherche ta ville ci-dessous.", geo_fail:"Impossible de te localiser pour le moment. Cherche ta ville ci-dessous.",
+  neterr:"Impossible de charger les événements. Vérifie ta connexion.", retry:"Réessayer", loading:"Chargement…", searching:p => `Recherche des sorties autour de ${p}…`,
+  none_tonight:"Rien de prévu ce soir", look_we:"Jette un œil au week-end ↓", none_radius:k => `Aucune sortie trouvée dans un rayon de ${k} km pour le moment.`, widen:"Agrandir le rayon",
+  uncov:p => `${p} n'est pas encore couvert`, uncov_txt:"Aucun agenda public gratuit n'est encore branché ici. En attendant, voici les zones couvertes les plus proches :",
+  thin:n => `Couverture encore partielle ici : seulement ${n} sortie${n > 1 ? "s" : ""} connue${n > 1 ? "s" : ""}. Il y en a sûrement d'autres.`,
+  within:(n, k, p) => `${n} à moins de ${k} km de ${p}`, nofilter:"Rien pour ces filtres. Essaie une autre période.",
+  search:"Rechercher", search_ph:"Concert, expo, lieu…", search_min:"Tape au moins 2 lettres : un artiste, un lieu, « jazz », « marché »…", search_none:"Aucun résultat sur les 30 prochains jours.",
+  home:"Découvrir", agenda:"Agenda", map:"Carte", favs:"Mes favoris", profile:"Profil", favs_none:"Appuie sur ♡ sur une sortie pour la retrouver ici.", mapoff:"Carte indisponible hors connexion.",
+  zone:"Ma zone", change:"Changer de lieu ou de rayon", lang:"Langue", sources:"Sources", live:"en direct", updated:d => `mis à jour le ${d}`, down:"indisponible", covered:"Villes et régions couvertes hors de France", credits:"Crédits",
+  data:"Données", images:"Les images appartiennent à leurs organisateurs.", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
+ en: { tonight:"Tonight", weekend:"This weekend", week:"This week", month:"This month", count:n => `${n} event${n === 1 ? "" : "s"}`,
+  today:"Today", tomorrow:"Tomorrow", now:"On now", until:d => "until " + d, free:"Free", family:"Family", full:"Sold out",
+  from_to:(a, b) => `${a} to ${b}`, starts:a => `Starts at ${a}`, nohour:"Time not given by the organiser", midnight:"midnight",
+  go:"Directions", fav:"Save", share:"Share", info:"More info / tickets", seemore:"See details", find:"Search the web", seeall:"See all", more:"Show more",
+  slogan:"Everything happening around you: tonight, this weekend, this week.", around:"Events near me", orplace:"or choose a place", place_ph:"City or town…",
+  where:"Where are you looking?", useme:"Use my location", other:"Or another city", radius:"Radius", noplace:"No place found", mypos:"My location",
+  geo_no:"Location isn't available on this device. Search for your city.", geo_wait:"Finding your location…", geo_city:"Got it, looking up your city…",
+  geo_denied:"Location was refused. Allow it in your browser settings, or search for your city below.", geo_fail:"Can't find your location right now. Search for your city below.",
+  neterr:"Couldn't load events. Check your connection.", retry:"Try again", loading:"Loading…", searching:p => `Looking for events around ${p}…`,
+  none_tonight:"Nothing listed tonight", look_we:"Take a look at the weekend ↓", none_radius:k => `No events found within ${k} km right now.`, widen:"Widen the radius",
+  uncov:p => `${p} isn't covered yet`, uncov_txt:"No free public event calendar is connected here yet. These are the nearest places that are covered:",
+  thin:n => `Coverage is still thin here: only ${n} known event${n === 1 ? "" : "s"}. There are surely more.`,
+  within:(n, k, p) => `${n} within ${k} km of ${p}`, nofilter:"Nothing for these filters. Try another period.",
+  search:"Search", search_ph:"Concert, exhibition, venue…", search_min:"Type at least 2 letters: an artist, a venue, “jazz”, “market”…", search_none:"No results in the next 30 days.",
+  home:"Discover", agenda:"Agenda", map:"Map", favs:"Saved", profile:"Profile", favs_none:"Tap ♡ on an event to find it here.", mapoff:"The map isn't available offline.",
+  zone:"My area", change:"Change place or radius", lang:"Language", sources:"Sources", live:"live", updated:d => `updated ${d}`, down:"unavailable", covered:"Cities and regions covered outside France", credits:"Credits",
+  data:"Data", images:"Images belong to their organisers.", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
+};
+const CAT_EN = { "Spectacle":"Show", "Expo":"Exhibition", "Marché":"Market", "Soirée":"Nightlife", "Atelier":"Workshop", "Visite":"Tour", "Cinéma":"Film", "Conférence":"Talk", "Autre":"Other" };
+let LANG = "en", LOC = "en-GB";
+const tr = (k, ...a) => { const v = TXT[LANG][k]; return typeof v === "function" ? v(...a) : v; };
+const catName = c => LANG === "fr" ? c : CAT_EN[c] || c;
+const H12 = new Intl.DateTimeFormat(navigator.language, { hour:"numeric" }).resolvedOptions().hour12;
+function setLang(l) {
+  LANG = l; const n = navigator.language || "en";
+  LOC = l === "fr" ? "fr-FR" : n.startsWith("en") ? n : "en-GB"; document.documentElement.lang = l;
+}
+
 /* ---------- Utilitaires ---------- */
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const iso = d => d.toLocaleDateString("sv-SE", { timeZone:"Europe/Paris" });
-const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); };
-const plural = n => `${n} activité${n > 1 ? "s" : ""}`;
-const hm = t => !t ? "" : t === "00:00" ? "minuit" : t.replace(/^0(?=\d)/, "").replace(":00", "h").replace(":", "h");
+setLang(store.get("lang", null) || ((navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en"));
+const DEVICE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: S.tz }); // la date là où on cherche, pas là où est le téléphone
+const addDays = (s, n) => new Date(Date.parse(s + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+const weekday = s => new Date(s + "T12:00:00Z").getUTCDay();
+const plural = n => tr("count", n);
+const hm = t => {
+  if (!t) return ""; if (t === "00:00") return tr("midnight");
+  if (LANG === "fr") return t.replace(/^0(?=\d)/, "").replace(":00", "h").replace(":", "h");
+  if (!H12) return t;
+  const [h, m] = t.split(":"); return `${+h % 12 || 12}${m === "00" ? "" : ":" + m} ${+h < 12 ? "am" : "pm"}`;
+};
 const clean = (s, n) => { s = (s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); return n && s.length > n ? s.slice(0, n).replace(/\s\S*$/, "") + "…" : s; };
 const titleCase = s => s && s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s'-])\S/g, m => m.toUpperCase()) : s;
 function km(a, b, c, d) { const R = 6371, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;
   const h = Math.sin(x / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
-const fmtKm = d => d < 1 ? `${Math.max(100, Math.round(d * 10) * 100)} m` : `${d.toFixed(d < 10 ? 1 : 0).replace(".", ",")} km`;
+const fmtKm = d => d < 1 ? `${Math.max(100, Math.round(d * 10) * 100)} m` : `${d.toFixed(d < 10 ? 1 : 0).replace(".", LANG === "fr" ? "," : ".")} km`;
+const distOf = ev => (ev.approx ? "≈ " : "") + fmtKm(ev.dist);
 
 const RANGES = {
-  tonight: { title:"Ce soir", r: t => [t, t] },
-  weekend: { title:"Ce week-end", r: t => { const w = new Date(t + "T12:00:00").getDay();
+  tonight: { get title() { return tr("tonight"); }, r: t => [t, t] },
+  weekend: { get title() { return tr("weekend"); }, r: t => { const w = weekday(t);
               if (w === 0) return [t, t]; if (w === 6) return [t, addDays(t, 1)];
-              const sat = addDays(t, 6 - w); return [addDays(sat, -1), addDays(sat, 1)]; } },
-  week:    { title:"Cette semaine", r: t => [t, addDays(t, 6)] },
-  month:   { title:"Ce mois-ci", r: t => [t, addDays(t, 29)] },
+              const fri = addDays(t, 5 - w); return [fri, addDays(fri, 2)]; } },
+  week:    { get title() { return tr("week"); }, r: t => [t, addDays(t, 6)] },
+  month:   { get title() { return tr("month"); }, r: t => [t, addDays(t, 29)] },
 };
 const S = { place: store.get("place", null), radius: store.get("radius", 10), events: null, status: "", view: "home",
-            range: "tonight", q: "", cat: null, free: false, family: false, shown: 30, favs: store.get("favs", {}), sources: {} };
+            range: "tonight", q: "", cat: null, free: false, family: false, shown: 30, favs: store.get("favs", {}), sources: {}, tz: DEVICE_TZ };
 
 /* ---------- Lieu : géolocalisation, adresse, recherche ---------- */
 async function reverseGeocode(lat, lon) {
@@ -206,32 +266,51 @@ async function reverseGeocode(lat, lon) {
     const p = j.features?.[0]?.properties; if (p?.city) return p.city;
   } catch (e) {}
   try {
-    const j = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=fr&lat=${lat}&lon=${lon}`)).json();
-    const a = j.address || {}; return a.city || a.town || a.village || a.municipality || a.county || "Ma position";
-  } catch (e) { return "Ma position"; }
+    const j = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=${LANG}&lat=${lat}&lon=${lon}`)).json();
+    const a = j.address || {}; return a.city || a.town || a.village || a.municipality || a.county || tr("mypos");
+  } catch (e) { return tr("mypos"); }
 }
 async function searchPlaces(q) {
-  try {
+  const ban = async () => { // code postal ou commune française
     const j = await (await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&type=municipality&limit=5`)).json();
-    const out = (j.features || []).map(f => ({ name: f.properties.city || f.properties.label, sub: f.properties.context, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }));
-    if (out.length) return out;
-  } catch (e) {}
-  try {
-    const j = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=fr&q=${encodeURIComponent(q)}`)).json();
-    return j.map(r => ({ name: r.display_name.split(",")[0], sub: r.display_name.split(",").slice(1, 3).join(","), lat: +r.lat, lon: +r.lon }));
-  } catch (e) { return []; }
+    return (j.features || []).map(f => ({ name: f.properties.city || f.properties.label, sub: f.properties.context, cc: "FR", lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }));
+  };
+  const photon = async () => { // villes du monde entier (OpenStreetMap)
+    const j = await (await fetch(`https://photon.komoot.io/api/?limit=8&lang=${LANG}&layer=city&layer=locality&layer=district&q=${encodeURIComponent(q)}`)).json(), seen = new Set();
+    return (j.features || []).map(f => { const p = f.properties; return { name: p.name, sub: [p.state, p.country].filter(x => x && x !== p.name).join(", "), cc: p.countrycode, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }; })
+      .filter(p => p.name && !seen.has(p.name + p.sub) && seen.add(p.name + p.sub)).slice(0, 6);
+  };
+  for (const f of /^\d{5}$/.test(q) ? [ban, photon] : [photon, ban]) try { const out = await f(); if (out.length) return out; } catch (e) {}
+  return [];
+}
+/* Fuseau horaire du lieu cherché : "ce soir" à New York n'est pas "ce soir" à Paris. */
+const TZ = { FR:"Europe/Paris", BE:"Europe/Brussels", CH:"Europe/Zurich", LU:"Europe/Luxembourg", MC:"Europe/Monaco", GB:"Europe/London", IE:"Europe/Dublin", DE:"Europe/Berlin", AT:"Europe/Vienna", NL:"Europe/Amsterdam", IT:"Europe/Rome",
+  DK:"Europe/Copenhagen", SE:"Europe/Stockholm", NO:"Europe/Oslo", FI:"Europe/Helsinki", EE:"Europe/Tallinn", LV:"Europe/Riga", LT:"Europe/Vilnius", PL:"Europe/Warsaw", CZ:"Europe/Prague", SK:"Europe/Bratislava", HU:"Europe/Budapest",
+  RO:"Europe/Bucharest", BG:"Europe/Sofia", GR:"Europe/Athens", HR:"Europe/Zagreb", RS:"Europe/Belgrade", UA:"Europe/Kyiv", TR:"Europe/Istanbul", MA:"Africa/Casablanca", DZ:"Africa/Algiers", TN:"Africa/Tunis", EG:"Africa/Cairo",
+  SN:"Africa/Dakar", CI:"Africa/Abidjan", GH:"Africa/Accra", NG:"Africa/Lagos", CM:"Africa/Douala", KE:"Africa/Nairobi", ZA:"Africa/Johannesburg", ET:"Africa/Addis_Ababa", AE:"Asia/Dubai", QA:"Asia/Qatar", SA:"Asia/Riyadh", IL:"Asia/Jerusalem",
+  LB:"Asia/Beirut", IN:"Asia/Kolkata", PK:"Asia/Karachi", TH:"Asia/Bangkok", VN:"Asia/Ho_Chi_Minh", SG:"Asia/Singapore", MY:"Asia/Kuala_Lumpur", PH:"Asia/Manila", HK:"Asia/Hong_Kong", TW:"Asia/Taipei", CN:"Asia/Shanghai", JP:"Asia/Tokyo",
+  KR:"Asia/Seoul", NZ:"Pacific/Auckland", AR:"America/Argentina/Buenos_Aires", CO:"America/Bogota", PE:"America/Lima", GP:"America/Guadeloupe", MQ:"America/Martinique", GF:"America/Cayenne", RE:"Indian/Reunion", YT:"Indian/Mayotte" };
+function zoneOf(p) {
+  if (p.gps) return DEVICE_TZ;
+  const near = (worldIndex?.sources || []).map(s => ({ s, d: km(p.lat, p.lon, ...s.at) })).sort((a, b) => a.d - b.d)[0];
+  if (near && near.d < 60) return near.s.tz;
+  if (p.lat < 30 && (p.cc === "FR" || !p.cc)) { // outre-mer : BAN et OpenStreetMap répondent "FR"
+    const o = [[16.2, -61.5, "GP"], [14.6, -61, "MQ"], [4, -53, "GF"], [-21.1, 55.5, "RE"], [-12.8, 45.1, "YT"]].find(([a, b]) => km(p.lat, p.lon, a, b) < 400); if (o) return TZ[o[2]];
+  }
+  if (TZ[p.cc]) return TZ[p.cc];
+  if (!p.cc && p.lat > 41 && p.lat < 51.2 && p.lon > -5.3 && p.lon < 9.7) return TZ.FR; // lieu enregistré par une ancienne version
+  const h = Math.round(p.lon / 15); return h ? `Etc/GMT${h > 0 ? "-" : "+"}${Math.abs(h)}` : "Etc/GMT"; // pays à plusieurs fuseaux : estimation par la longitude
 }
 function locate(noteEl) {
-  if (!navigator.geolocation) { if (noteEl) noteEl.textContent = "La localisation n'est pas disponible sur cet appareil. Cherche ta ville."; return; }
-  if (noteEl) noteEl.textContent = "Localisation en cours…";
+  if (!navigator.geolocation) { if (noteEl) noteEl.textContent = tr("geo_no"); return; }
+  if (noteEl) noteEl.textContent = tr("geo_wait");
   navigator.geolocation.getCurrentPosition(async p => {
     const { latitude: lat, longitude: lon } = p.coords;
-    if (noteEl) noteEl.textContent = "Position trouvée, recherche de ta ville…";
+    if (noteEl) noteEl.textContent = tr("geo_city");
     setPlace({ name: await reverseGeocode(lat, lon), lat, lon, gps: true });
   }, err => {
     if (noteEl) noteEl.textContent = err.code === 1
-      ? "Localisation refusée. Autorise-la dans les réglages du navigateur, ou cherche ta ville ci-dessous."
-      : "Impossible de te localiser pour le moment. Cherche ta ville ci-dessous.";
+      ? tr("geo_denied") : tr("geo_fail");
   }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
 }
 function setPlace(p) { S.place = p; store.set("place", p); closeSheet(); S.view = "home"; loadEvents(); }
@@ -260,7 +339,7 @@ function fromOpenAgenda(r, today, last) {
   };
 }
 async function fetchOpenAgenda(lat, lon, radius) {
-  const today = iso(new Date()), last = addDays(today, WINDOW_DAYS);
+  const day0 = today(), last = addDays(day0, WINDOW_DAYS);
   const pt = `geom'POINT(${lon} ${lat})'`;
   const where = `within_distance(location_coordinates, ${pt}, ${radius}km) AND lastdate_end >= now() AND firstdate_begin <= now(days=${WINDOW_DAYS})`;
   const select = "uid,title_fr,description_fr,conditions_fr,keywords_fr,image,thumbnail,imagecredits,canonicalurl,timings,lastdate_end,location_name,location_address,location_city,location_coordinates,age_max,status,attendancemode";
@@ -270,41 +349,59 @@ async function fetchOpenAgenda(lat, lon, radius) {
   const pages = [first];
   const extra = Math.min(OA_PAGES, Math.ceil((first.total_count || 0) / 100)) - 1;
   if (extra > 0) pages.push(...await Promise.all(Array.from({ length: extra }, (_, i) => fetch(url((i + 1) * 100)).then(r => r.json()).catch(() => ({ results: [] })))));
-  return pages.flatMap(p => p.results || []).map(r => fromOpenAgenda(r, today, last)).filter(Boolean);
+  return pages.flatMap(p => p.results || []).map(r => fromOpenAgenda(r, day0, last)).filter(e => e?.title);
 }
 
-/* ---------- Événements : zones DATAtourisme du robot ---------- */
-let tileIndex = null;
-async function fetchTiles(lat, lon, radius) {
-  if (!tileIndex) tileIndex = await (await fetch("data/index.json", { cache: "no-cache" })).json();
-  const size = tileIndex.tile_size || 0.5, dLat = radius / 111, dLon = radius / (111 * Math.cos(lat * Math.PI / 180));
-  const keys = [];
+/* ---------- Événements : zones GPS préparées par les robots ---------- */
+let tileIndex = null, worldIndex = null;
+const loadIndex = async f => { const r = await fetch(f, { cache: "no-cache" }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+async function tilesAround(index, dir, digits, lat, lon, radius) {
+  const size = index.tile_size || 0.5, dLat = radius / 111, dLon = radius / (111 * Math.cos(lat * Math.PI / 180)), keys = [];
   for (let a = Math.floor((lat - dLat) / size) * size; a <= lat + dLat; a += size)
     for (let b = Math.floor((lon - dLon) / size) * size; b <= lon + dLon; b += size) {
-      const k = `${a.toFixed(1)}_${b.toFixed(1)}`; if (tileIndex.tiles[k]) keys.push(k);
+      const k = `${a.toFixed(digits)}_${b.toFixed(digits)}`; if (index.tiles[k]) keys.push(k);
     }
-  const lists = await Promise.all(keys.map(k => fetch(`data/tiles/${k}.json`).then(r => r.json()).catch(() => [])));
-  return lists.flat().map(e => ({ ...e, title: titleCase(e.title), source: "DATAtourisme" }));
+  return (await Promise.all(keys.map(k => fetch(`${dir}/${k}.json`, { cache: "no-cache" }).then(r => r.json()).catch(() => [])))).flat();
 }
+async function fetchTiles(lat, lon, radius) {
+  tileIndex ??= await loadIndex("data/index.json");
+  return (await tilesAround(tileIndex, "data/tiles", 1, lat, lon, radius)).map(e => ({ ...e, title: titleCase(e.title), source: "DATAtourisme" }));
+}
+async function fetchWorld(lat, lon, radius) { return worldIndex ? tilesAround(worldIndex, "data/world", 2, lat, lon, radius) : []; }
 
+const sameKey = s => fold(s).replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 40);
 async function loadEvents() {
-  const { lat, lon } = S.place, radius = S.radius;
+  const place = S.place, { lat, lon } = place, radius = S.radius;
   S.events = null; S.status = ""; render();
-  const [oa, dt] = await Promise.allSettled([fetchOpenAgenda(lat, lon, radius), fetchTiles(lat, lon, radius)]);
-  S.sources = { oa: oa.status === "fulfilled", dt: dt.status === "fulfilled", updated: tileIndex?.updated_at };
-  const all = [...(oa.value || []), ...(dt.value || [])], seen = new Set(), events = [];
-  for (const e of all) {
+  worldIndex ??= await loadIndex("data/world/index.json").catch(() => null);
+  if (S.place !== place) return;
+  S.tz = zoneOf(place);
+  const [oa, dt, wo] = await Promise.allSettled([fetchOpenAgenda(lat, lon, radius), fetchTiles(lat, lon, radius), fetchWorld(lat, lon, radius)]);
+  if (S.place !== place || S.radius !== radius) return;
+  S.sources = { oa: oa.status === "fulfilled", dt: dt.status === "fulfilled", world: !!worldIndex, updated: tileIndex?.updated_at };
+  const byTitle = new Map(), events = [], day0 = today(), far = addDays(day0, WINDOW_DAYS);
+  // Le même événement arrive souvent par deux sources : même titre, même jour, à moins d'1 km. On garde celui qui a un horaire.
+  for (const e of [...(wo.value || []), ...(oa.value || []), ...(dt.value || [])]) {
     e.dist = km(lat, lon, e.lat, e.lon);
     if (e.dist > radius) continue;
-    const key = fold(e.title).replace(/\W+/g, "").slice(0, 40) + "|" + e.periods[0].start_date;
-    if (seen.has(key)) continue; seen.add(key); events.push(e);
+    const first = firstDayIn(e, day0, far, null); if (!first) continue;
+    const k = sameKey(e.title) + "|" + first.d, list = byTitle.get(k) || [];
+    const twin = list.find(x => x.source !== e.source ? km(x.lat, x.lon, e.lat, e.lon) < (x.approx || e.approx ? 8 : 1) : x.venue === e.venue && x.first === first.time);
+    if (twin) { if (!twin.first && first.time) { const i = events.indexOf(twin.ev); events[i] = e; Object.assign(twin, { ev: e, first: first.time, source: e.source, lat: e.lat, lon: e.lon, venue: e.venue, approx: e.approx }); } continue; }
+    list.push({ ev: e, first: first.time, source: e.source, lat: e.lat, lon: e.lon, venue: e.venue, approx: e.approx }); byTitle.set(k, list); events.push(e);
   }
-  if (S.place !== null && S.place.lat === lat && S.radius === radius) {
-    S.events = events;
-    if (!S.sources.oa && !S.sources.dt) S.status = "Impossible de charger les événements. Vérifie ta connexion.";
-    render();
-  }
+  S.events = events;
+  if (!S.sources.oa && !S.sources.dt && !S.sources.world) S.status = tr("neterr");
+  render();
 }
+/* Zones couvertes par les agendas officiels, de la plus proche à la plus lointaine */
+function covered() {
+  const by = {};
+  for (const s of worldIndex?.sources || []) if (s.count) { const c = by[s.city] ??= { name: s.city, cc: s.country, lat: s.at[0], lon: s.at[1], n: 0 }; c.n += s.count; }
+  return Object.values(by).map(c => ({ ...c, d: km(S.place.lat, S.place.lon, c.lat, c.lon) })).sort((a, b) => a.d - b.d);
+}
+const hasTiles = () => S.events.some(e => e.source !== "OpenAgenda");
+const cityChips = list => `<div class="chips" style="flex-wrap:wrap;justify-content:center">${list.map(c => `<button class="chip" data-city="${esc(c.name)}">${esc(c.name)}</button>`).join("")}</div>`;
 
 /* ---------- Sélection par période ---------- */
 const isNight = p => p.start_time && p.end_time && p.end_time <= p.start_time; // finit après minuit
@@ -314,43 +411,44 @@ function firstDayIn(ev, a, b, now) {
     let last = isNight(p) && p.end_date > p.start_date ? addDays(p.end_date, -1) : p.end_date;
     if (last > b) last = b;
     let d = p.start_date > a ? p.start_date : a;
-    if (p.days) while (d <= last && !p.days.includes(new Date(d + "T12:00:00").getDay())) d = addDays(d, 1);
+    // "now" : la séance d'aujourd'hui est déjà terminée, on passe à la suivante
+    if (now && d === a && p.start_time && (p.end_time ? !isNight(p) && p.end_time <= now : p.start_time < pastLimit())) d = addDays(d, 1);
+    if (p.days) while (d <= last && !p.days.includes(weekday(d))) d = addDays(d, 1);
     if (d > last) continue;
-    // "now" : on ignore les séances d'aujourd'hui déjà terminées
-    if (now && d === a && p.start_time && (p.end_time ? !isNight(p) && p.end_time <= now : p.start_time < pastLimit())) continue;
     if (!best || d < best.d || (d === best.d && (p.start_time || "99") < (best.time || "99"))) best = { d, time: p.start_time || null, end: p.end_time || null };
   }
   return best;
 }
 function select(rangeKey, filters = true) {
   if (!S.events) return [];
-  const [a, b] = RANGES[rangeKey].r(iso(new Date()));
+  const day0 = today(), [a, b] = RANGES[rangeKey].r(day0), now = a === day0 ? nowHM() : null;
   const out = [];
   for (const ev of S.events) {
     if (filters && S.cat && ev.category !== S.cat) continue;
     if (filters && S.free && !ev.free) continue;
     if (filters && S.family && !ev.family) continue;
-    const hit = firstDayIn(ev, a, b, rangeKey === "tonight" ? nowHM() : null);
+    const hit = firstDayIn(ev, a, b, now);
     if (!hit) continue;
     out.push({ ev, ...hit });
   }
   if (rangeKey === "tonight") return out.sort((x, y) => (x.ev.long_running - y.ev.long_running) || ((x.time || "") < "17:00") - ((y.time || "") < "17:00") || (x.time || "99").localeCompare(y.time || "99") || x.ev.dist - y.ev.dist);
   return out.sort((x, y) => (x.ev.long_running - y.ev.long_running) || x.d.localeCompare(y.d) || (x.time || "99").localeCompare(y.time || "99") || x.ev.dist - y.ev.dist);
 }
-const parisHM = ms => new Date(ms).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" });
-const nowHM = () => parisHM(Date.now());
-function pastLimit() { const n = parisHM(Date.now() - 3 * 3600e3); return n > nowHM() ? "00:00" : n; } // sans heure de fin : 3 h après le début
+const localHM = ms => new Date(ms).toLocaleTimeString("fr-FR", { timeZone: S.tz, hour: "2-digit", minute: "2-digit" });
+const nowHM = () => localHM(Date.now());
+function pastLimit() { const n = localHM(Date.now() - 3 * 3600e3); return n > nowHM() ? "00:00" : n; } // sans heure de fin : 3 h après le début
+const fmtDay = (d, o) => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", ...o });
 function dayLabel(d, long) {
-  const t = iso(new Date());
-  if (d === t) return "Aujourd'hui"; if (d === addDays(t, 1)) return "Demain";
-  return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", long ? { weekday:"long", day:"numeric", month:"long" } : { weekday:"short" });
+  const t = today();
+  if (d === t) return tr("today"); if (d === addDays(t, 1)) return tr("tomorrow");
+  return fmtDay(d, long ? { weekday:"long", day:"numeric", month:"long" } : d > addDays(t, 6) ? { day:"numeric", month:"short" } : { weekday:"short" });
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const until = ev => "jusqu'au " + new Date(ev.end_date + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"short" });
+const until = ev => tr("until", fmtDay(ev.end_date, { day:"numeric", month:"short", ...(ev.end_date.slice(0, 4) > addDays(today(), 60).slice(0, 4) ? { year:"numeric" } : {}) }));
 const hours = (x, sep = " – ") => x.time ? hm(x.time) + (x.end ? sep + hm(x.end) : "") : "";
 function shortWhen(x) {
   const h = hours(x, "–");
-  if (x.ev.long_running) return `Jusqu'au ${x.ev.end_date.slice(8, 10)}/${x.ev.end_date.slice(5, 7)}` + (h ? `<br>${h}` : "");
+  if (x.ev.long_running) return cap(until(x.ev)) + (h ? `<br>${h}` : "");
   return cap(dayLabel(x.d, false)) + (h ? ` ${h}` : "");
 }
 function longWhen(x) {
@@ -372,11 +470,11 @@ const I = {
   star:`<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>`,
 };
 const NAV = [
-  ["home","Découvrir",`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>`],
-  ["agenda","Agenda",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`],
-  ["map","Carte",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.6"/></svg>`],
-  ["favs","Mes favoris",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg>`],
-  ["profile","Profil",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`],
+  ["home",`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>`],
+  ["agenda",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`],
+  ["map",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.6"/></svg>`],
+  ["favs",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg>`],
+  ["profile",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`],
 ];
 function scene(c, i) {
   const [, c1, c2] = cat(c);
@@ -389,16 +487,17 @@ function scene(c, i) {
     <rect width="400" height="480" fill="url(#g${i})"/>${beams}<g fill="#0c0820" opacity=".92">${crowd}</g></svg>`;
 }
 const pic = (url, cls = "cover") => url ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
-const badge = ev => ev.free ? '<span class="pill-free">Gratuit</span>' : `<span class="pill-cat">${cat(ev.category)[0]} ${esc(ev.category)}</span>`;
+const badge = ev => ev.free ? `<span class="pill-free">${tr("free")}</span>` : `<span class="pill-cat">${cat(ev.category)[0]} ${esc(catName(ev.category))}</span>`;
 
 /* ---------- Vues ---------- */
+const langSwitch = () => `<div class="chips">${[["fr","Français"],["en","English"]].map(([k, l]) => `<button class="chip ${LANG === k ? "on" : ""}" data-lang="${k}">${l}</button>`).join("")}</div>`;
 function welcome() {
-  return `<div class="welcome"><h1>StreetEZ</h1><p>Toutes les sorties autour de toi : ce soir, ce week-end, cette semaine.</p>
-    <button class="big-btn" data-locate>${I.gps} Sorties autour de moi</button>
+  return `<div class="welcome"><h1>StreetEZ</h1><p>${tr("slogan")}</p>
+    <button class="big-btn" data-locate>${I.gps} ${tr("around")}</button>
     <div class="note" id="note"></div>
-    <div class="or">ou choisis un lieu</div>
-    <input class="search-in" id="placeQ" type="search" placeholder="Ville ou code postal…" autocomplete="off">
-    <div class="sugg" id="sugg"></div></div>`;
+    <div class="or">${tr("orplace")}</div>
+    <input class="search-in" id="placeQ" type="search" placeholder="${tr("place_ph")}" autocomplete="off">
+    <div class="sugg" id="sugg"></div>${langSwitch()}</div>`;
 }
 function locButton() {
   return `<button class="loc-btn" data-sheet>${I.pin}<span class="nm">${esc(S.place.name)}</span><span class="rad">${S.radius} km</span>${I.down}</button>`;
@@ -406,14 +505,14 @@ function locButton() {
 function hero(items) {
   const top = items.slice(0, 6);
   const slides = top.length ? top.map((x, i) => `<div class="slide" data-detail="${esc(x.ev.id)}">${scene(x.ev.category, i)}<div class="big-emo">${cat(x.ev.category)[0]}</div>${pic(x.ev.image)}<div class="shade"></div>
-      <div class="info"><span class="pill-red">${esc([x.ev.long_running ? "En ce moment" : "Aujourd'hui", hours(x)].filter(Boolean).join(" · "))}</span>
+      <div class="info"><span class="pill-red">${esc([tr(x.ev.long_running ? "now" : "today"), hours(x)].filter(Boolean).join(" · "))}</span>
         <h2>${esc(x.ev.title)}</h2>
-        <div class="where">${I.pin}<span>${esc(x.ev.venue || x.ev.commune)} · ${fmtKm(x.ev.dist)}</span>${badge(x.ev)}</div></div></div>`).join("")
-    : `<div class="slide">${scene("Autre", 0)}<div class="shade"></div><div class="info"><h2>Rien de prévu ce soir</h2><div class="where">Jette un œil au week-end ↓</div></div></div>`;
+        <div class="where">${I.pin}<span>${esc(x.ev.venue || x.ev.commune)} · ${distOf(x.ev)}</span>${badge(x.ev)}</div></div></div>`).join("")
+    : `<div class="slide">${scene("Autre", 0)}<div class="shade"></div><div class="info"><h2>${tr("none_tonight")}</h2><div class="where">${S.events?.length ? tr("look_we") : ""}</div></div></div>`;
   return `<header class="hero"><div class="slides" id="slides">${slides}</div>
-    <div class="top">${locButton()}<button class="search-btn" data-nav="search" aria-label="Rechercher">${I.search}</button></div>
-    <div class="title">${I.moon}<div><h1>Ce soir</h1><div class="count">${plural(items.length)}</div></div></div>
-    ${items.length ? `<button class="next" data-open="tonight" aria-label="Tout voir">${I.chevW}</button>` : ""}
+    <div class="top">${locButton()}<button class="search-btn" data-nav="search" aria-label="${tr("search")}">${I.search}</button></div>
+    <div class="title">${I.moon}<div><h1>${tr("tonight")}</h1><div class="count">${plural(items.length)}</div></div></div>
+    ${items.length ? `<button class="next" data-open="tonight" aria-label="${tr("seeall")}">${I.chevW}</button>` : ""}
     ${top.length > 1 ? `<div class="dots" id="dots">${top.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</header>`;
 }
 function rowSection(key, tileCls, icon, items) {
@@ -422,79 +521,93 @@ function rowSection(key, tileCls, icon, items) {
       <span class="emo">${cat(x.ev.category)[0]}</span>${pic(x.ev.thumb || x.ev.image)}<div class="fade"></div>
       <div class="txt"><b>${esc(x.ev.title)}</b><div class="tm">${shortWhen(x)}</div>${badge(x.ev)}</div></div>`).join("");
   return `<section class="sec"><div class="sec-head" data-open="${key}"><div class="tile ${tileCls}">${icon}</div>
-      <div><h3>${RANGES[key].title}</h3><div class="count">${plural(items.length)}</div></div><button class="go" aria-label="Tout voir">${I.chev}</button></div>
+      <div><h3>${RANGES[key].title}</h3><div class="count">${plural(items.length)}</div></div><button class="go" aria-label="${tr("seeall")}">${I.chev}</button></div>
     <div class="row">${cards}</div></section>`;
 }
-function credits() {
-  return `<div class="credits">Données : OpenAgenda via Opendatasoft (licence ODbL) et DATAtourisme (Licence Ouverte). Images : leurs organisateurs.</div>`;
+function creditLines() { // chaque source affichée à l'écran est citée, comme ses conditions le demandent
+  const used = new Set((S.events || []).map(e => e.source)), out = [];
+  if (used.has("OpenAgenda")) out.push(tr("oa")); if (used.has("DATAtourisme")) out.push(tr("dt"));
+  for (const s of worldIndex?.sources || []) if (used.has(s.id)) out.push(s.credit);
+  return out;
 }
+function credits() { const c = creditLines(); return c.length ? `<div class="credits">${tr("data")}${LANG === "fr" ? " :" : ":"} ${c.map(esc).join(" · ")}. ${tr("images")}</div>` : ""; }
 function home() {
-  if (!S.events) return `<header class="hero"><div class="slides">${`<div class="slide">${scene("Concert", 0)}<div class="shade"></div></div>`}</div><div class="top">${locButton()}</div></header><div class="loading"><div class="spin"></div>Recherche des sorties autour de ${esc(S.place.name)}…</div>`;
-  if (S.status) return `<header class="hero"><div class="slides"><div class="slide">${scene("Autre", 0)}<div class="shade"></div></div></div><div class="top">${locButton()}</div></header><div class="empty">${esc(S.status)}<br><br><button class="chip on" data-reload>Réessayer</button></div>`;
+  if (!S.events) return `<header class="hero"><div class="slides">${`<div class="slide">${scene("Concert", 0)}<div class="shade"></div></div>`}</div><div class="top">${locButton()}</div></header><div class="loading"><div class="spin"></div>${esc(tr("searching", S.place.name))}</div>`;
+  if (S.status) return `<header class="hero"><div class="slides"><div class="slide">${scene("Autre", 0)}<div class="shade"></div></div></div><div class="top">${locButton()}</div></header><div class="empty">${esc(S.status)}<br><br><button class="chip on" data-reload>${tr("retry")}</button></div>`;
   const tn = select("tonight", false), we = select("weekend", false), wk = select("week", false), mo = select("month", false);
-  if (!mo.length) return hero(tn) + `<div class="empty">Aucune sortie trouvée dans un rayon de ${S.radius} km pour le moment.<br><br><button class="chip on" data-sheet>Agrandir le rayon</button></div>`;
-  return hero(tn) + rowSection("weekend", "blue", I.cal, we) + rowSection("week", "teal", I.grid, wk) + rowSection("month", "pink", I.star, mo) + credits();
+  if (!mo.length) {
+    const near = covered(), out = !near.length || near[0].d > 60;
+    if (out && !S.events.length && near.length) return hero(tn) + `<div class="empty"><b>${esc(tr("uncov", S.place.name))}</b><br>${tr("uncov_txt")}${cityChips(near.slice(0, 8))}<button class="chip on" data-sheet>${tr("change")}</button></div>`;
+    return hero(tn) + `<div class="empty">${tr("none_radius", S.radius)}<br><br><button class="chip on" data-sheet>${tr("widen")}</button></div>`;
+  }
+  const thin = mo.length < 25 && !hasTiles() ? `<div class="thin">${tr("thin", mo.length)}</div>` : "";
+  return hero(tn) + thin + rowSection("weekend", "blue", I.cal, we) + rowSection("week", "teal", I.grid, wk) + rowSection("month", "pink", I.star, mo) + credits();
 }
 function card(x) {
-  const { ev } = x, fav = !!S.favs[ev.id];
+  const { ev } = x, fav = !!S.favs[ev.id], where = [ev.venue, ev.commune].filter(Boolean).join(", ");
+  const dest = ev.approx ? encodeURIComponent(ev.address || where) : `${ev.lat},${ev.lon}`; // position approximative : on envoie l'adresse
+  const link = ev.url || "https://www.google.com/search?q=" + encodeURIComponent(`${ev.title} ${where}`);
   return `<article class="ev" id="ev-${esc(ev.id)}"><div class="band" style="background:${grad(ev.category)}"><span class="emo">${cat(ev.category)[0]}</span>${pic(ev.image)}<span class="pill-red">${esc(longWhen(x))}</span>${ev.credit ? `<span class="credit">© ${esc(clean(ev.credit, 40))}</span>` : ""}</div>
-    <div class="body"><h4>${esc(ev.title)}</h4><div class="where">${esc([ev.venue, ev.commune].filter(Boolean).join(", "))} · ${fmtKm(ev.dist)}</div>
-    <div class="hrs">${x.time ? `🕒 ${x.end ? `De ${hm(x.time)} à ${hm(x.end)}` : `Début à ${hm(x.time)}`}` : "🕒 Horaire non précisé par l'organisateur"}</div>
+    <div class="body"><h4>${esc(ev.title)}</h4><div class="where">${esc(where)} · ${distOf(ev)}</div>
+    <div class="hrs">🕒 ${x.time ? (x.end ? tr("from_to", hm(x.time), hm(x.end)) : tr("starts", hm(x.time))) : tr("nohour")}</div>
     ${ev.summary ? `<p class="sum">${esc(ev.summary)}</p>` : ""}${ev.price && !ev.free ? `<div class="price">${esc(ev.price)}</div>` : ""}
-    <div class="tags"><span class="t">${cat(ev.category)[0]} ${esc(ev.category)}</span>${ev.free ? '<span class="t free">Gratuit</span>' : ""}${ev.family ? '<span class="t fam">Famille</span>' : ""}${ev.full ? '<span class="t full">Complet</span>' : ""}</div>
-    <div class="acts"><a href="https://www.google.com/maps/dir/?api=1&destination=${ev.lat},${ev.lon}" target="_blank" rel="noopener">Itinéraire</a>
-      <button class="fav ${fav ? "on" : ""}" data-fav="${esc(ev.id)}">${fav ? "♥ Favori" : "♡ Favori"}</button>
-      <button data-share="${esc(ev.id)}">Partager</button></div>
-    ${ev.url ? `<div class="acts"><a href="${esc(ev.url)}" target="_blank" rel="noopener">Plus d'infos / billets</a></div>` : ""}</div></article>`;
+    <div class="tags"><span class="t">${cat(ev.category)[0]} ${esc(catName(ev.category))}</span>${ev.free ? `<span class="t free">${tr("free")}</span>` : ""}${ev.family ? `<span class="t fam">${tr("family")}</span>` : ""}${ev.full ? `<span class="t full">${tr("full")}</span>` : ""}</div>
+    <div class="acts"><a href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" rel="noopener">${tr("go")}</a>
+      <button class="fav ${fav ? "on" : ""}" data-fav="${esc(ev.id)}">${fav ? "♥" : "♡"} ${tr("fav")}</button>
+      <button data-share="${esc(ev.id)}">${tr("share")}</button></div>
+    <div class="acts"><a href="${esc(link)}" target="_blank" rel="noopener">${tr(ev.url ? "info" : "find")}</a></div></div></article>`;
 }
 function chips() {
   const present = new Set((S.events || []).map(e => e.category));
-  return `<div class="chips"><button class="chip ${S.free ? "on" : ""}" data-flag="free">Gratuit</button><button class="chip ${S.family ? "on" : ""}" data-flag="family">Famille</button>
-    ${Object.keys(CATS).filter(c => present.has(c)).map(c => `<button class="chip ${S.cat === c ? "on" : ""}" data-cat="${c}">${cat(c)[0]} ${c}</button>`).join("")}</div>`;
+  return `<div class="chips"><button class="chip ${S.free ? "on" : ""}" data-flag="free">${tr("free")}</button><button class="chip ${S.family ? "on" : ""}" data-flag="family">${tr("family")}</button>
+    ${Object.keys(CATS).filter(c => present.has(c)).map(c => `<button class="chip ${S.cat === c ? "on" : ""}" data-cat="${c}">${cat(c)[0]} ${catName(c)}</button>`).join("")}</div>`;
 }
 function listBlock(items, emptyMsg) {
-  if (!S.events) return '<div class="loading"><div class="spin"></div>Chargement…</div>';
-  return `<div class="meta">${plural(items.length)} à moins de ${S.radius} km de ${esc(S.place.name)}</div><div class="list">${items.length ? items.slice(0, S.shown).map(card).join("") : `<div class="empty">${emptyMsg}</div>`}</div>
-    ${items.length > S.shown ? '<button class="more" data-more>Voir plus</button>' : ""}${credits()}`;
+  if (!S.events) return `<div class="loading"><div class="spin"></div>${tr("loading")}</div>`;
+  return `<div class="meta">${esc(tr("within", plural(items.length), S.radius, S.place.name))}</div><div class="list">${items.length ? items.slice(0, S.shown).map(card).join("") : `<div class="empty">${emptyMsg}</div>`}</div>
+    ${items.length > S.shown ? `<button class="more" data-more>${tr("more")}</button>` : ""}${credits()}`;
 }
 function listView() {
   return `<div class="bar"><div class="r"><button class="back" data-nav="home">${I.back}</button><h3>${RANGES[S.range].title}</h3></div>${chips()}</div>
-    ${listBlock(select(S.range), "Rien pour ces filtres. Essaie une autre période.")}`;
+    ${listBlock(select(S.range), tr("nofilter"))}`;
 }
 function agenda() {
   const tabs = Object.entries(RANGES).map(([k, v]) => `<button class="chip ${S.range === k ? "on" : ""}" data-range="${k}">${v.title}</button>`).join("");
-  return `<div class="bar"><h3>Agenda</h3><div class="chips">${tabs}</div>${chips().replace('class="chips"', 'class="chips" style="padding-top:0"')}</div>
-    ${listBlock(select(S.range), "Rien pour ces filtres.")}`;
+  return `<div class="bar"><h3>${tr("agenda")}</h3><div class="chips">${tabs}</div>${chips().replace('class="chips"', 'class="chips" style="padding-top:0"')}</div>
+    ${listBlock(select(S.range), tr("nofilter"))}`;
 }
 function searchResults() {
   const q = fold(S.q).trim();
-  if (q.length < 2) return '<div class="empty">Tape au moins 2 lettres : un artiste, un lieu, « jazz », « marché »…</div>';
-  return listBlock(select("month", false).filter(({ ev }) => fold(`${ev.title} ${ev.venue} ${ev.commune} ${ev.category} ${ev.summary}`).includes(q)), "Aucun résultat sur les 30 prochains jours.");
+  if (q.length < 2) return `<div class="empty">${tr("search_min")}</div>`;
+  return listBlock(select("month", false).filter(({ ev }) => fold(`${ev.title} ${ev.venue} ${ev.commune} ${ev.category} ${catName(ev.category)} ${ev.summary}`).includes(q)), tr("search_none"));
 }
 function search() {
-  return `<div class="bar"><div class="r"><button class="back" data-nav="home">${I.back}</button><h3>Rechercher</h3></div>
-    <input class="search-in" id="q" type="search" placeholder="Concert, expo, lieu…" value="${esc(S.q)}" autocomplete="off"></div><div id="results">${searchResults()}</div>`;
+  return `<div class="bar"><div class="r"><button class="back" data-nav="home">${I.back}</button><h3>${tr("search")}</h3></div>
+    <input class="search-in" id="q" type="search" placeholder="${tr("search_ph")}" value="${esc(S.q)}" autocomplete="off"></div><div id="results">${searchResults()}</div>`;
 }
-function mapView() { return `<div class="bar"><h3>Carte</h3><div class="chips">${Object.entries(RANGES).map(([k, v]) => `<button class="chip ${S.range === k ? "on" : ""}" data-range="${k}">${v.title}</button>`).join("")}</div></div><div id="map"></div>`; }
+function mapView() { return `<div class="bar"><h3>${tr("map")}</h3><div class="chips">${Object.entries(RANGES).map(([k, v]) => `<button class="chip ${S.range === k ? "on" : ""}" data-range="${k}">${v.title}</button>`).join("")}</div></div><div id="map"></div>`; }
 function favorites() {
-  return `<div class="bar"><h3>Mes favoris</h3></div>${listBlock(select("month", false).filter(x => S.favs[x.ev.id]), "Appuie sur ♡ sur une sortie pour la retrouver ici.")}`;
+  return `<div class="bar"><h3>${tr("favs")}</h3></div>${listBlock(select("month", false).filter(x => S.favs[x.ev.id]), tr("favs_none"))}`;
 }
 function profile() {
-  const upd = S.sources.updated ? new Date(S.sources.updated).toLocaleString("fr-FR", { dateStyle:"medium", timeStyle:"short" }) : "—";
-  return `<div class="bar"><h3>Profil</h3></div><div class="page">
-    <div class="panel"><label>Ma zone</label>${esc(S.place.name)} · ${S.radius} km<br><br><button class="chip on" data-sheet>Changer de lieu ou de rayon</button></div>
-    <div class="panel"><label>Sources</label>OpenAgenda (en direct) : ${S.sources.oa ? "✅" : "⚠️ indisponible"}<br>DATAtourisme (mis à jour le ${upd}) : ${S.sources.dt ? "✅" : "⚠️ indisponible"}</div>
-    <div class="panel"><label>Crédits</label>Données OpenAgenda via Opendatasoft, sous licence ODbL. Données DATAtourisme sous Licence Ouverte 2.0. Les images appartiennent à leurs organisateurs.</div></div>`;
+  const date = d => d ? new Date(d).toLocaleString(LOC, { dateStyle:"medium", timeStyle:"short" }) : "—", ok = b => b ? "✅" : `⚠️ ${tr("down")}`;
+  const used = new Set((S.events || []).map(e => e.source)), here = (worldIndex?.sources || []).filter(s => used.has(s.id));
+  return `<div class="bar"><h3>${tr("profile")}</h3></div><div class="page">
+    <div class="panel"><label>${tr("zone")}</label>${esc(S.place.name)} · ${S.radius} km<br><br><button class="chip on" data-sheet>${tr("change")}</button></div>
+    <div class="panel"><label>${tr("lang")}</label>${langSwitch()}</div>
+    <div class="panel"><label>${tr("sources")}</label>OpenAgenda (${tr("live")}) : ${ok(S.sources.oa)}<br>DATAtourisme (${tr("updated", date(S.sources.updated))}) : ${ok(S.sources.dt)}${here.map(s => `<br>${esc(s.credit)} (${tr("updated", date(worldIndex.updated_at))}) : ${ok(s.ok)}`).join("")}</div>
+    ${worldIndex ? `<div class="panel"><label>${tr("covered")}</label>${cityChips(covered().filter(c => c.cc !== "FR").sort((a, b) => a.name.localeCompare(b.name)))}</div>` : ""}
+    <div class="panel"><label>${tr("credits")}</label>${[tr("oa"), tr("dt"), ...(worldIndex?.sources || []).filter(s => s.count).map(s => s.credit)].map(esc).join("<br>")}<br><br>${tr("images")} © OpenStreetMap, Photon (komoot).</div></div>`;
 }
 
 /* ---------- Feuille "changer de lieu" ---------- */
 function openSheet() {
   document.getElementById("sheet").innerHTML = `<div class="sheet-bg" data-closesheet><div class="sheet">
-    <h3>Où cherches-tu ?</h3>
-    <button class="big-btn" data-locate>${I.gps} Utiliser ma position</button><div class="note" id="note" style="color:var(--muted)"></div>
-    <div class="lbl">Ou une autre ville</div><input class="search-in" id="placeQ" type="search" placeholder="Ville ou code postal…" autocomplete="off" style="margin-top:0">
+    <h3>${tr("where")}</h3>
+    <button class="big-btn" data-locate>${I.gps} ${tr("useme")}</button><div class="note" id="note" style="color:var(--muted)"></div>
+    <div class="lbl">${tr("other")}</div><input class="search-in" id="placeQ" type="search" placeholder="${tr("place_ph")}" autocomplete="off" style="margin-top:0">
     <div class="sugg" id="sugg"></div>
-    <div class="lbl">Rayon</div><div class="chips">${RADII.map(r => `<button class="chip ${S.radius === r ? "on" : ""}" data-radius="${r}">${r} km</button>`).join("")}</div>
+    <div class="lbl">${tr("radius")}</div><div class="chips">${RADII.map(r => `<button class="chip ${S.radius === r ? "on" : ""}" data-radius="${r}">${r} km</button>`).join("")}</div>
   </div></div>`;
   bindPlaceSearch();
 }
@@ -507,8 +620,9 @@ function bindPlaceSearch() {
     const v = q.value.trim(); const box = document.getElementById("sugg");
     if (v.length < 2) { box.innerHTML = ""; return; }
     sugTimer = setTimeout(async () => {
-      sugList = await searchPlaces(v);
-      box.innerHTML = sugList.length ? sugList.map((p, i) => `<button data-pick="${i}">${esc(p.name)} <small>${esc(p.sub || "")}</small></button>`).join("") : `<button disabled>Aucun lieu trouvé</button>`;
+      const found = await searchPlaces(v); if (q.value.trim() !== v) return; // on a continué à taper
+      sugList = found;
+      box.innerHTML = sugList.length ? sugList.map((p, i) => `<button data-pick="${i}">${esc(p.name)} <small>${esc(p.sub || "")}</small></button>`).join("") : `<button disabled>${tr("noplace")}</button>`;
     }, 300);
   };
 }
@@ -525,13 +639,13 @@ function loadLeaflet() {
 }
 async function drawMap() {
   const el = document.getElementById("map"); if (!el) return;
-  try { await loadLeaflet(); } catch (e) { el.innerHTML = '<div class="empty">Carte indisponible hors connexion.</div>'; return; }
+  try { await loadLeaflet(); } catch (e) { el.innerHTML = `<div class="empty">${tr("mapoff")}</div>`; return; }
   const m = L.map(el, { zoomControl:false }).setView([S.place.lat, S.place.lon], S.radius > 15 ? 11 : 13);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, attribution:"© OpenStreetMap" }).addTo(m);
   L.circleMarker([S.place.lat, S.place.lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#1f6bff", fillOpacity: 1 }).addTo(m);
   for (const x of select(S.range, false)) {
     const icon = L.divIcon({ className:"", html:`<div style="width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:${grad(x.ev.category)};border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)">${cat(x.ev.category)[0]}</div>`, iconSize:[38, 38], iconAnchor:[19, 19] });
-    L.marker([x.ev.lat, x.ev.lon], { icon }).addTo(m).bindPopup(`<b>${esc(x.ev.title)}</b><br>${esc(longWhen(x))}<br>${esc(x.ev.venue || "")}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${x.ev.lat},${x.ev.lon}" target="_blank" rel="noopener">Itinéraire</a>`);
+    L.marker([x.ev.lat, x.ev.lon], { icon }).addTo(m).bindPopup(`<b>${esc(x.ev.title)}</b><br>${esc(longWhen(x))}<br>${esc(x.ev.venue || "")}<br><a href="#" data-detail="${esc(x.ev.id)}">${tr("seemore")}</a>`);
   }
 }
 
@@ -543,7 +657,7 @@ function render() {
   const views = { home, list: listView, agenda, search, map: mapView, favs: favorites, profile };
   app.innerHTML = (views[S.view] || home)();
   const active = S.view === "list" || S.view === "search" ? "home" : S.view;
-  document.getElementById("nav").innerHTML = NAV.map(([k, l, svg]) => `<button class="${active === k ? "on" : ""}" data-nav="${k}">${svg}${l}</button>`).join("");
+  document.getElementById("nav").innerHTML = NAV.map(([k, svg]) => `<button class="${active === k ? "on" : ""}" data-nav="${k}">${svg}${tr(k)}</button>`).join("");
   const slides = document.getElementById("slides"), dots = document.getElementById("dots");
   if (slides && dots) slides.onscroll = () => { const i = Math.round(slides.scrollLeft / slides.clientWidth); [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i)); };
   const q = document.getElementById("q");
@@ -559,9 +673,12 @@ function openDetail(id) {
 document.addEventListener("click", async e => {
   if (e.target.classList?.contains("sheet-bg")) { closeSheet(); return; }
   const t = e.target.closest("[data-open], [data-detail], button"); if (!t) return;
+  if (t.tagName === "A" && t.dataset.detail) e.preventDefault();
   const top = () => window.scrollTo(0, 0);
   if ("locate" in t.dataset) locate(document.getElementById("note"));
-  else if (t.dataset.pick) { const p = sugList[+t.dataset.pick]; setPlace({ name: p.name, lat: p.lat, lon: p.lon }); }
+  else if (t.dataset.pick) { const p = sugList[+t.dataset.pick]; setPlace({ name: p.name, lat: p.lat, lon: p.lon, cc: p.cc }); }
+  else if (t.dataset.city) { const c = covered().find(c => c.name === t.dataset.city); setPlace({ name: c.name, lat: c.lat, lon: c.lon, cc: c.cc }); top(); }
+  else if (t.dataset.lang) { store.set("lang", t.dataset.lang); setLang(t.dataset.lang); render(); }
   else if (t.dataset.radius) { S.radius = +t.dataset.radius; store.set("radius", S.radius); closeSheet(); loadEvents(); }
   else if ("sheet" in t.dataset) openSheet();
   else if ("reload" in t.dataset) loadEvents();
