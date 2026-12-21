@@ -36,7 +36,7 @@ L'app trouve les sorties autour de toi : partout en France, et dans les villes e
 
 **Ajouter une source** : copier un bloc dans `SOURCES` (`collector/world.mjs`), changer l'adresse et la correspondance des champs.
 
-**Avant de gagner de l'argent avec l'app**, relire les conditions de réutilisation des sources dont la licence n'a pas été vérifiée : Berlin, Cologne, Göteborg, Madrid, Saragosse, Catalogne, Pays basque, Toronto, Calgary, New York, Hong Kong, Taïwan. Licence vérifiée : Helsinki, Espoo, Stockholm, Neuss, Barcelone, Castille-et-León, Bologne, Montréal, Brisbane (CC BY), Tyrol du Sud (CC0), San Francisco (PDDL), Paris (ODbL).
+**Avant de gagner de l'argent avec l'app**, relire les conditions de réutilisation des sources dont la licence n'a pas été vérifiée : Berlin, Cologne, Göteborg, Madrid, Saragosse, Catalogne, Pays basque, Calgary, New York, Hong Kong, Taïwan. Licence vérifiée : Helsinki, Espoo, Stockholm, Neuss, Barcelone, Castille-et-León, Bologne, Montréal, Brisbane (CC BY), Tyrol du Sud (CC0), San Francisco (PDDL), Paris (ODbL), Toronto (Open Government Licence).
 
 ## Options
 - **IA (facultatif)** : ajoute le secret `ANTHROPIC_API_KEY` (Settings → Secrets and variables → Actions) pour un meilleur classement et des résumés des événements DATAtourisme.

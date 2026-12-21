@@ -81,10 +81,18 @@ export function hours(txt) {
 }
 const DOW = { su: 0, do: 0, mo: 1, lu: 1, tu: 2, ma: 2, we: 3, mi: 3, th: 4, ju: 4, fr: 5, vi: 5, sa: 6 };
 const local = (iso, tz) => {
+  if (isNaN(Date.parse(iso))) return [null, null]; // une date illisible ne doit pas faire tomber toute la source
   const p = new Intl.DateTimeFormat("sv-SE", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
   return [p.slice(0, 10), p.slice(11, 16)];
 };
 const hm = t => t && /^\d\d:\d\d/.test(t) && t.slice(0, 5) !== "00:00" ? t.slice(0, 5) : null;
+// Une plage de dates moins les jours exclus
+const ranges = (a, b, excluded) => {
+  const out = []; let c = a;
+  for (const x of [...excluded].filter(valid).sort()) if (x >= c && x <= b) { if (addD(x, -1) >= c) out.push([c, addD(x, -1)]); c = addD(x, 1); }
+  if (c <= b) out.push([c, b]);
+  return out;
+};
 const span = (a, b, hs, days) => hs?.length ? hs.map(h => ({ start_date: a, end_date: b, days, ...h })) : [{ start_date: a, end_date: b, days }];
 
 /* ---------- Mise au format commun ---------- */
@@ -136,6 +144,13 @@ async function get(url, type = "json") {
 const q = encodeURIComponent;
 async function pages(fn, max = 100) { const out = []; for (let i = 1; i <= max; i++) { const a = await fn(i); if (!a?.length) break; out.push(...a); } return out; }
 
+// Visit Stockholm donne tantôt des jours précis, tantôt une plage ("range") dont la liste de jours est vide ou incomplète
+function stockholmDates(e) {
+  const dates = (e.schedule?.dates || []).map(d => d.date).filter(valid).sort(), g = e.schedule?.range;
+  const from = g?.start || e.start_date, to = g?.end || e.end_date || from;
+  if (dates.length && (!valid(to) || dates.at(-1) >= to)) return dates.map(d => [d, d]);
+  return valid(from) && valid(to) ? ranges(from, to, (g?.excluded || []).map(x => x?.date || x)) : dates.map(d => [d, d]);
+}
 // Linked Events : le même logiciel libre d'agenda sert plusieurs villes finlandaises
 async function linkedEvents(src, base) {
   const a = await pages(async i => {
@@ -161,7 +176,7 @@ export const SOURCES = [
     const a = [];
     for (let i = 1; i < 100; i++) { const x = await get("https://api.visitstockholm.com/api/public-v1/events/?format=json&page=" + i); a.push(...x.results); if (!x.next) break; }
     return a.map(e => mk(this, { id: e.id, title: e.title.en || e.title.sv, desc: e.description?.en || e.description?.sv, venue: e.venue_name, city: e.city, lat: e.location?.latitude, lon: e.location?.longitude,
-      periods: (e.schedule?.dates?.length ? e.schedule.dates.map(d => d.date) : [e.start_date]).map(d => ({ start_date: d, start_time: e.start_time, end_time: e.end_time })),
+      periods: stockholmDates(e).map(([a, b]) => ({ start_date: a, end_date: b, start_time: e.start_time, end_time: e.end_time })),
       cat: (e.categories || []).map(c => c.title).join(" "), url: e.external_website_url }));
   } },
   { id: "goteborg", city: "Gothenburg", country: "SE", at: [57.71, 11.97], tz: "Europe/Stockholm", credit: "Source: goteborg.com/Göteborg & Co", async run() {
@@ -219,9 +234,7 @@ export const SOURCES = [
       const s = e.dtstart?.slice(0, 10), n = e.dtend?.slice(0, 10) || s; if (!valid(s) || !valid(n)) return null;
       const days = e.recurrence?.days?.split(",").map(d => DOW[d.toLowerCase()]);
       const ex = (e["excluded-days"] || "").split(";").filter(Boolean).map(d => { const [a, b, c] = d.split("/"); return `${c}-${p2(b)}-${p2(a)}`; }).filter(valid).sort();
-      const ps = []; let c = s;
-      for (const x of ex) if (x >= c && x <= n) { if (addD(x, -1) >= c) ps.push([c, addD(x, -1)]); c = addD(x, 1); }
-      if (c <= n) ps.push([c, n]);
+      const ps = ranges(s, n, ex);
       return mk(this, { id: e.id, title: e.title, desc: e.description, venue: e["event-location"], lat: e.location?.latitude, lon: e.location?.longitude,
         periods: ps.map(([a, b]) => ({ start_date: a, end_date: b, days, start_time: e.time })), cat: (e["@type"] || "").split("/").pop().replace(/([a-z])([A-Z])/g, "$1 $2"),
         audience: e.audience, free: e.free == 1, price: e.price, url: e.link });
@@ -278,7 +291,7 @@ export const SOURCES = [
   { id: "zaragoza", city: "Zaragoza", country: "ES", at: [41.65, -0.88], tz: "Europe/Madrid", credit: "Ayuntamiento de Zaragoza, datos abiertos", async run() {
     const a = [];
     for (let i = 0; i < 20; i++) {
-      const x = await get(`https://www.zaragoza.es/sede/servicio/cultura/evento/list.json?rows=500&start=${i * 500}&srsname=wgs84&q=` + q(`endDate=ge=${FROM}T00:00:00Z`));
+      const x = await get(`https://www.zaragoza.es/sede/servicio/cultura/evento/list.json?rows=500&sort=id%20asc&start=${i * 500}&srsname=wgs84&q=` + q(`endDate=ge=${FROM}T00:00:00Z`));
       a.push(...x.result); if (a.length >= x.totalCount || !x.result.length) break;
     }
     return a.map(e => {
@@ -322,8 +335,11 @@ export const SOURCES = [
     });
   } },
   { id: "toronto", city: "Toronto", country: "CA", at: [43.65, -79.38], tz: "America/Toronto", credit: "City of Toronto, Festivals & Events (Open Government Licence – Toronto)", async run() {
-    const x = await get("https://secure.toronto.ca/cc_sr_v1/data/edc_eventcal_APR?limit=5000");
-    return (Array.isArray(x) ? x : [x]).map(({ calEvent: e }) => {
+    // le flux direct, sinon la copie quotidienne du portail open data
+    const x = await get("https://secure.toronto.ca/cc_sr_v1/data/edc_eventcal_APR?limit=5000")
+      .catch(() => get("https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/9201059e-43ed-4369-885e-0b867652feac/resource/8900fdb2-7f6c-4f50-8581-b463311ff05d/download/file.json"));
+    return (Array.isArray(x) ? x : x.value || [x]).map(rec => {
+      const e = rec.calEvent || rec;
       const l = e?.locations?.find(l => l.coords); if (!l) return null;
       const c = Array.isArray(l.coords) ? l.coords[0] : l.coords, ds = e.dates?.length ? e.dates : [e];
       return mk(this, { id: e.recId, title: e.eventName, desc: e.description, venue: l.locationName, address: l.address, lat: c.lat, lon: c.lng,
@@ -346,12 +362,11 @@ export const SOURCES = [
     });
   } },
   { id: "nyc", city: "New York", country: "US", at: [40.73, -73.99], tz: "America/New_York", credit: "NYC Parks, NYC Open Data", async run() {
-    const a = await get("https://www.nycgovparks.org/xml/events_300_rss.json");
-    const t = s => { const m = /(\d+):(\d+) (am|pm)/.exec(s || ""); return m ? p2(+m[1] % 12 + (m[3] === "pm" ? 12 : 0)) + ":" + m[2] : null; };
+    const a = await get("https://data.cityofnewyork.us/resource/w3wp-dpdi.json?$limit=5000"); // "NYC Parks Public Events – Upcoming 14 Days"
     return a.map(e => {
       const [y, x] = (e.coordinates || "").split(";")[0].split(",");
       return mk(this, { id: e.guid, title: e.title, desc: e.description, venue: e.location || e.parknames, lat: parseFloat(y), lon: parseFloat(x),
-        periods: [{ start_date: e.startdate, end_date: e.enddate, start_time: t(e.starttime), end_time: t(e.endtime) }], cat: e.categories, free: true, url: e.link, image: e.image });
+        periods: [{ start_date: e.starttime, end_date: e.endtime, start_time: e.starttime?.slice(11, 16), end_time: e.endtime?.slice(11, 16) }], cat: e.categories, free: true, url: e.link?.url || e.link, image: e.image?.url || e.image });
     });
   } },
   { id: "sf", city: "San Francisco", country: "US", at: [37.77, -122.42], tz: "America/Los_Angeles", credit: "Our415, DataSF (PDDL)", async run() {
@@ -435,6 +450,7 @@ async function main() {
       if (!ev.length && old[s.id]?.length > 20) throw new Error("source vide");
     } catch (e) {
       ok = false; ev = (old[s.id] || []).filter(e => e.end_date >= FROM);
+      console.log(`::warning title=Source ${s.id}::${e.message}${e.cause ? " / " + (e.cause.code || e.cause.message) : ""}`); // visible sur la page du run GitHub
       console.log(`! ${s.id} : ${e.message} -> ${ev.length} événements gardés de la collecte précédente`);
     }
     if (ok && (!only.length || only.includes(s.id))) console.log(`${s.id.padEnd(12)} ${String(ev.length).padStart(5)} événements, ${ev.filter(e => e.periods.some(p => p.start_time)).length} avec horaire`);
