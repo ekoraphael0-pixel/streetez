@@ -3,37 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sorties</title>
+<title>StreetEZ</title>
 <meta name="theme-color" content="#120c2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="StreetEZ">
 <style>
-  :root { --bg:#ffffff; --ink:#1c2554; --muted:#5d6482; --blue:#1f6bff; --violet:#4b3df5; --lav:#e7e2ff; --line:#eceef5; --red:#ff3b5c; }
+  :root { --ink:#1c2554; --muted:#5d6482; --blue:#1f6bff; --violet:#4b3df5; --lav:#e7e2ff; --line:#eceef5; --red:#ff3b5c; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Nunito","Segoe UI",Roboto,sans-serif; }
+  html, body { margin:0; background:#fff; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Nunito","Segoe UI",Roboto,sans-serif; }
   .app { max-width:520px; margin:0 auto; min-height:100vh; padding-bottom:110px; }
   button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; padding:0; }
   [data-open], [data-detail] { cursor:pointer; }
+  img.cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 
-  /* ---------- Carrousel "Ce soir" ---------- */
+  /* Accueil : carrousel "Ce soir" */
   .hero { position:relative; height:min(92vw, 500px); min-height:420px; color:#fff; overflow:hidden; background:#120c2e; }
   .slides { display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .slides::-webkit-scrollbar { display:none; }
   .slide { flex:0 0 100%; height:100%; scroll-snap-align:start; position:relative; overflow:hidden; }
   .slide .scene { position:absolute; inset:0; width:100%; height:100%; }
   .slide .big-emo { position:absolute; left:58%; top:58%; transform:translate(-50%,-50%); font-size:120px; filter:drop-shadow(0 10px 30px rgba(0,0,0,.55)); }
-  .slide .shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,.65) 0%, rgba(10,6,30,0) 35%, rgba(10,6,30,0) 50%, rgba(10,6,30,.85) 100%); }
+  .slide .shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,.7) 0%, rgba(10,6,30,.05) 38%, rgba(10,6,30,.1) 50%, rgba(10,6,30,.9) 100%); }
   .slide .info { position:absolute; left:20px; right:20px; bottom:46px; }
   .pill-red { display:inline-block; background:var(--red); color:#fff; font-weight:700; font-size:15px; padding:5px 13px; border-radius:999px; }
   .slide h2 { margin:10px 0 8px; font-size:clamp(24px, 6.6vw, 34px); line-height:1.1; font-weight:800; letter-spacing:-.5px; text-shadow:0 2px 12px rgba(0,0,0,.5);
               display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .slide .where { display:flex; align-items:center; gap:10px; font-size:16px; flex-wrap:wrap; text-shadow:0 1px 6px rgba(0,0,0,.6); }
+  .slide .where { display:flex; align-items:center; gap:8px; font-size:16px; flex-wrap:wrap; text-shadow:0 1px 6px rgba(0,0,0,.6); }
   .pill-free { display:inline-block; background:var(--lav); color:var(--violet); font-weight:700; font-size:14px; padding:4px 13px; border-radius:999px; text-shadow:none; }
-  .pill-cat { display:inline-block; background:rgba(255,255,255,.2); color:#fff; font-weight:700; font-size:13px; padding:4px 11px; border-radius:999px; backdrop-filter:blur(4px); }
-  .hero .top { position:absolute; top:0; left:0; right:0; z-index:4; padding:18px 18px 0; display:flex; align-items:center; justify-content:space-between; pointer-events:none; }
-  .hero .top > * { pointer-events:auto; }
-  .city-pick { position:relative; display:inline-flex; align-items:center; gap:8px; font-size:20px; font-weight:800; text-shadow:0 2px 8px rgba(0,0,0,.5); }
-  .city-pick select { position:absolute; inset:0; opacity:0; font-size:16px; }
-  .search-btn { width:52px; height:52px; border-radius:50%; background:#fff; display:grid; place-items:center; box-shadow:0 4px 14px rgba(0,0,0,.3); }
-  .hero .title { position:absolute; z-index:4; top:78px; left:18px; display:flex; align-items:center; gap:14px; pointer-events:none; }
+  .pill-cat { display:inline-block; background:rgba(0,0,0,.35); color:#fff; font-weight:700; font-size:13px; padding:4px 11px; border-radius:999px; backdrop-filter:blur(4px); }
+  .hero .top { position:absolute; top:0; left:0; right:0; z-index:4; padding:18px 18px 0; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .loc-btn { display:inline-flex; align-items:center; gap:7px; font-size:20px; font-weight:800; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.5); max-width:75%; }
+  .loc-btn span.nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .loc-btn .rad { font-size:13px; font-weight:700; background:rgba(255,255,255,.22); padding:3px 9px; border-radius:999px; text-shadow:none; flex:none; }
+  .search-btn { width:52px; height:52px; border-radius:50%; background:#fff; display:grid; place-items:center; box-shadow:0 4px 14px rgba(0,0,0,.3); flex:none; }
+  .hero .title { position:absolute; z-index:4; top:80px; left:18px; display:flex; align-items:center; gap:14px; pointer-events:none; }
   .hero .title h1 { margin:0; font-size:clamp(40px, 12vw, 58px); line-height:1; font-weight:800; letter-spacing:-1.5px; text-shadow:0 3px 16px rgba(0,0,0,.5); }
   .hero .title .count { font-size:18px; opacity:.95; margin-top:4px; text-shadow:0 1px 6px rgba(0,0,0,.6); }
   .hero .next { position:absolute; z-index:4; right:16px; top:50%; width:56px; height:56px; border-radius:50%; border:3px solid #fff; background:rgba(0,0,0,.25); display:grid; place-items:center; }
@@ -41,7 +44,7 @@
   .dots i { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.45); }
   .dots i.on { background:#fff; }
 
-  /* ---------- Rangées ---------- */
+  /* Rangées */
   .sec { padding:22px 0 4px; }
   .sec-head { display:flex; align-items:center; gap:14px; padding:0 16px 12px; }
   .tile { width:56px; height:56px; border-radius:16px; display:grid; place-items:center; flex:none; }
@@ -53,15 +56,13 @@
   .row::-webkit-scrollbar { display:none; }
   .tcard { flex:0 0 calc((100% - 40px) / 2.7); min-width:124px; max-width:190px; height:186px; border-radius:20px; position:relative; overflow:hidden; color:#fff; scroll-snap-align:start; box-shadow:0 6px 16px rgba(28,37,84,.18); }
   .tcard .emo { position:absolute; top:12px; left:50%; transform:translateX(-50%); font-size:58px; filter:drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
-  .tcard .fade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.7) 100%); }
+  .tcard .fade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.78) 100%); }
   .tcard .txt { position:absolute; left:12px; right:12px; bottom:12px; }
   .tcard b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:15.5px; line-height:1.15; text-shadow:0 1px 6px rgba(0,0,0,.6); margin-bottom:6px; }
   .tcard .tm { font-size:13px; font-weight:700; opacity:.95; margin-bottom:7px; text-shadow:0 1px 4px rgba(0,0,0,.6); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .tcard .foot { display:flex; align-items:center; justify-content:space-between; gap:6px; }
-  .tcard .foot span:last-child { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .tcard .pill-free, .tcard .pill-cat { font-size:12px; padding:3px 10px; flex:none; }
+  .tcard .pill-free, .tcard .pill-cat { font-size:12px; padding:3px 10px; }
 
-  /* ---------- Listes ---------- */
+  /* Listes */
   .bar { position:sticky; top:0; z-index:5; background:#fff; padding:16px 16px 6px; border-bottom:1px solid var(--line); }
   .bar .r { display:flex; align-items:center; gap:12px; }
   .back { width:44px; height:44px; border-radius:50%; background:#f3f4fa; display:grid; place-items:center; flex:none; }
@@ -74,29 +75,52 @@
   .search-in:focus { border-color:var(--violet); }
   .list { padding:14px 16px; display:flex; flex-direction:column; gap:14px; }
   .ev { border-radius:22px; overflow:hidden; background:#fff; box-shadow:0 4px 16px rgba(28,37,84,.1); }
-  .ev .band { height:120px; position:relative; color:#fff; }
+  .ev .band { height:150px; position:relative; color:#fff; overflow:hidden; }
   .ev .band .emo { position:absolute; right:18px; top:50%; transform:translateY(-50%); font-size:64px; filter:drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
   .ev .band .pill-red { position:absolute; left:14px; bottom:12px; font-size:13px; padding:4px 11px; }
+  .ev .band .credit { position:absolute; right:10px; top:8px; font-size:10px; opacity:.85; text-shadow:0 1px 3px rgba(0,0,0,.8); }
   .ev .body { padding:12px 16px 16px; }
   .ev h4 { margin:0 0 5px; font-size:18px; line-height:1.25; }
   .ev .where { color:var(--muted); font-size:14px; }
   .ev .sum { font-size:14px; line-height:1.45; color:#3b4262; margin:8px 0 0; }
+  .ev .price { font-size:13px; color:var(--muted); margin-top:6px; }
   .ev .tags { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
   .ev .t { font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:#f0f1f7; color:#4b5170; }
-  .ev .t.free { background:var(--lav); color:var(--violet); } .ev .t.fam { background:#e6f0ff; color:var(--blue); }
+  .ev .t.free { background:var(--lav); color:var(--violet); } .ev .t.fam { background:#e6f0ff; color:var(--blue); } .ev .t.full { background:#ffe3ea; color:#e0245e; }
   .ev .acts { display:flex; gap:8px; margin-top:12px; }
   .ev .acts a, .ev .acts button { flex:1; text-align:center; padding:10px 4px; border-radius:14px; background:#f3f4fa; font-size:13px; font-weight:700; color:var(--ink); text-decoration:none; }
   .ev .acts .fav.on { background:#ffe3ea; color:#e0245e; }
-  .empty { text-align:center; color:var(--muted); padding:50px 20px; font-size:15px; }
+  .empty { text-align:center; color:var(--muted); padding:50px 20px; font-size:15px; line-height:1.5; }
   .more { display:block; margin:0 16px; padding:13px; border-radius:16px; background:#f3f4fa; font-weight:700; width:calc(100% - 32px); }
   .meta { color:var(--muted); font-size:13px; padding:8px 16px 0; }
+  .credits { color:var(--muted); font-size:11.5px; padding:18px 16px 0; line-height:1.5; }
   #map { height:calc(100vh - 190px); min-height:380px; margin:12px 16px; border-radius:20px; overflow:hidden; background:#e9ecf3; }
   .page { padding:20px 16px; }
-  .panel { background:#fff; border-radius:18px; padding:16px; margin-bottom:12px; box-shadow:0 3px 14px rgba(28,37,84,.08); }
+  .panel { background:#fff; border-radius:18px; padding:16px; margin-bottom:12px; box-shadow:0 3px 14px rgba(28,37,84,.08); font-size:15px; line-height:1.5; }
   .panel label { font-size:13px; color:var(--muted); display:block; margin-bottom:6px; }
-  .panel select { width:100%; font-size:16px; padding:10px; border-radius:10px; border:1px solid var(--line); background:#fff; }
 
-  /* ---------- Navigation flottante ---------- */
+  /* Écran de bienvenue / choix du lieu */
+  .welcome { min-height:100vh; padding:60px 24px 120px; color:#fff; background:radial-gradient(120% 60% at 70% 30%, #7b2ff7 0%, rgba(123,47,247,0) 60%), linear-gradient(180deg,#120c2e,#2b1a6b); }
+  .welcome h1 { font-size:44px; margin:0 0 6px; letter-spacing:-1px; }
+  .welcome p { font-size:17px; opacity:.9; margin:0 0 28px; line-height:1.45; }
+  .big-btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:17px; border-radius:18px; background:#fff; color:var(--ink); font-size:17px; font-weight:800; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+  .or { text-align:center; opacity:.7; margin:18px 0 12px; font-size:14px; }
+  .welcome .search-in { margin-top:0; border:0; }
+  .sugg { margin-top:8px; border-radius:14px; overflow:hidden; background:#fff; }
+  .sugg button { display:block; width:100%; text-align:left; padding:13px 16px; color:var(--ink); font-size:16px; border-bottom:1px solid var(--line); }
+  .sugg button small { color:var(--muted); }
+  .note { margin-top:14px; font-size:14px; opacity:.9; min-height:20px; }
+  .sheet-bg { position:fixed; inset:0; z-index:2000; background:rgba(10,8,30,.45); display:flex; align-items:flex-end; justify-content:center; }
+  .sheet { width:100%; max-width:520px; background:#fff; border-radius:26px 26px 0 0; padding:20px 18px calc(24px + env(safe-area-inset-bottom)); max-height:88vh; overflow:auto; }
+  .sheet h3 { margin:0 0 14px; font-size:22px; }
+  .sheet .big-btn { background:var(--violet); color:#fff; box-shadow:none; }
+  .sheet .sugg { border:1px solid var(--line); }
+  .sheet .lbl { font-size:13px; color:var(--muted); margin:18px 0 6px; font-weight:700; }
+  .loading { text-align:center; padding:80px 20px; color:var(--muted); }
+  .spin { width:34px; height:34px; border-radius:50%; border:4px solid var(--lav); border-top-color:var(--violet); margin:0 auto 14px; animation:sp 0.9s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+
+  /* Navigation flottante */
   nav { position:fixed; left:0; right:0; bottom:0; z-index:1000; padding:0 12px calc(12px + env(safe-area-inset-bottom)); pointer-events:none; }
   nav .in { pointer-events:auto; max-width:496px; margin:0 auto; display:flex; background:#fff; border-radius:30px; padding:8px; box-shadow:0 8px 30px rgba(28,37,84,.16); }
   nav button { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:12.5px; font-weight:600; color:var(--ink); padding:8px 0; border-radius:22px; }
@@ -106,15 +130,46 @@
 </head>
 <body>
 <div class="app" id="app"></div>
-<nav><div class="in" id="nav"></div></nav>
+<nav id="navwrap"><div class="in" id="nav"></div></nav>
+<div id="sheet"></div>
 <script>
-/* ---------- Données & utilitaires ---------- */
+/* =========================================================
+   Sources
+   - OpenAgenda (via Opendatasoft, licence ODbL) : interrogé en direct
+     autour de la position, partout en France.
+   - DATAtourisme (Licence Ouverte) : collecté 4 fois par jour par le
+     robot GitHub et rangé par zones GPS dans data/tiles/.
+   ========================================================= */
+const OA = "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records";
+const WINDOW_DAYS = 30, OA_PAGES = 3, RADII = [3, 5, 10, 25, 50];
+
+/* ---------- Catégories ---------- */
 const CATS = { "Concert":["🎸","#7b2ff7","#f107a3"], "Spectacle":["🎭","#c2185b","#ff7043"], "Expo":["🖼️","#355c7d","#c06c84"],
   "Festival":["🎉","#ff512f","#dd2476"], "Marché":["🧺","#f7971e","#7bb33a"], "Soirée":["🍸","#3a1c71","#d76d77"],
   "Atelier":["🎨","#11998e","#38ef7d"], "Visite":["🏛️","#2c3e50","#4ca1af"], "Cinéma":["🎬","#141e30","#5b4bdb"],
   "Sport":["⚽","#0575e6","#00c6a7"], "Conférence":["🎤","#4e54c8","#8f94fb"], "Autre":["✨","#606c88","#9a7bd6"] };
+const RULES = [
+  ["Festival", /\b(festival|fetes?|carnaval|feria)\b/],
+  ["Concert", /\b(concerts?|musiques?|music|jazz|rock|rap|hip-hop|orchestres?|chorales?|recitals?|symphon\w*|dj|electro|gospel|chansons?)\b/],
+  ["Spectacle", /\b(spectacles?|theatres?|theater|danses?|dance|cirque|humour|humor|comedies?|opera|ballet|one man show|marionnettes?|contes?|stand-up|magie)\b/],
+  ["Expo", /\b(expositions?|exhibition|expos?|galeries?|vernissages?|musees?|museum)\b/],
+  ["Marché", /\b(marches?|market|brocantes?|vide-greniers?|vide greniers?|foires?|braderies?|puces|artisanat)\b/],
+  ["Sport", /\b(sports?|sportifs?|match|marathon|trail|randonnees?|velo|football|rugby|basket|tournois?|yoga|fitness|natation)\b/],
+  ["Atelier", /\b(ateliers?|workshop|stages?|initiations?|cours de|masterclass)\b/],
+  ["Visite", /\b(visites?|balades?|decouvertes?|patrimoine|promenades?|circuits?)\b/],
+  ["Cinéma", /\b(cinema|projections?|films?|court-metrage|screening)\b/],
+  ["Conférence", /\b(conferences?|rencontres?|debats?|table ronde|lectures?|dedicaces?|talk)\b/],
+  ["Soirée", /\b(soirees?|party|club|afterwork|aperos?|bal|guinguette|reveillon)\b/],
+];
+const fold = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function categorize(title, extra) {
+  for (const src of [fold(extra), fold(title)]) for (const [c, rx] of RULES) if (rx.test(src)) return c;
+  return "Autre";
+}
 const cat = c => CATS[c] || CATS.Autre;
 const grad = c => `linear-gradient(150deg, ${cat(c)[1]}, ${cat(c)[2]})`;
+
+/* ---------- Utilitaires ---------- */
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -122,7 +177,11 @@ const iso = d => d.toLocaleDateString("sv-SE", { timeZone:"Europe/Paris" });
 const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); };
 const plural = n => `${n} activité${n > 1 ? "s" : ""}`;
 const hm = t => t ? t.replace(":00", "h").replace(":", "h") : "";
-const fold = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const clean = (s, n) => { s = (s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); return n && s.length > n ? s.slice(0, n).replace(/\s\S*$/, "") + "…" : s; };
+const titleCase = s => s && s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s'-])\S/g, m => m.toUpperCase()) : s;
+function km(a, b, c, d) { const R = 6371, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;
+  const h = Math.sin(x / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+const fmtKm = d => d < 1 ? `${Math.max(100, Math.round(d * 10) * 100)} m` : `${d.toFixed(d < 10 ? 1 : 0).replace(".", ",")} km`;
 
 const RANGES = {
   tonight: { title:"Ce soir", r: t => [t, t] },
@@ -132,44 +191,156 @@ const RANGES = {
   week:    { title:"Cette semaine", r: t => [t, addDays(t, 6)] },
   month:   { title:"Ce mois-ci", r: t => [t, addDays(t, 29)] },
 };
-const S = { cities:[], city: store.get("city", null), data:null, view:"home", range:"tonight", q:"",
-            cat:null, free:false, family:false, shown:30, favs: store.get("favs", {}) };
+const S = { place: store.get("place", null), radius: store.get("radius", 10), events: null, status: "", view: "home",
+            range: "tonight", q: "", cat: null, free: false, family: false, shown: 30, favs: store.get("favs", {}), sources: {} };
 
+/* ---------- Lieu : géolocalisation, adresse, recherche ---------- */
+async function reverseGeocode(lat, lon) {
+  try {
+    const j = await (await fetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${lon}&lat=${lat}&limit=1`)).json();
+    const p = j.features?.[0]?.properties; if (p?.city) return p.city;
+  } catch (e) {}
+  try {
+    const j = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=fr&lat=${lat}&lon=${lon}`)).json();
+    const a = j.address || {}; return a.city || a.town || a.village || a.municipality || a.county || "Ma position";
+  } catch (e) { return "Ma position"; }
+}
+async function searchPlaces(q) {
+  try {
+    const j = await (await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&type=municipality&limit=5`)).json();
+    const out = (j.features || []).map(f => ({ name: f.properties.city || f.properties.label, sub: f.properties.context, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }));
+    if (out.length) return out;
+  } catch (e) {}
+  try {
+    const j = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=fr&q=${encodeURIComponent(q)}`)).json();
+    return j.map(r => ({ name: r.display_name.split(",")[0], sub: r.display_name.split(",").slice(1, 3).join(","), lat: +r.lat, lon: +r.lon }));
+  } catch (e) { return []; }
+}
+function locate(noteEl) {
+  if (!navigator.geolocation) { if (noteEl) noteEl.textContent = "La localisation n'est pas disponible sur cet appareil. Cherche ta ville."; return; }
+  if (noteEl) noteEl.textContent = "Localisation en cours…";
+  navigator.geolocation.getCurrentPosition(async p => {
+    const { latitude: lat, longitude: lon } = p.coords;
+    if (noteEl) noteEl.textContent = "Position trouvée, recherche de ta ville…";
+    setPlace({ name: await reverseGeocode(lat, lon), lat, lon, gps: true });
+  }, err => {
+    if (noteEl) noteEl.textContent = err.code === 1
+      ? "Localisation refusée. Autorise-la dans les réglages du navigateur, ou cherche ta ville ci-dessous."
+      : "Impossible de te localiser pour le moment. Cherche ta ville ci-dessous.";
+  }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+}
+function setPlace(p) { S.place = p; store.set("place", p); closeSheet(); S.view = "home"; loadEvents(); }
+
+/* ---------- Événements : OpenAgenda en direct ---------- */
+function parseJSON(s) { try { return typeof s === "string" ? JSON.parse(s) : s; } catch (e) { return null; } }
+function fromOpenAgenda(r, today, last) {
+  const st = parseJSON(r.status)?.id ?? r.status, mode = parseJSON(r.attendancemode)?.id ?? r.attendancemode;
+  if ([3, 4, 6].includes(st) || mode === 2) return null; // en ligne, reporté, annulé
+  const c = r.location_coordinates; if (!c) return null;
+  let tm = (parseJSON(r.timings) || []).map(t => ({ d: t.begin.slice(0, 10), time: t.begin.slice(11, 16), e: (t.end || t.begin).slice(0, 10) }))
+    .filter(t => t.e >= today && t.d <= last).sort((a, b) => a.d.localeCompare(b.d) || a.time.localeCompare(b.time));
+  if (!tm.length) return null;
+  const periods = tm.slice(0, 60).map(t => ({ start_date: t.d, end_date: t.e, start_time: t.time === "00:00" ? null : t.time }));
+  const lastEnd = (r.lastdate_end || "").slice(0, 10), first = periods[0].start_date;
+  const span = (new Date(lastEnd) - new Date(first)) / 864e5;
+  const cond = clean(r.conditions_fr, 90), kw = (r.keywords_fr || []).join(" ");
+  const txt = fold(`${r.title_fr} ${cond} ${r.description_fr}`);
+  return {
+    id: "oa-" + r.uid, title: clean(titleCase(r.title_fr), 140), venue: clean(r.location_name, 80) || clean(r.location_address, 80),
+    commune: titleCase(r.location_city || ""), lat: c.lat, lon: c.lon, periods, end_date: lastEnd, long_running: span > 14 && tm.length > 6,
+    category: categorize(r.title_fr, `${kw} ${r.description_fr}`), summary: clean(r.description_fr, 180), price: cond,
+    free: /\b(gratuit|entree libre|acces libre|free)\b/.test(txt), family: (r.age_max && r.age_max <= 14) || /\b(enfants?|famille|jeune public|des \d ans)\b/.test(txt),
+    full: st === 5, url: r.canonicalurl || "", image: r.image || r.thumbnail || "", thumb: r.thumbnail || r.image || "",
+    credit: r.imagecredits || "", source: "OpenAgenda",
+  };
+}
+async function fetchOpenAgenda(lat, lon, radius) {
+  const today = iso(new Date()), last = addDays(today, WINDOW_DAYS);
+  const pt = `geom'POINT(${lon} ${lat})'`;
+  const where = `within_distance(location_coordinates, ${pt}, ${radius}km) AND lastdate_end >= now() AND firstdate_begin <= now(days=${WINDOW_DAYS})`;
+  const select = "uid,title_fr,description_fr,conditions_fr,keywords_fr,image,thumbnail,imagecredits,canonicalurl,timings,lastdate_end,location_name,location_address,location_city,location_coordinates,age_max,status,attendancemode";
+  const url = off => `${OA}?limit=100&offset=${off}&select=${encodeURIComponent(select)}&where=${encodeURIComponent(where)}&order_by=${encodeURIComponent(`distance(location_coordinates, ${pt})`)}`;
+  const first = await (await fetch(url(0))).json();
+  if (!first.results) throw new Error(first.message || "réponse inattendue");
+  const pages = [first];
+  const extra = Math.min(OA_PAGES, Math.ceil((first.total_count || 0) / 100)) - 1;
+  if (extra > 0) pages.push(...await Promise.all(Array.from({ length: extra }, (_, i) => fetch(url((i + 1) * 100)).then(r => r.json()).catch(() => ({ results: [] })))));
+  return pages.flatMap(p => p.results || []).map(r => fromOpenAgenda(r, today, last)).filter(Boolean);
+}
+
+/* ---------- Événements : zones DATAtourisme du robot ---------- */
+let tileIndex = null;
+async function fetchTiles(lat, lon, radius) {
+  if (!tileIndex) tileIndex = await (await fetch("data/index.json", { cache: "no-cache" })).json();
+  const size = tileIndex.tile_size || 0.5, dLat = radius / 111, dLon = radius / (111 * Math.cos(lat * Math.PI / 180));
+  const keys = [];
+  for (let a = Math.floor((lat - dLat) / size) * size; a <= lat + dLat; a += size)
+    for (let b = Math.floor((lon - dLon) / size) * size; b <= lon + dLon; b += size) {
+      const k = `${a.toFixed(1)}_${b.toFixed(1)}`; if (tileIndex.tiles[k]) keys.push(k);
+    }
+  const lists = await Promise.all(keys.map(k => fetch(`data/tiles/${k}.json`).then(r => r.json()).catch(() => [])));
+  return lists.flat().map(e => ({ ...e, title: titleCase(e.title), source: "DATAtourisme" }));
+}
+
+async function loadEvents() {
+  const { lat, lon } = S.place, radius = S.radius;
+  S.events = null; S.status = ""; render();
+  const [oa, dt] = await Promise.allSettled([fetchOpenAgenda(lat, lon, radius), fetchTiles(lat, lon, radius)]);
+  S.sources = { oa: oa.status === "fulfilled", dt: dt.status === "fulfilled", updated: tileIndex?.updated_at };
+  const all = [...(oa.value || []), ...(dt.value || [])], seen = new Set(), events = [];
+  for (const e of all) {
+    e.dist = km(lat, lon, e.lat, e.lon);
+    if (e.dist > radius) continue;
+    const key = fold(e.title).replace(/\W+/g, "").slice(0, 40) + "|" + e.periods[0].start_date;
+    if (seen.has(key)) continue; seen.add(key); events.push(e);
+  }
+  if (S.place !== null && S.place.lat === lat && S.radius === radius) {
+    S.events = events;
+    if (!S.sources.oa && !S.sources.dt) S.status = "Impossible de charger les événements. Vérifie ta connexion.";
+    render();
+  }
+}
+
+/* ---------- Sélection par période ---------- */
 function firstDayIn(ev, a, b) {
   let best = null;
   for (const p of ev.periods) {
     if (p.end_date < a || p.start_date > b) continue;
     const d = p.start_date > a ? p.start_date : a;
-    if (!best || d < best.d) best = { d, time: p.start_time };
+    if (!best || d < best.d || (d === best.d && (p.start_time || "99") < (best.time || "99"))) best = { d, time: p.start_time };
   }
   return best;
 }
 function select(rangeKey, filters = true) {
-  if (!S.data) return [];
+  if (!S.events) return [];
   const [a, b] = RANGES[rangeKey].r(iso(new Date()));
   const out = [];
-  for (const ev of S.data.events) {
+  for (const ev of S.events) {
     if (filters && S.cat && ev.category !== S.cat) continue;
     if (filters && S.free && !ev.free) continue;
     if (filters && S.family && !ev.family) continue;
     const hit = firstDayIn(ev, a, b);
-    if (hit) out.push({ ev, ...hit });
+    if (!hit) continue;
+    // "Ce soir" : on ne garde pas ce qui a commencé il y a plus de 3 h
+    if (rangeKey === "tonight" && !ev.long_running && hit.time && hit.time < pastLimit()) continue;
+    out.push({ ev, ...hit });
   }
-  return out.sort((x, y) => (x.ev.long_running - y.ev.long_running) || x.d.localeCompare(y.d) || (x.time || "99").localeCompare(y.time || "99"));
+  if (rangeKey === "tonight") return out.sort((x, y) => (x.ev.long_running - y.ev.long_running) || ((x.time || "") < "17:00") - ((y.time || "") < "17:00") || (x.time || "99").localeCompare(y.time || "99") || x.ev.dist - y.ev.dist);
+  return out.sort((x, y) => (x.ev.long_running - y.ev.long_running) || x.d.localeCompare(y.d) || (x.time || "99").localeCompare(y.time || "99") || x.ev.dist - y.ev.dist);
 }
+function pastLimit() { const n = new Date(Date.now() - 3 * 3600e3); return n.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }); }
 function dayLabel(d, long) {
   const t = iso(new Date());
   if (d === t) return "Aujourd'hui"; if (d === addDays(t, 1)) return "Demain";
   return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", long ? { weekday:"long", day:"numeric", month:"long" } : { weekday:"short" });
 }
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function shortWhen({ ev, d, time }) {
   if (ev.long_running) return "Jusqu'au " + new Date(ev.end_date + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"short" });
-  const s = dayLabel(d, false); const c = s.charAt(0).toUpperCase() + s.slice(1);
-  return time ? `${c} ${hm(time)}` : c;
+  const c = cap(dayLabel(d, false)); return time ? `${c} ${hm(time)}` : c;
 }
 function longWhen({ ev, d, time }) {
-  let s = dayLabel(d, true); s = s.charAt(0).toUpperCase() + s.slice(1);
-  if (time) s += " · " + hm(time);
+  let s = cap(dayLabel(d, true)); if (time) s += " · " + hm(time);
   if (ev.long_running) s += " · jusqu'au " + new Date(ev.end_date + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"short" });
   return s;
 }
@@ -177,7 +348,8 @@ function longWhen({ ev, d, time }) {
 /* ---------- Icônes ---------- */
 const I = {
   pin:`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`,
-  down:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>`,
+  gps:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>`,
+  down:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>`,
   search:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1c2554" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>`,
   moon:`<svg width="84" height="96" viewBox="0 0 84 96"><path d="M46 14a32 32 0 1 0 30 44A34 34 0 0 1 46 14z" fill="#1f7bff"/><path d="M60 6l3 7 7 3-7 3-3 7-3-7-7-3 7-3z M50 28l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#4da3ff"/><rect x="6" y="86" width="56" height="7" rx="3.5" fill="#1f7bff"/></svg>`,
   chevW:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`,
@@ -194,8 +366,6 @@ const NAV = [
   ["favs","Mes favoris",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg>`],
   ["profile","Profil",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`],
 ];
-
-/* Décor de scène dessiné (lumières + foule), teinté selon la catégorie */
 function scene(c, i) {
   const [, c1, c2] = cat(c);
   const beams = [[40,"#ff8a3d"],[110,"#ff4fd8"],[190,"#9d6bff"],[260,"#4da3ff"],[330,"#ffb03d"]].map(([x, col], k) =>
@@ -206,61 +376,73 @@ function scene(c, i) {
     <defs><radialGradient id="g${i}" cx="55%" cy="45%" r="70%"><stop offset="0" stop-color="${c2}"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="#120c2e"/></radialGradient></defs>
     <rect width="400" height="480" fill="url(#g${i})"/>${beams}<g fill="#0c0820" opacity=".92">${crowd}</g></svg>`;
 }
+const pic = (url, cls = "cover") => url ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+const badge = ev => ev.free ? '<span class="pill-free">Gratuit</span>' : `<span class="pill-cat">${cat(ev.category)[0]} ${esc(ev.category)}</span>`;
 
 /* ---------- Vues ---------- */
-function cityPicker() {
-  const name = S.cities.find(c => c.slug === S.city)?.name || "Ville";
-  return `<div class="city-pick">${I.pin}${esc(name)}${I.down}
-    <select id="citySel" aria-label="Ville">${S.cities.map(c => `<option value="${c.slug}" ${c.slug === S.city ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>`;
+function welcome() {
+  return `<div class="welcome"><h1>StreetEZ</h1><p>Toutes les sorties autour de toi : ce soir, ce week-end, cette semaine.</p>
+    <button class="big-btn" data-locate>${I.gps} Sorties autour de moi</button>
+    <div class="note" id="note"></div>
+    <div class="or">ou choisis un lieu</div>
+    <input class="search-in" id="placeQ" type="search" placeholder="Ville ou code postal…" autocomplete="off">
+    <div class="sugg" id="sugg"></div></div>`;
+}
+function locButton() {
+  return `<button class="loc-btn" data-sheet>${I.pin}<span class="nm">${esc(S.place.name)}</span><span class="rad">${S.radius} km</span>${I.down}</button>`;
 }
 function hero(items) {
-  const slides = items.length ? items.slice(0, 5).map((x, i) => `<div class="slide" data-detail="${esc(x.ev.id)}">${scene(x.ev.category, i)}
-      <div class="big-emo">${cat(x.ev.category)[0]}</div><div class="shade"></div>
-      <div class="info"><span class="pill-red">${esc(x.time ? `Aujourd'hui · ${hm(x.time)}` : (x.ev.long_running ? "En ce moment" : "Aujourd'hui"))}</span>
+  const top = items.slice(0, 6);
+  const slides = top.length ? top.map((x, i) => `<div class="slide" data-detail="${esc(x.ev.id)}">${scene(x.ev.category, i)}<div class="big-emo">${cat(x.ev.category)[0]}</div>${pic(x.ev.image)}<div class="shade"></div>
+      <div class="info"><span class="pill-red">${esc(x.ev.long_running ? "En ce moment" : x.time ? `Aujourd'hui · ${hm(x.time)}` : "Aujourd'hui")}</span>
         <h2>${esc(x.ev.title)}</h2>
-        <div class="where">${I.pin}<span>${esc(x.ev.venue || x.ev.commune)}</span>${x.ev.free ? '<span class="pill-free">Gratuit</span>' : `<span class="pill-cat">${esc(x.ev.category)}</span>`}</div></div></div>`).join("")
+        <div class="where">${I.pin}<span>${esc(x.ev.venue || x.ev.commune)} · ${fmtKm(x.ev.dist)}</span>${badge(x.ev)}</div></div></div>`).join("")
     : `<div class="slide">${scene("Autre", 0)}<div class="shade"></div><div class="info"><h2>Rien de prévu ce soir</h2><div class="where">Jette un œil au week-end ↓</div></div></div>`;
-  const n = Math.min(items.length, 5);
   return `<header class="hero"><div class="slides" id="slides">${slides}</div>
-    <div class="top">${cityPicker()}<button class="search-btn" data-nav="search" aria-label="Rechercher">${I.search}</button></div>
+    <div class="top">${locButton()}<button class="search-btn" data-nav="search" aria-label="Rechercher">${I.search}</button></div>
     <div class="title">${I.moon}<div><h1>Ce soir</h1><div class="count">${plural(items.length)}</div></div></div>
     ${items.length ? `<button class="next" data-open="tonight" aria-label="Tout voir">${I.chevW}</button>` : ""}
-    ${n > 1 ? `<div class="dots" id="dots">${Array.from({ length: n }, (_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</header>`;
+    ${top.length > 1 ? `<div class="dots" id="dots">${top.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</header>`;
 }
 function rowSection(key, tileCls, icon, items) {
   if (!items.length) return "";
-  const cards = items.slice(0, 10).map(x => `<div class="tcard" data-detail="${esc(x.ev.id)}" style="background:${grad(x.ev.category)}">
-      <span class="emo">${cat(x.ev.category)[0]}</span><div class="fade"></div>
-      <div class="txt"><b>${esc(x.ev.title)}</b><div class="tm">${esc(shortWhen(x))}</div><div class="foot">${x.ev.free ? '<span class="pill-free">Gratuit</span>' : `<span class="pill-cat">${esc(x.ev.category)}</span>`}</div></div></div>`).join("");
+  const cards = items.slice(0, 12).map(x => `<div class="tcard" data-detail="${esc(x.ev.id)}" style="background:${grad(x.ev.category)}">
+      <span class="emo">${cat(x.ev.category)[0]}</span>${pic(x.ev.thumb || x.ev.image)}<div class="fade"></div>
+      <div class="txt"><b>${esc(x.ev.title)}</b><div class="tm">${esc(shortWhen(x))}</div>${badge(x.ev)}</div></div>`).join("");
   return `<section class="sec"><div class="sec-head" data-open="${key}"><div class="tile ${tileCls}">${icon}</div>
       <div><h3>${RANGES[key].title}</h3><div class="count">${plural(items.length)}</div></div><button class="go" aria-label="Tout voir">${I.chev}</button></div>
     <div class="row">${cards}</div></section>`;
 }
+function credits() {
+  return `<div class="credits">Données : OpenAgenda via Opendatasoft (licence ODbL) et DATAtourisme (Licence Ouverte). Images : leurs organisateurs.</div>`;
+}
 function home() {
-  return hero(select("tonight", false)) +
-    rowSection("weekend", "blue", I.cal, select("weekend", false)) +
-    rowSection("week", "teal", I.grid, select("week", false)) +
-    rowSection("month", "pink", I.star, select("month", false));
+  if (!S.events) return `<header class="hero"><div class="slides">${`<div class="slide">${scene("Concert", 0)}<div class="shade"></div></div>`}</div><div class="top">${locButton()}</div></header><div class="loading"><div class="spin"></div>Recherche des sorties autour de ${esc(S.place.name)}…</div>`;
+  if (S.status) return `<header class="hero"><div class="slides"><div class="slide">${scene("Autre", 0)}<div class="shade"></div></div></div><div class="top">${locButton()}</div></header><div class="empty">${esc(S.status)}<br><br><button class="chip on" data-reload>Réessayer</button></div>`;
+  const tn = select("tonight", false), we = select("weekend", false), wk = select("week", false), mo = select("month", false);
+  if (!mo.length) return hero(tn) + `<div class="empty">Aucune sortie trouvée dans un rayon de ${S.radius} km pour le moment.<br><br><button class="chip on" data-sheet>Agrandir le rayon</button></div>`;
+  return hero(tn) + rowSection("weekend", "blue", I.cal, we) + rowSection("week", "teal", I.grid, wk) + rowSection("month", "pink", I.star, mo) + credits();
 }
 function card(x) {
   const { ev } = x, fav = !!S.favs[ev.id];
-  return `<article class="ev" id="ev-${esc(ev.id)}"><div class="band" style="background:${grad(ev.category)}"><span class="emo">${cat(ev.category)[0]}</span><span class="pill-red">${esc(longWhen(x))}</span></div>
-    <div class="body"><h4>${esc(ev.title)}</h4><div class="where">${esc([ev.venue, ev.commune].filter(Boolean).join(", "))}</div>
-    ${ev.summary ? `<p class="sum">${esc(ev.summary)}</p>` : ""}
-    <div class="tags"><span class="t">${cat(ev.category)[0]} ${esc(ev.category)}</span>${ev.free ? '<span class="t free">Gratuit</span>' : ""}${ev.family ? '<span class="t fam">Famille</span>' : ""}</div>
-    <div class="acts"><a href="https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lon}" target="_blank" rel="noopener">Itinéraire</a>
+  return `<article class="ev" id="ev-${esc(ev.id)}"><div class="band" style="background:${grad(ev.category)}"><span class="emo">${cat(ev.category)[0]}</span>${pic(ev.image)}<span class="pill-red">${esc(longWhen(x))}</span>${ev.credit ? `<span class="credit">© ${esc(clean(ev.credit, 40))}</span>` : ""}</div>
+    <div class="body"><h4>${esc(ev.title)}</h4><div class="where">${esc([ev.venue, ev.commune].filter(Boolean).join(", "))} · ${fmtKm(ev.dist)}</div>
+    ${ev.summary ? `<p class="sum">${esc(ev.summary)}</p>` : ""}${ev.price && !ev.free ? `<div class="price">${esc(ev.price)}</div>` : ""}
+    <div class="tags"><span class="t">${cat(ev.category)[0]} ${esc(ev.category)}</span>${ev.free ? '<span class="t free">Gratuit</span>' : ""}${ev.family ? '<span class="t fam">Famille</span>' : ""}${ev.full ? '<span class="t full">Complet</span>' : ""}</div>
+    <div class="acts"><a href="https://www.google.com/maps/dir/?api=1&destination=${ev.lat},${ev.lon}" target="_blank" rel="noopener">Itinéraire</a>
       <button class="fav ${fav ? "on" : ""}" data-fav="${esc(ev.id)}">${fav ? "♥ Favori" : "♡ Favori"}</button>
       <button data-share="${esc(ev.id)}">Partager</button></div>
-    ${ev.url ? `<div class="acts"><a href="${esc(ev.url)}" target="_blank" rel="noopener">Plus d'infos</a></div>` : ""}</div></article>`;
+    ${ev.url ? `<div class="acts"><a href="${esc(ev.url)}" target="_blank" rel="noopener">Plus d'infos / billets</a></div>` : ""}</div></article>`;
 }
 function chips() {
-  const present = new Set((S.data?.events || []).map(e => e.category));
+  const present = new Set((S.events || []).map(e => e.category));
   return `<div class="chips"><button class="chip ${S.free ? "on" : ""}" data-flag="free">Gratuit</button><button class="chip ${S.family ? "on" : ""}" data-flag="family">Famille</button>
     ${Object.keys(CATS).filter(c => present.has(c)).map(c => `<button class="chip ${S.cat === c ? "on" : ""}" data-cat="${c}">${cat(c)[0]} ${c}</button>`).join("")}</div>`;
 }
 function listBlock(items, emptyMsg) {
-  return `<div class="meta">${plural(items.length)}</div><div class="list">${items.length ? items.slice(0, S.shown).map(card).join("") : `<div class="empty">${emptyMsg}</div>`}</div>
-    ${items.length > S.shown ? '<button class="more" data-more>Voir plus</button>' : ""}`;
+  if (!S.events) return '<div class="loading"><div class="spin"></div>Chargement…</div>';
+  return `<div class="meta">${plural(items.length)} à moins de ${S.radius} km de ${esc(S.place.name)}</div><div class="list">${items.length ? items.slice(0, S.shown).map(card).join("") : `<div class="empty">${emptyMsg}</div>`}</div>
+    ${items.length > S.shown ? '<button class="more" data-more>Voir plus</button>' : ""}${credits()}`;
 }
 function listView() {
   return `<div class="bar"><div class="r"><button class="back" data-nav="home">${I.back}</button><h3>${RANGES[S.range].title}</h3></div>${chips()}</div>
@@ -274,7 +456,7 @@ function agenda() {
 function searchResults() {
   const q = fold(S.q).trim();
   if (q.length < 2) return '<div class="empty">Tape au moins 2 lettres : un artiste, un lieu, « jazz », « marché »…</div>';
-  return listBlock(select("month", false).filter(({ ev }) => fold(`${ev.title} ${ev.venue} ${ev.category} ${ev.summary}`).includes(q)), "Aucun résultat sur les 30 prochains jours.");
+  return listBlock(select("month", false).filter(({ ev }) => fold(`${ev.title} ${ev.venue} ${ev.commune} ${ev.category} ${ev.summary}`).includes(q)), "Aucun résultat sur les 30 prochains jours.");
 }
 function search() {
   return `<div class="bar"><div class="r"><button class="back" data-nav="home">${I.back}</button><h3>Rechercher</h3></div>
@@ -285,13 +467,40 @@ function favorites() {
   return `<div class="bar"><h3>Mes favoris</h3></div>${listBlock(select("month", false).filter(x => S.favs[x.ev.id]), "Appuie sur ♡ sur une sortie pour la retrouver ici.")}`;
 }
 function profile() {
-  const upd = S.data ? new Date(S.data.updated_at).toLocaleString("fr-FR", { dateStyle:"medium", timeStyle:"short" }) : "—";
+  const upd = S.sources.updated ? new Date(S.sources.updated).toLocaleString("fr-FR", { dateStyle:"medium", timeStyle:"short" }) : "—";
   return `<div class="bar"><h3>Profil</h3></div><div class="page">
-    <div class="panel"><label>Ma ville</label><select id="citySel2">${S.cities.map(c => `<option value="${c.slug}" ${c.slug === S.city ? "selected" : ""}>${esc(c.name)} (${c.count})</option>`).join("")}</select></div>
-    <div class="panel"><label>Données</label>Mises à jour le ${upd} · source : DATAtourisme (open data)</div></div>`;
+    <div class="panel"><label>Ma zone</label>${esc(S.place.name)} · ${S.radius} km<br><br><button class="chip on" data-sheet>Changer de lieu ou de rayon</button></div>
+    <div class="panel"><label>Sources</label>OpenAgenda (en direct) : ${S.sources.oa ? "✅" : "⚠️ indisponible"}<br>DATAtourisme (mis à jour le ${upd}) : ${S.sources.dt ? "✅" : "⚠️ indisponible"}</div>
+    <div class="panel"><label>Crédits</label>Données OpenAgenda via Opendatasoft, sous licence ODbL. Données DATAtourisme sous Licence Ouverte 2.0. Les images appartiennent à leurs organisateurs.</div></div>`;
 }
 
-/* ---------- Carte (Leaflet + OpenStreetMap, chargés à la demande) ---------- */
+/* ---------- Feuille "changer de lieu" ---------- */
+function openSheet() {
+  document.getElementById("sheet").innerHTML = `<div class="sheet-bg" data-closesheet><div class="sheet">
+    <h3>Où cherches-tu ?</h3>
+    <button class="big-btn" data-locate>${I.gps} Utiliser ma position</button><div class="note" id="note" style="color:var(--muted)"></div>
+    <div class="lbl">Ou une autre ville</div><input class="search-in" id="placeQ" type="search" placeholder="Ville ou code postal…" autocomplete="off" style="margin-top:0">
+    <div class="sugg" id="sugg"></div>
+    <div class="lbl">Rayon</div><div class="chips">${RADII.map(r => `<button class="chip ${S.radius === r ? "on" : ""}" data-radius="${r}">${r} km</button>`).join("")}</div>
+  </div></div>`;
+  bindPlaceSearch();
+}
+function closeSheet() { document.getElementById("sheet").innerHTML = ""; }
+let sugTimer = null, sugList = [];
+function bindPlaceSearch() {
+  const q = document.getElementById("placeQ"); if (!q) return;
+  q.oninput = () => {
+    clearTimeout(sugTimer);
+    const v = q.value.trim(); const box = document.getElementById("sugg");
+    if (v.length < 2) { box.innerHTML = ""; return; }
+    sugTimer = setTimeout(async () => {
+      sugList = await searchPlaces(v);
+      box.innerHTML = sugList.length ? sugList.map((p, i) => `<button data-pick="${i}">${esc(p.name)} <small>${esc(p.sub || "")}</small></button>`).join("") : `<button disabled>Aucun lieu trouvé</button>`;
+    }, 300);
+  };
+}
+
+/* ---------- Carte ---------- */
 let leafletReady = null;
 function loadLeaflet() {
   if (leafletReady) return leafletReady;
@@ -304,43 +513,46 @@ function loadLeaflet() {
 async function drawMap() {
   const el = document.getElementById("map"); if (!el) return;
   try { await loadLeaflet(); } catch (e) { el.innerHTML = '<div class="empty">Carte indisponible hors connexion.</div>'; return; }
-  const city = S.cities.find(c => c.slug === S.city) || {};
-  const items = select(S.range, false);
-  const center = S.data?.city ? [S.data.city.lat, S.data.city.lon] : (items[0] ? [items[0].ev.lat, items[0].ev.lon] : [46.6, 2.4]);
-  const m = L.map(el, { zoomControl:false }).setView(center, 13);
+  const m = L.map(el, { zoomControl:false }).setView([S.place.lat, S.place.lon], S.radius > 15 ? 11 : 13);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, attribution:"© OpenStreetMap" }).addTo(m);
-  for (const x of items) {
+  L.circleMarker([S.place.lat, S.place.lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#1f6bff", fillOpacity: 1 }).addTo(m);
+  for (const x of select(S.range, false)) {
     const icon = L.divIcon({ className:"", html:`<div style="width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:${grad(x.ev.category)};border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)">${cat(x.ev.category)[0]}</div>`, iconSize:[38, 38], iconAnchor:[19, 19] });
-    L.marker([x.ev.lat, x.ev.lon], { icon }).addTo(m).bindPopup(`<b>${esc(x.ev.title)}</b><br>${esc(longWhen(x))}<br><a href="https://www.google.com/maps/search/?api=1&query=${x.ev.lat},${x.ev.lon}" target="_blank" rel="noopener">Itinéraire</a>`);
+    L.marker([x.ev.lat, x.ev.lon], { icon }).addTo(m).bindPopup(`<b>${esc(x.ev.title)}</b><br>${esc(longWhen(x))}<br>${esc(x.ev.venue || "")}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${x.ev.lat},${x.ev.lon}" target="_blank" rel="noopener">Itinéraire</a>`);
   }
 }
 
 /* ---------- Rendu & interactions ---------- */
 function render() {
-  const app = document.getElementById("app");
-  if (!S.cities.length) { app.innerHTML = '<div class="empty">La première collecte n\'a pas encore tourné.</div>'; return; }
+  const app = document.getElementById("app"), nav = document.getElementById("navwrap");
+  if (!S.place) { app.innerHTML = welcome(); nav.style.display = "none"; bindPlaceSearch(); return; }
+  nav.style.display = "";
   const views = { home, list: listView, agenda, search, map: mapView, favs: favorites, profile };
   app.innerHTML = (views[S.view] || home)();
   const active = S.view === "list" || S.view === "search" ? "home" : S.view;
   document.getElementById("nav").innerHTML = NAV.map(([k, l, svg]) => `<button class="${active === k ? "on" : ""}" data-nav="${k}">${svg}${l}</button>`).join("");
-  for (const id of ["citySel", "citySel2"]) { const el = document.getElementById(id); if (el) el.onchange = () => loadCity(el.value); }
   const slides = document.getElementById("slides"), dots = document.getElementById("dots");
   if (slides && dots) slides.onscroll = () => { const i = Math.round(slides.scrollLeft / slides.clientWidth); [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i)); };
   const q = document.getElementById("q");
   if (q) { q.oninput = () => { S.q = q.value; S.shown = 30; document.getElementById("results").innerHTML = searchResults(); }; if (S.view === "search") q.focus(); }
-  if (S.view === "map") drawMap();
+  if (S.view === "map" && S.events) drawMap();
 }
 function openDetail(id) {
-  const all = select("month", false); const x = all.find(y => y.ev.id === id);
-  if (!x) return;
-  S.view = "list"; S.range = "month"; S.cat = null; S.free = false; S.family = false;
-  S.shown = Math.max(30, all.findIndex(y => y.ev.id === id) + 1); render();
+  const all = select("month", false), idx = all.findIndex(y => y.ev.id === id);
+  if (idx < 0) return;
+  S.view = "list"; S.range = "month"; S.cat = null; S.free = false; S.family = false; S.shown = Math.max(30, idx + 1); render();
   const el = document.getElementById("ev-" + id); if (el) el.scrollIntoView({ block:"center" });
 }
 document.addEventListener("click", async e => {
+  if (e.target.classList?.contains("sheet-bg")) { closeSheet(); return; }
   const t = e.target.closest("[data-open], [data-detail], button"); if (!t) return;
   const top = () => window.scrollTo(0, 0);
-  if (t.dataset.open) { S.range = t.dataset.open; S.view = "list"; S.shown = 30; render(); top(); }
+  if ("locate" in t.dataset) locate(document.getElementById("note"));
+  else if (t.dataset.pick) { const p = sugList[+t.dataset.pick]; setPlace({ name: p.name, lat: p.lat, lon: p.lon }); }
+  else if (t.dataset.radius) { S.radius = +t.dataset.radius; store.set("radius", S.radius); closeSheet(); loadEvents(); }
+  else if ("sheet" in t.dataset) openSheet();
+  else if ("reload" in t.dataset) loadEvents();
+  else if (t.dataset.open) { S.range = t.dataset.open; S.view = "list"; S.shown = 30; render(); top(); }
   else if (t.dataset.detail) openDetail(t.dataset.detail);
   else if (t.dataset.nav) { S.view = t.dataset.nav; if (S.view === "map" && S.range === "tonight") S.range = "week"; S.shown = 30; render(); top(); }
   else if (t.dataset.range) { S.range = t.dataset.range; S.shown = 30; render(); }
@@ -351,23 +563,22 @@ document.addEventListener("click", async e => {
     if (S.favs[t.dataset.fav]) delete S.favs[t.dataset.fav]; else S.favs[t.dataset.fav] = true;
     store.set("favs", S.favs); const y = window.scrollY; render(); window.scrollTo(0, y);
   } else if (t.dataset.share) {
-    const ev = S.data.events.find(x => x.id === t.dataset.share);
-    const text = `${ev.title} — ${ev.venue || ev.commune}`;
-    if (navigator.share) { try { await navigator.share({ title: ev.title, text, url: ev.url || location.href }); } catch (_) {} }
-    else window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + (ev.url || location.href)), "_blank");
+    const ev = S.events.find(x => x.id === t.dataset.share);
+    const text = `${ev.title} — ${ev.venue || ev.commune}`, url = ev.url || location.href;
+    if (navigator.share) { try { await navigator.share({ title: ev.title, text, url }); } catch (_) {} }
+    else window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank");
   }
 });
-async function loadCity(slug) {
-  S.city = slug; S.cat = null; store.set("city", slug);
-  try { S.data = await (await fetch(`data/${slug}.json`, { cache:"no-cache" })).json(); }
-  catch (e) { S.data = { events: [], updated_at: new Date().toISOString() }; }
-  render();
+
+render();
+if (S.place) {
+  loadEvents();
+  if (S.place.gps && navigator.geolocation) // si on a bougé de plus de 2 km, on met à jour sans rien demander
+    navigator.permissions?.query({ name: "geolocation" }).then(p => { if (p.state === "granted") navigator.geolocation.getCurrentPosition(async pos => {
+      const { latitude: lat, longitude: lon } = pos.coords;
+      if (km(lat, lon, S.place.lat, S.place.lon) > 2) setPlace({ name: await reverseGeocode(lat, lon), lat, lon, gps: true });
+    }, () => {}, { timeout: 15000, maximumAge: 600000 }); }).catch(() => {});
 }
-(async () => {
-  try { S.cities = (await (await fetch("data/cities.json", { cache:"no-cache" })).json()).cities; } catch (e) { render(); return; }
-  if (!S.cities.some(c => c.slug === S.city)) S.city = S.cities[0].slug;
-  loadCity(S.city);
-})();
 </script>
 </body>
 </html>

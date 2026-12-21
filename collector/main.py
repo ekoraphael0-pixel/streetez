@@ -1,11 +1,16 @@
-"""Collecteur de sorties : récupère, nettoie, catégorise et range les
-événements à venir des grandes villes françaises.
+"""Collecteur national StreetEZ.
+
+Télécharge les événements à venir de DATAtourisme pour TOUTES les régions,
+les nettoie, les catégorise et les range par zone GPS (carrés de 0,5°,
+environ 55 x 40 km). L'app charge seulement les zones autour de
+l'utilisateur : aucune liste de villes à maintenir.
 
 Usage :
-    python -m collector.main                 # collecte réelle (DATAtourisme)
+    python -m collector.main                 # collecte réelle
     python -m collector.main --sample f.csv  # test hors ligne sur un CSV local
 """
 import argparse
+import glob
 import hashlib
 import json
 import math
@@ -20,28 +25,16 @@ from . import datatourisme
 from .categorize import LLMEnricher, rule_based
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CITIES_FILE = os.path.join(ROOT, "config", "cities.json")
 OUT_DIR = os.path.join(ROOT, "docs", "data")
+TILE_DIR = os.path.join(OUT_DIR, "tiles")
 TZ = ZoneInfo("Europe/Paris")
+TILE = 0.5  # taille d'une zone, en degrés
 HORIZON_DAYS = int(os.environ.get("HORIZON_DAYS", "45"))
 MAX_LLM_CALLS = int(os.environ.get("MAX_LLM_CALLS", "400"))
 
 
-def distance_km(lat1, lon1, lat2, lon2):
-    r = 6371.0
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp, dl = p2 - p1, math.radians(lon2 - lon1)
-    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.asin(math.sqrt(a))
-
-
-def nearest_city(raw, cities):
-    best = None
-    for c in cities:
-        d = distance_km(raw["lat"], raw["lon"], c["lat"], c["lon"])
-        if d <= c["radius_km"] and (best is None or d < best[1]):
-            best = (c, d)
-    return best
+def tile_key(lat, lon):
+    return f"{math.floor(lat / TILE) * TILE:.1f}_{math.floor(lon / TILE) * TILE:.1f}"
 
 
 def clean(text, limit=None):
@@ -50,35 +43,31 @@ def clean(text, limit=None):
     return text[:limit].rsplit(" ", 1)[0] + "…" if limit and len(text) > limit else text
 
 
-def build_event(raw, city, dist, today, horizon):
+def build_event(raw, today, horizon):
     periods = [p for p in raw["periods"] if p["start_date"] <= horizon]
     if not periods:
         return None
-    first = periods[0]
     title = clean(raw["name"], 140)
     if not title:
         return None
-    uid = hashlib.sha1((raw["uri"] or title).encode()).hexdigest()[:16]
-    span_days = (datetime.fromisoformat(periods[-1]["end_date"]) - datetime.fromisoformat(first["start_date"])).days
+    first = periods[0]
+    uid = "dt-" + hashlib.sha1((raw["uri"] or title).encode()).hexdigest()[:14]
+    span = (datetime.fromisoformat(periods[-1]["end_date"]) - datetime.fromisoformat(first["start_date"])).days
     return {
         "id": uid,
         "title": title,
-        "city": city["slug"],
         "venue": clean(raw["address"], 120),
         "commune": raw["commune"],
         "lat": round(raw["lat"], 5), "lon": round(raw["lon"], 5),
-        "distance_km": round(dist, 1),
         "periods": periods[:60],
         "start_date": max(first["start_date"], today),
         "end_date": periods[-1]["end_date"],
         "start_time": first["start_time"],
-        "long_running": span_days > 14,
+        "long_running": span > 14,
         "types": raw["types"],
         "description": clean(raw["description"], 600),
         "url": raw["url"] if raw["url"].startswith("http") else "",
-        "image": raw.get("image", ""),
         "source": "DATAtourisme",
-        "source_uri": raw["uri"],
     }
 
 
@@ -101,11 +90,8 @@ def main():
     now = datetime.now(TZ)
     today = args.today or now.date().isoformat()
     horizon = (datetime.fromisoformat(today) + timedelta(days=HORIZON_DAYS)).date().isoformat()
-    with open(CITIES_FILE, encoding="utf-8") as f:
-        cities = json.load(f)
-    os.makedirs(OUT_DIR, exist_ok=True)
 
-    # 1. Collecte des données brutes, région par région
+    # 1. Collecte : toutes les régions disponibles
     raws = []
     if args.sample:
         with open(args.sample, encoding="utf-8-sig", newline="") as f:
@@ -113,35 +99,32 @@ def main():
         print(f"Échantillon : {len(raws)} événements à venir")
     else:
         files = datatourisme.list_region_files()
-        regions = sorted({c["region"] for c in cities})
-        for region in regions:
-            if region not in files:
-                print(f"! Région {region} introuvable dans DATAtourisme")
-                continue
+        print(f"{len(files)} régions trouvées : {', '.join(sorted(files))}")
+        for region, url in sorted(files.items()):
             print(f"Téléchargement région {region}…", flush=True)
             try:
-                got = datatourisme.fetch_region(files[region], today)
+                got = datatourisme.fetch_region(url, today)
             except Exception as exc:
                 print(f"! Échec région {region} : {exc}")
                 continue
             print(f"  {len(got)} événements à venir")
             raws.extend(got)
 
-    # 2. Rattachement à la ville la plus proche, nettoyage, dédoublonnage
-    by_city = defaultdict(list)
+    # 2. Rangement par zone GPS
+    tiles = defaultdict(list)
     for raw in raws:
-        match = nearest_city(raw, cities)
-        if not match:
-            continue
-        ev = build_event(raw, match[0], match[1], today, horizon)
+        ev = build_event(raw, today, horizon)
         if ev:
-            by_city[ev["city"]].append(ev)
+            tiles[tile_key(ev["lat"], ev["lon"])].append(ev)
 
-    # 3. Catégorisation (règles, puis LLM si une clé est configurée)
+    # 3. Catégorisation et écriture
+    os.makedirs(TILE_DIR, exist_ok=True)
+    for old in glob.glob(os.path.join(TILE_DIR, "*.json")):
+        os.remove(old)
     llm = LLMEnricher(os.path.join(OUT_DIR, "llm_cache.json"), MAX_LLM_CALLS)
-    index = []
-    for city in cities:
-        events = dedupe(sorted(by_city.get(city["slug"], []), key=lambda e: (e["start_date"], e["start_time"] or "99")))
+    index = {}
+    for key, events in tiles.items():
+        events = dedupe(sorted(events, key=lambda e: (e["start_date"], e["start_time"] or "99")))
         for ev in events:
             ev["category"], ev["free"], ev["family"] = rule_based(ev)
             ev["summary"] = clean(ev["description"], 180)
@@ -154,18 +137,23 @@ def main():
                 ev["family"] = ev["family"] or extra["family"]
             ev.pop("types", None)
             ev["description"] = clean(ev["description"], 400)
-        payload = {"city": city, "updated_at": now.isoformat(timespec="minutes"), "count": len(events), "events": events}
-        with open(os.path.join(OUT_DIR, f"{city['slug']}.json"), "w", encoding="utf-8") as f:
-            json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-        index.append({"slug": city["slug"], "name": city["name"], "count": len(events)})
-        print(f"{city['name']:<12} {len(events):>5} événements")
+        with open(os.path.join(TILE_DIR, f"{key}.json"), "w", encoding="utf-8") as f:
+            json.dump(events, f, ensure_ascii=False, separators=(",", ":"))
+        index[key] = len(events)
     llm.save()
 
-    with open(os.path.join(OUT_DIR, "cities.json"), "w", encoding="utf-8") as f:
-        json.dump({"updated_at": now.isoformat(timespec="minutes"), "llm": llm.enabled,
-                   "llm_calls": llm.calls, "cities": index}, f, ensure_ascii=False, indent=1)
+    # Les anciens fichiers par ville ne servent plus
+    for old in glob.glob(os.path.join(OUT_DIR, "*.json")):
+        if os.path.basename(old) not in ("llm_cache.json", "index.json"):
+            os.remove(old)
+    with open(os.path.join(OUT_DIR, "index.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated_at": now.isoformat(timespec="minutes"), "tile_size": TILE,
+                   "llm": llm.enabled, "llm_calls": llm.calls,
+                   "total": sum(index.values()), "tiles": index}, f, ensure_ascii=False, separators=(",", ":"))
 
-    if not args.sample and sum(c["count"] for c in index) == 0:
+    total = sum(index.values())
+    print(f"{total} événements dans {len(index)} zones")
+    if not args.sample and total == 0:
         print("Aucun événement collecté : vérifier les journaux ci-dessus.")
         sys.exit(1)
 

@@ -1,38 +1,23 @@
-# Sorties : prototype du collecteur
+# StreetEZ : prototype
 
-Ce robot tourne tout seul dans le cloud (GitHub, gratuit). **4 fois par jour**, il :
+L'app trouve toutes les sorties autour de toi, partout en France, sans liste de villes à gérer.
 
-1. télécharge les événements à venir de DATAtourisme, l'open data national des offices de tourisme (Licence Ouverte 2.0) ;
-2. garde ceux qui se trouvent dans les **10 plus grandes villes** (`config/cities.json`) ;
-3. nettoie et dédoublonne les événements, puis les catégorise (Concert, Expo, Marché, etc.) et détecte les mentions « Gratuit » et « Famille » ;
-4. *(optionnel)* passe les événements dans Claude Haiku pour un meilleur classement et un résumé en 2 phrases ;
-5. publie un fichier par ville (`docs/data/<ville>.json`) et une page mobile pour consulter le tout.
+## Comment ça marche
 
-## Mise en ligne (environ 10 minutes, sans coder)
+1. **Ta position.** L'app demande ta localisation (ou tu tapes une ville) et retrouve le nom de ta commune via la Base Adresse Nationale.
+2. **Deux sources réunies :**
+   - **OpenAgenda**, la base nationale des agendas de mairies, salles et organisateurs. L'app l'interroge en direct autour de ta position, dans le rayon choisi (3 à 50 km).
+   - **DATAtourisme**, l'open data des offices de tourisme. Un robot GitHub la télécharge 4 fois par jour pour **toutes les régions** et la range par zones GPS de 0,5° (`docs/data/tiles/`). L'app ne charge que les zones autour de toi.
+3. Les événements sont dédoublonnés, triés par date et distance, et classés (Concert, Expo, Marché…, Gratuit, Famille). Les événements annulés, reportés ou en ligne sont retirés.
 
-1. Crée un compte sur **github.com**, puis un dépôt **public** (bouton « New repository »), par exemple `sorties`.
-2. Dans le dépôt : **Add file → Upload files**, puis glisse **tout le contenu** du dossier (y compris le dossier `.github`). Valide avec « Commit changes ».
-   > Si le dossier `.github` n'apparaît pas (il est masqué sur Mac et Windows), crée le fichier à la main : **Add file → Create new file**, nomme-le `.github/workflows/collect.yml` et colles-y le contenu du fichier.
-3. **Settings → Actions → General → Workflow permissions** : coche « Read and write permissions », puis Save.
-4. **Settings → Pages** : Source « Deploy from a branch », Branch `main`, dossier `/docs`, puis Save.
-5. Onglet **Actions** → « Collecte des sorties » → **Run workflow**. La première collecte prend quelques minutes.
-6. Ta page est en ligne à l'adresse `https://<ton-pseudo>.github.io/sorties/`.
+## Fichiers
 
-Ensuite, tout se fait automatiquement, 4 fois par jour.
+- `docs/index.html` : l'app (une seule page, à ouvrir sur le téléphone puis « Ajouter à l'écran d'accueil »)
+- `collector/` : le robot DATAtourisme
+- `.github/workflows/collect.yml` : lance le robot 4 fois par jour
 
-### Activer l'IA (optionnel)
-**Settings → Secrets and variables → Actions → New repository secret** : nom `ANTHROPIC_API_KEY`, valeur = ta clé API Anthropic.
-Les résultats sont mis en cache : chaque événement n'est analysé qu'une seule fois. `MAX_LLM_CALLS` (dans `.github/workflows/collect.yml`) limite le nombre d'appels par passage, et donc la dépense.
+## Options
+- **IA (facultatif)** : ajoute le secret `ANTHROPIC_API_KEY` (Settings → Secrets and variables → Actions) pour un meilleur classement et des résumés des événements DATAtourisme.
 
-## Ajouter des villes
-Ajoute une ligne dans `config/cities.json` avec le nom, le code région (`idf`, `ara`, `pac`, `occ`, `naq`, `hdf`, `ges`, `pdl`, `bre`, `nor`, `cvl`, `bfc`, `cor`), les coordonnées GPS du centre et le rayon en km. Rien d'autre à changer.
-
-## Si la première collecte échoue
-Ouvre l'onglet Actions et clique sur la collecte en échec. Si le message indique « Colonnes non reconnues », c'est que le format de l'export DATAtourisme a changé. Le journal liste les nouvelles colonnes : copie-le pour que l'on ajuste `collector/datatourisme.py`.
-
-## Tester sur un ordinateur
-```
-pip install -r requirements.txt
-python -m collector.main --sample tests/sample_datatourisme.csv --today 2026-12-16
-```
-(`tests/sample_datatourisme.csv` contient uniquement des événements fictifs marqués [TEST].)
+## Crédits obligatoires
+Données OpenAgenda via Opendatasoft, sous licence ODbL ; DATAtourisme sous Licence Ouverte 2.0. Ces mentions sont affichées dans l'app : il faut les garder.
