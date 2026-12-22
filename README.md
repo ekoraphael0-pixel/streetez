@@ -25,7 +25,7 @@ Ordre de priorité : photo fournie par la source ; photo de l'export DATAtourism
 
 - Les images ne sont pas copiées : elles s'affichent depuis le site d'origine, avec son nom.
 - Le robot suit `robots.txt` et le délai demandé par chaque site. Certains imposent 10 s entre deux pages (Barcelone) : leurs images arrivent en plusieurs passages, les événements les plus proches d'abord.
-- Logos, visuels répétés sur plus de 3 événements, photos aux droits expirés et images bloquées sont écartés.
+- Logos, visuels répétés sur plus de 12 événements, photos aux droits expirés et images bloquées sont écartés.
 - Les photos restent la propriété de leurs auteurs. Si quelqu'un demande un retrait, ajouter son site à `BLOCKED`.
 
 ## Sources du monde

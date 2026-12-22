@@ -505,8 +505,9 @@ function welcome() {
 function locButton() {
   return `<button class="loc-btn" data-sheet>${I.pin}<span class="nm">${esc(S.place.name)}</span><span class="rad">${S.radius} km</span>${I.down}</button>`;
 }
+const photosFirst = (items, n) => [...items.filter(x => x.ev.image), ...items.filter(x => !x.ev.image)].slice(0, n); // l'ordre par date reste entier dans « Tout voir »
 function hero(items) {
-  const top = items.slice(0, 6);
+  const top = photosFirst(items, 6);
   const slides = top.length ? top.map((x, i) => `<div class="slide" data-detail="${esc(x.ev.id)}">${scene(x.ev.category, i)}<div class="big-emo">${cat(x.ev.category)[0]}</div>${pic(x.ev.image)}<div class="shade"></div>
       <div class="info"><span class="pill-red">${esc([tr(x.ev.long_running ? "now" : "today"), hours(x)].filter(Boolean).join(" · "))}</span>
         <h2>${esc(x.ev.title)}</h2>
@@ -520,7 +521,7 @@ function hero(items) {
 }
 function rowSection(key, tileCls, icon, items) {
   if (!items.length) return "";
-  const cards = items.slice(0, 12).map(x => `<div class="tcard" data-detail="${esc(x.ev.id)}" style="background:${grad(x.ev.category)}">
+  const cards = photosFirst(items, 12).map(x => `<div class="tcard" data-detail="${esc(x.ev.id)}" style="background:${grad(x.ev.category)}">
       <span class="emo">${cat(x.ev.category)[0]}</span>${pic(x.ev.thumb || x.ev.image)}<div class="fade"></div>
       <div class="txt"><b>${esc(x.ev.title)}</b><div class="tm">${shortWhen(x)}</div>${badge(x.ev)}</div></div>`).join("");
   return `<section class="sec"><div class="sec-head" data-open="${key}"><div class="tile ${tileCls}">${icon}</div>

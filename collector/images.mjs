@@ -12,8 +12,9 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DATA = process.env.DATA_DIR || path.join(ROOT, "docs", "data");
+const V = 2; // à augmenter quand findImage change
 const CACHE = path.join(DATA, "images", "cache.json");
-const MINUTES = +(process.env.IMAGE_MINUTES || 45), HOSTS = 24, DAY = 864e5, DAYS_AHEAD = 30;
+const MAX_USES = 12, MINUTES = +(process.env.IMAGE_MINUTES || 45), HOSTS = 24, DAY = 864e5, DAYS_AHEAD = 30;
 const UA = "StreetEZ/1.0 (+https://github.com/ekoraphael0-pixel/streetez)";
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
@@ -47,7 +48,7 @@ export function parseRobots(txt) {
 }
 
 /* ---------- Trouver l'image dans la page ---------- */
-const GENERIC = /(logo|escudo|favicon|placeholder|sprite|avatar|blank|spacer|no[-_]?(image|photo|picture)|default|fallback|\/marca\/|share[-_]?(image|img)|social[-_]?(share|image)|\.svg|\.ico)/i;
+const GENERIC = /(logo|escudo|favicon|placeholder|sprite|avatar|blank|spacer|no[-_]?(image|photo|picture)|default|fallback|\/marca\/|share[-_]?(image|img)|og-?image|cover_image|header\.|\/themes?\/|social[-_]?(share|image)|\.svg|\.ico)/i;
 const unesc = s => s.replace(/&amp;/g, "&").replace(/&#0?38;/g, "&").replace(/&#x2F;/gi, "/").replace(/&quot;/g, '"').trim();
 const attr = (tag, n) => { const m = new RegExp(`\\s${n}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(tag); return m ? unesc(m[1] ?? m[2] ?? m[3]) : ""; };
 function fromJsonLd(html) {
@@ -72,11 +73,14 @@ export function findImage(html, base) {
   for (const c of [fromJsonLd(html), own, metas["og:image:secure_url"], metas["og:image"], metas["og:image:url"], metas["twitter:image"], metas["twitter:image:src"], link && attr(link, "href")]) {
     if (!c || c.startsWith("data:")) continue;
     let u; try { u = new URL(c, base); } catch { continue; }
-    if (!/^https?:$/.test(u.protocol) || GENERIC.test(u.pathname) || u.pathname.length < 5) continue;
+    if (!/^https?:$/.test(u.protocol) || generic(u.pathname) || u.pathname.length < 5) continue;
     return u.href;
   }
   return null;
 }
+
+// "/sites/default/files/" est le dossier normal des photos sur tous les sites Drupal : ce "default" n'a rien de générique
+const generic = p => GENERIC.test(p.replace(/\/sites\/default\//g, "/"));
 
 /* ---------- Réseau ---------- */
 const request = (u, o = {}) => fetch(u, { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "user-agent": UA, accept: o.accept || "text/html,*/*;q=0.5" }, ...o });
@@ -115,7 +119,8 @@ export async function search(events, cache, minutes = MINUTES) {
     .sort((a, b) => (a.e.long_running - b.e.long_running) || a.k.localeCompare(b.k));
   for (const { e } of list) {
     const u = pageOf(e.url); if (!u || done.has(u.href)) continue; done.add(u.href);
-    const c = cache[u.href], age = c ? (Date.now() - Date.parse(c.t)) / DAY : 1e9;
+    let c = cache[u.href]; if (c && !c.i && !c.e && c.v !== V && u.host !== "guia.barcelona.cat") c = null; // règles améliorées depuis : on regarde de nouveau
+    const age = c ? (Date.now() - Date.parse(c.t)) / DAY : 1e9;
     if (c && (c.i || age < (c.e ? 2 : 7))) continue;
     if (!hosts.has(u.host)) hosts.set(u.host, []); hosts.get(u.host).push(u);
   }
@@ -126,9 +131,9 @@ export async function search(events, cache, minutes = MINUTES) {
     catch { for (const u of urls) cache[u.href] = { i: null, t: today(), e: 1 }; stats.errors += urls.length; return; }
     const pause = Math.min(Math.max(robots.delay, 1.2), 60) * 1000; let bad = 0;
     for (const u of urls) {
-      if (!robots.allowed(u.pathname + u.search)) { cache[u.href] = { i: null, t: today() }; stats.refused++; continue; }
+      if (!robots.allowed(u.pathname + u.search)) { cache[u.href] = { i: null, t: today(), v: V }; stats.refused++; continue; }
       await wait(pause); if (Date.now() > stop) return;
-      try { const i = await look(u); cache[u.href] = { i, t: today() }; stats.pages++; if (i) stats.found++; bad = 0; }
+      try { const i = await look(u); cache[u.href] = { i, t: today(), v: V }; stats.pages++; if (i) stats.found++; bad = 0; }
       catch { cache[u.href] = { i: null, t: today(), e: 1 }; stats.errors++; if (++bad >= 5) return; } // le site ne répond pas ou refuse : on le laisse tranquille
     }
   };
@@ -140,13 +145,13 @@ export async function search(events, cache, minutes = MINUTES) {
 export function apply(events, cache) {
   const uses = new Map(), key = e => pageOf(e.url)?.href;
   for (const e of events) { const i = !e.image && e.url && cache[key(e)]?.i; if (i) { if (!uses.has(i)) uses.set(i, new Set()); uses.get(i).add(e.title.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim()); } }
-  let n = 0, generic = 0;
+  let n = 0, generics = 0;
   for (const e of events) {
     const i = !e.image && e.url && cache[key(e)]?.i; if (!i) continue;
-    if (uses.get(i).size > 3) { generic++; continue; } // la même image pour plus de 3 événements différents : visuel générique du site
+    if (uses.get(i).size > MAX_USES) { generics++; continue; } // la même image pour trop d'événements différents : visuel générique du site
     e.image = i; e.credit = new URL(e.url).hostname.replace(/^www\./, ""); e.found = 1; n++;
   }
-  return { n, generic };
+  return { n, generic: generics };
 }
 
 async function main() {
@@ -157,7 +162,7 @@ async function main() {
     console.log(`Images : ${s.total} pages à voir, ${s.pages} lues, ${s.found} images trouvées, ${s.refused} interdites par robots.txt, ${s.errors} en erreur`);
     const live = new Set(events.map(e => e.url && pageOf(e.url)?.href)); // on oublie les pages d'événements passés
     for (const k of Object.keys(cache)) if (!live.has(k) && Date.now() - Date.parse(cache[k].t) > 30 * DAY) delete cache[k];
-    fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify(cache, Object.keys(cache).sort().concat("i", "t", "e")));
+    fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify(cache, Object.keys(cache).sort().concat("i", "t", "e", "v")));
   }
   const { n, generic } = apply(events, cache);
   for (const { f, a } of files) fs.writeFileSync(f, JSON.stringify(a));
