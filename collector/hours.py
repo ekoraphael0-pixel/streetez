@@ -1,4 +1,4 @@
-"""Horaires des événements DATAtourisme.
+"""Horaires et photos des événements DATAtourisme.
 
 Les exports CSV ne contiennent que des dates. Les heures de début et de fin
 se trouvent dans l'export complet (N-Triples, environ 1,7 Go compressé),
@@ -7,6 +7,13 @@ utiles, puis on relie chaque événement à ses périodes.
 
     <événement> core#takesPlaceAt <période>
     <période>   core#startDate / endDate / startTime / endTime / appliesOnDay
+
+Les photos suivent le même principe :
+
+    <événement> core#hasMainRepresentation <média>
+    <média>     ebucore#hasRelatedResource <fichier>, ebucore#hasAnnotation <mention>
+    <fichier>   ebucore#locator "https://…jpg"
+    <mention>   core#credits "Photographe", core#rightsEndDate "2027-01-01"
 """
 import os
 import re
@@ -22,6 +29,9 @@ DAYS = {"Sunday": 0, "Monday": 1, "Tuesday": 2, "Wednesday": 3, "Thursday": 4, "
 PLACE_RE = re.compile(r"^<([^>]+)> <" + re.escape(CORE) + r"takesPlaceAt> <([^>]+)>")
 FIELD_RE = re.compile(r"^<([^>]+)> <" + re.escape(CORE) + r"(" + "|".join(FIELDS) + r")> (?:\"([^\"]*)\"|<([^>]+)>)")
 
+MEDIA = ("hasMainRepresentation", "hasRelatedResource", "hasAnnotation", "locator", "credits", "rightsEndDate")
+MEDIA_RE = re.compile(r"^<([^>]+)> <[^>]*#(" + "|".join(MEDIA) + r")> (?:<([^>]+)>|\"((?:[^\"\\]|\\.)*)\")")
+
 
 def download(path):
     resources = requests.get(DATASET_API, timeout=60).json()["resources"]
@@ -35,7 +45,7 @@ def download(path):
 
 def filter_lines(zip_path, out_path):
     """Décompresse à la volée et ne garde que les lignes de dates et d'heures."""
-    patterns = [f"<{CORE}{p}>" for p in ("takesPlaceAt",) + FIELDS]
+    patterns = [f"<{CORE}{p}>" for p in ("takesPlaceAt",) + FIELDS] + [f"#{p}>" for p in MEDIA]
     args = [a for p in patterns for a in ("-e", p)]
     with open(out_path, "wb") as out:
         unzip = subprocess.Popen(["unzip", "-p", zip_path], stdout=subprocess.PIPE)
@@ -91,10 +101,45 @@ def parse(path, wanted):
     return out
 
 
-def fetch(wanted):
+def _text(s):
+    """Décode les échappements N-Triples (\\u00E9, \\", …)."""
+    s = re.sub(r"\\u([0-9A-Fa-f]{4})|\\U([0-9A-Fa-f]{8})", lambda m: chr(int(m.group(1) or m.group(2), 16)), s)
+    return s.replace('\\"', '"').replace("\\n", " ").replace("\\\\", "\\").strip()
+
+
+def parse_images(path, wanted, today):
+    """Renvoie {uri_événement: (adresse_photo, crédit)}, sans les photos dont les droits ont expiré."""
+    def read(keep):
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                m = MEDIA_RE.match(line)
+                if m and m.group(1) in keep:
+                    yield m.group(1), m.group(2), m.group(3) or _text(m.group(4) or "")
+    main = {}
+    for a, p, v in read(wanted):
+        if p == "hasMainRepresentation":
+            main.setdefault(a, v)
+    files, notes = {}, {}
+    for a, p, v in read(set(main.values())):
+        if p == "hasRelatedResource":
+            files.setdefault(a, v)
+        elif p == "hasAnnotation":
+            notes.setdefault(a, v)
+    urls, credits, ends = {}, {}, {}
+    for a, p, v in read(set(files.values()) | set(notes.values())):
+        {"locator": urls, "credits": credits, "rightsEndDate": ends}.get(p, {}).setdefault(a, v)
+    out = {}
+    for uri, media in main.items():
+        url, note = urls.get(files.get(media), ""), notes.get(media)
+        if url.startswith("http") and not (ends.get(note) and ends[note][:10] < today):
+            out[uri] = (url.replace(" ", "%20"), re.sub(r"^\s*(©|\(c\)|crédits?( photos?)?\s*:?)\s*", "", credits.get(note, ""), flags=re.I)[:60])
+    return out
+
+
+def fetch(wanted, today):
     with tempfile.TemporaryDirectory() as tmp:
         zip_path, nt_path = os.path.join(tmp, "dt.zip"), os.path.join(tmp, "dt.nt")
         download(zip_path)
         filter_lines(zip_path, nt_path)
         os.remove(zip_path)
-        return parse(nt_path, wanted)
+        return parse(nt_path, wanted), parse_images(nt_path, wanted, today)

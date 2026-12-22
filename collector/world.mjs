@@ -196,7 +196,13 @@ export const SOURCES = [
     const events = await pages(async i => (await get(`${B}events?page=${i}&pageSize=500&startDate=${FROM}&endDate=${LAST}`)).data.events, 40);
     const loc = {};
     for (const l of await pages(async i => (await get(`${B}locations?page=${i}&pageSize=500`)).data.locations, 40)) loc[l.identifier] = l;
-    const groups = new Map(), out = [], L = o => o?.de || o?.en || "";
+    const groups = new Map(), out = [], L = o => o?.de || o?.en || "", links = {};
+    // lien officiel de chaque événement (27 000 fiches, 7 s par page : 4 pages à la fois)
+    let page = 1, more = true;
+    await Promise.all([1, 2, 3, 4].map(async () => { while (more && page <= 80) {
+      const a = await get(`${B}attractions?page=${page++}&pageSize=500`).then(x => x.data.attractions, () => []); if (a.length < 500) more = false;
+      for (const x of a) { const w = x.externalLinks?.[0]?.url || x.website; if (w) links[x.identifier] = /^https?:/.test(w) ? w : "https://" + w; }
+    } }));
     for (const e of events) {
       if (e.scheduleStatus && e.scheduleStatus !== "event.scheduled") continue;
       const l = loc[e.locations?.[0]?.referenceId], plz = l?.address?.postalCode; if (!plz || l.isVirtual) continue;
@@ -208,7 +214,7 @@ export const SOURCES = [
       const c = await ctx.postal("de", g.plz); if (!c) continue;
       const a = g.l.address;
       out.push(mk(this, { id: g.e.identifier, title: L(g.T?.referenceLabel), venue: L(g.l.title), city: "Berlin", address: [a.streetAddress, a.postalCode, "Berlin"].filter(Boolean).join(", "),
-        lat: c[0], lon: c[1], approx: true, periods: g.p, free: /freeOfCharge/.test(g.e.admission?.ticketType || "") }));
+        lat: c[0], lon: c[1], approx: true, periods: g.p, free: /freeOfCharge/.test(g.e.admission?.ticketType || ""), url: links[g.T?.referenceId] }));
     }
     return out;
   } },
@@ -268,7 +274,8 @@ export const SOURCES = [
       if (!ps.length) ps = span(s, n);
       return mk(this, { id: String(e.register_id).replace(/\D/g, ""), title: (e.name || "").replace(/^(Taller|Activitat|Exposició|Visita)\s+'(.+)'$/, "$1 : $2"),
         venue: e.institution_name && e.institution_name !== "None" ? e.institution_name : [e.addresses_road_name, e.addresses_start_street_number].filter(Boolean).join(" "),
-        lat: e.geo_epgs_4326_lat, lon: e.geo_epgs_4326_lon, periods: ps, cat: (e.name || "").replace(/^Activitat/, ""), free: /Gratu/.test(strip(e.timetable)) });
+        lat: e.geo_epgs_4326_lat, lon: e.geo_epgs_4326_lon, periods: ps, cat: (e.name || "").replace(/^Activitat/, ""), free: /Gratu/.test(strip(e.timetable)),
+        url: `https://guia.barcelona.cat/en/detall/x_${String(e.register_id).replace(/\D/g, "")}.html` });
     });
   } },
   { id: "euskadi", city: "Bilbao", country: "ES", at: [43.26, -2.93], tz: "Europe/Madrid", credit: "Kulturklik, Open Data Euskadi", async run() {
@@ -300,7 +307,7 @@ export const SOURCES = [
       const ps = s.flatMap(x => x.openingHours?.length ? x.openingHours.map(h => ({ start_date: x.startDate, end_date: x.endDate, start_time: h.startTime, end_time: h.endTime,
         days: h.dayOfWeek ? [DOW[fold(h.dayOfWeek).slice(0, 2)]].filter(d => d != null) : undefined })) : [{ start_date: x.startDate, end_date: x.endDate }]);
       return mk(this, { id: e.id, title: e.title, desc: e.description, venue: g.title, lat: g.geometry.coordinates[1], lon: g.geometry.coordinates[0], periods: ps,
-        cat: (e.category || []).map(c => c.title).filter(c => c !== "Otros").join(" "), audience: (e.population || []).map(c => c.title).join(" "), free: e.price?.length && e.price.every(p => !p.hasCurrencyValue), url: e.alt });
+        cat: (e.category || []).map(c => c.title).filter(c => c !== "Otros").join(" "), audience: (e.population || []).map(c => c.title).join(" "), free: e.price?.length && e.price.every(p => !p.hasCurrencyValue), url: e.alt, image: e.image });
     });
   } },
   { id: "southtyrol", city: "Bolzano", country: "IT", at: [46.5, 11.35], tz: "Europe/Rome", credit: "Open Data Hub South Tyrol (CC0)", async run() {
@@ -332,19 +339,6 @@ export const SOURCES = [
       const oc = (e.occurrences || "").split(";").filter(Boolean).map(o => { const [s, n] = o.split("_"); return { start_date: s.slice(0, 10), end_date: (n || s).slice(0, 10), start_time: s.slice(11, 16), end_time: n?.slice(11, 16) }; });
       return mk(this, { id: e.event_id, title: e.title, desc: e.lead_text, venue: e.address_name, city: e.address_city, lat: e.lat_lon?.lat, lon: e.lat_lon?.lon,
         periods: oc.length ? oc : [{ start_date: e.date_start, end_date: e.date_end }], cat: e.qfap_tags, audience: e.audience, free: /^gratuit/.test(e.price_type || ""), url: e.url, image: e.cover_url, credit: e.cover_credit });
-    });
-  } },
-  { id: "toronto", city: "Toronto", country: "CA", at: [43.65, -79.38], tz: "America/Toronto", credit: "City of Toronto, Festivals & Events (Open Government Licence – Toronto)", async run() {
-    // le flux direct, sinon la copie quotidienne du portail open data
-    const x = await get("https://secure.toronto.ca/cc_sr_v1/data/edc_eventcal_APR?limit=5000")
-      .catch(() => get("https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/9201059e-43ed-4369-885e-0b867652feac/resource/8900fdb2-7f6c-4f50-8581-b463311ff05d/download/file.json"));
-    return (Array.isArray(x) ? x : x.value || [x]).map(rec => {
-      const e = rec.calEvent || rec;
-      const l = e?.locations?.find(l => l.coords); if (!l) return null;
-      const c = Array.isArray(l.coords) ? l.coords[0] : l.coords, ds = e.dates?.length ? e.dates : [e];
-      return mk(this, { id: e.recId, title: e.eventName, desc: e.description, venue: l.locationName, address: l.address, lat: c.lat, lon: c.lng,
-        periods: ds.filter(d => d.startDateTime).map(d => { const [a, h] = local(d.startDateTime, this.tz), [b, k] = local(d.endDateTime || d.startDateTime, this.tz); return { start_date: a, end_date: b, start_time: h, end_time: k }; }),
-        cat: e.categoryString, free: e.freeEvent === "Yes", url: e.eventWebsite, image: e.image?.url ? "https://secure.toronto.ca" + e.image.url : "", credit: e.image?.credit });
     });
   } },
   { id: "montreal", city: "Montréal", country: "CA", at: [45.51, -73.56], tz: "America/Toronto", credit: "Ville de Montréal, données ouvertes (CC BY 4.0)", async run() {

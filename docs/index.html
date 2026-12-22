@@ -387,7 +387,10 @@ async function loadEvents() {
     const first = firstDayIn(e, day0, far, null); if (!first) continue;
     const k = sameKey(e.title) + "|" + first.d, list = byTitle.get(k) || [];
     const twin = list.find(x => x.source !== e.source ? km(x.lat, x.lon, e.lat, e.lon) < (x.approx || e.approx ? 8 : 1) : x.venue === e.venue && x.first === first.time);
-    if (twin) { if (!twin.first && first.time) { const i = events.indexOf(twin.ev); events[i] = e; Object.assign(twin, { ev: e, first: first.time, source: e.source, lat: e.lat, lon: e.lon, venue: e.venue, approx: e.approx }); } continue; }
+    if (twin) {
+      const [has, not] = twin.ev.image ? [twin.ev, e] : [e, twin.ev];
+      if (has.image && !not.image) Object.assign(not, { image: has.image, thumb: has.thumb, credit: has.credit });
+      if (!twin.first && first.time) { const i = events.indexOf(twin.ev); events[i] = e; Object.assign(twin, { ev: e, first: first.time, source: e.source, lat: e.lat, lon: e.lon, venue: e.venue, approx: e.approx }); } continue; }
     list.push({ ev: e, first: first.time, source: e.source, lat: e.lat, lon: e.lon, venue: e.venue, approx: e.approx }); byTitle.set(k, list); events.push(e);
   }
   S.events = events;

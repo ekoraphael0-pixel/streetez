@@ -38,17 +38,19 @@ def tile_key(lat, lon):
 
 
 def previous_periods():
-    """Horaires de la collecte précédente, utilisés si l'export complet est indisponible."""
-    old = {}
+    """Horaires et photos de la collecte précédente, utilisés si l'export complet est indisponible."""
+    old, images = {}, {}
     for path in glob.glob(os.path.join(TILE_DIR, "*.json")):
         try:
             with open(path, encoding="utf-8") as f:
                 for e in json.load(f):
                     if any(p.get("start_time") for p in e["periods"]):
                         old[e["id"]] = e["periods"]
+                    if e.get("image") and not e.get("found"):
+                        images[e["id"]] = (e["image"], e.get("credit", ""))
         except (OSError, ValueError, KeyError):
             continue
-    return old
+    return old, images
 
 
 def event_id(raw):
@@ -58,19 +60,24 @@ def event_id(raw):
 def add_hours(raws, today, nt_path=None):
     """Remplace les périodes sans heure par les périodes détaillées."""
     wanted = {r["uri"] for r in raws}
-    detailed, old = {}, {}
+    detailed, photos, old, old_photos = {}, {}, {}, {}
     try:
-        detailed = hours.parse(nt_path, wanted) if nt_path else hours.fetch(wanted)
+        if nt_path:
+            detailed, photos = hours.parse(nt_path, wanted), hours.parse_images(nt_path, wanted, today)
+        else:
+            detailed, photos = hours.fetch(wanted, today)
     except Exception as exc:
         print(f"! Horaires indisponibles ({exc}) : reprise de ceux de la collecte précédente")
-        old = previous_periods()
+        old, old_photos = previous_periods()
     for r in raws:
+        r["image"] = photos.get(r["uri"]) or old_photos.get(event_id(r))
         periods = detailed.get(r["uri"]) or old.get(event_id(r)) or []
         periods = [p for p in periods if p["end_date"] >= today]
         if periods:
             r["periods"] = sorted(periods, key=lambda p: (p["start_date"], p.get("start_time") or "99"))
     n = sum(any(p.get("start_time") for p in r["periods"]) for r in raws)
     print(f"Horaires : {n} événements sur {len(raws)} ont une heure de début")
+    print(f"Photos : {sum(1 for r in raws if r.get('image'))} événements ont une photo officielle")
 
 
 def clean(text, limit=None):
@@ -89,7 +96,9 @@ def build_event(raw, today, horizon):
     first = periods[0]
     uid = event_id(raw)
     span = (datetime.fromisoformat(max(p["end_date"] for p in periods)) - datetime.fromisoformat(first["start_date"])).days
+    photo = raw.get("image")
     return {
+        **({"image": photo[0], "credit": photo[1]} if photo else {}),
         "id": uid,
         "title": title,
         "venue": clean(raw["address"], 120),
