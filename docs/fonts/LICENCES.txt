@@ -1,0 +1,44 @@
+Polices libres, réduites aux caractères latins.
+
+jeux.woff2 : pixelify-sans
+Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+cine.woff2 : limelight
+Copyright (c) 2010 by Sorkin Type Co (eben@eyebytes.com) with Reserved Font Name Limelight. This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+musique.woff2 : shrikhand
+Copyright (c) 2015 Jonny Pinhorn (jonpinhorn.typedesign@gmail.com)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+livres.woff2 : berkshire-swash
+Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Name "Berkshire Swash"
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+art.woff2 : caveat-brush
+Copyright 2015 Google Inc. All Rights Reserved.
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+chiner.woff2 : yesteryear
+Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Name "Yesteryear"
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+miam.woff2 : sansita-swashed
+Copyright 2020 The Sansita Swashed Project Authors (https://github.com/Omnibus-Type/Sansita-Swashed)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+histoire.woff2 : cinzel
+Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+nature.woff2 : bellota
+Copyright 2019 The Bellota Project Authors (https://github.com/kemie/Bellota-Font) Bellota-LightItalic.ttf: Copyright 2019 The Bellota Project Authors (https://github.com/kemie/Bellota-Font) Bellota-Regular.ttf: Copyright 2019 The Bellota Project Authors (https://github.com/kemie/Bellota-Font) Bellota-Italic.ttf: Copyright 2019 The Bellota Project Authors (https://github.com/kemie/Bellota-Font) Bellota-Bold.ttf: Copyright 2019 The Bellota Project Authors (https://github.com/kemie/Bellota-Font) Bellota-BoldItalic.ttf: Copyright 2019 The Bellota Project Authors (https://github.com/kemie/Bellota-Font)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+sport.woff2 : racing-sans-one
+Copyright (c) 2012, Pablo Impallari (www.impallari.com|impallari@gmail.com) and Rodrigo Fuenzalida (www.rfuenzalida.com), with Reserved Font Name Racing Sans.
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+jour.woff2 : outfit
+Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)

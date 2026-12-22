@@ -105,10 +105,19 @@ def parse(path, wanted):
     return out
 
 
+_ESC = {"n": " ", "r": " ", "t": " ", "b": " ", "f": " "}
+_ESC_RE = re.compile(r"\\(?:u([0-9A-Fa-f]{4})|U([0-9A-Fa-f]{8})|(.))")
+
+
 def _text(s):
-    """Décode les échappements N-Triples (\\u00E9, \\", …)."""
-    s = re.sub(r"\\u([0-9A-Fa-f]{4})|\\U([0-9A-Fa-f]{8})", lambda m: chr(int(m.group(1) or m.group(2), 16)), s)
-    return s.replace('\\"', '"').replace("\\n", " ").replace("\\\\", "\\").strip()
+    """Décode les échappements N-Triples (\\u00E9, \\", …).
+
+    Les emojis sont écrits en deux moitiés (\\uD83C\\uDF89) : on les recolle.
+    Une moitié seule ferait échouer l'écriture des fichiers, on l'enlève.
+    """
+    s = _ESC_RE.sub(lambda m: chr(int(m[1] or m[2], 16)) if m[1] or m[2] else _ESC.get(m[3], m[3]), s)
+    s = s.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "ignore")
+    return "".join(c for c in s if c >= " " or c == "\n").strip()
 
 
 def parse_images(path, wanted, today):
@@ -166,4 +175,10 @@ def fetch(wanted, today):
         download(zip_path)
         filter_lines(zip_path, nt_path)
         os.remove(zip_path)
-        return parse(nt_path, wanted), parse_images(nt_path, wanted, today), parse_texts(nt_path, wanted)
+        periods, photos = parse(nt_path, wanted), parse_images(nt_path, wanted, today)
+        try:
+            texts = parse_texts(nt_path, wanted)
+        except Exception as exc:  # les descriptions sont un plus : elles ne doivent jamais bloquer les horaires
+            print(f"! Descriptions indisponibles ({exc})")
+            texts = {}
+        return periods, photos, texts

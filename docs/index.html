@@ -137,14 +137,68 @@
   .spin { width:34px; height:34px; border-radius:50%; border:4px solid var(--lav); border-top-color:var(--violet); margin:0 auto 14px; animation:sp 0.9s linear infinite; }
   @keyframes sp { to { transform:rotate(360deg); } }
 
-  /* « Le savais-tu ? » : un lieu par jour */
-  .tip { margin:0 16px; border-radius:26px; overflow:hidden; background:#fff; box-shadow:0 8px 28px rgba(28,37,84,.13); cursor:pointer; }
-  .tip .ph { position:relative; height:210px; background:#2b2350; overflow:hidden; } .tip .ph::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,.18) 30%, rgba(10,6,30,.82)); }
-  .tip .on { position:absolute; z-index:1; left:18px; right:18px; bottom:14px; color:#fff; } .tip .on b { display:block; margin-top:8px; font-size:27px; font-weight:800; line-height:1.08; letter-spacing:-.6px; text-shadow:0 2px 10px rgba(0,0,0,.5); overflow-wrap:break-word; }
-  .tip .in { padding:15px 18px 18px; } .tip p { margin:0; font-size:16px; line-height:1.5; color:#333a5c; } .tip .why { margin-top:9px; color:var(--muted); font-size:13.5px; }
-  .tip .two { display:flex; gap:10px; margin-top:14px; } .tip .two button, .askme { flex:1; min-height:48px; padding:8px 10px; border-radius:16px; background:#f3f4fa; font-size:15px; font-weight:800; transition:transform .18s; } .tip .two .main { background:var(--violet); color:#fff; } .tip .two button:active, .askme:active { transform:scale(.96); }
-  .askme { display:block; width:calc(100% - 32px); margin:12px 16px 0; background:var(--lav); color:var(--violet); }
-  .tip.swap { animation:tipin .35s cubic-bezier(.2,.85,.25,1); } @keyframes tipin { from { transform:translateX(36px); opacity:0; } } @media (prefers-reduced-motion:reduce) { .tip.swap { animation:none; } }
+  /* « Tu connais ? » : un lieu par jour, habillé selon le goût (data-t) */
+  @font-face { font-family:"t-jeux"; src:url("fonts/jeux.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"t-cine"; src:url("fonts/cine.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"t-musique"; src:url("fonts/musique.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"t-livres"; src:url("fonts/livres.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"t-art"; src:url("fonts/art.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"t-chiner"; src:url("fonts/chiner.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"t-miam"; src:url("fonts/miam.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"t-histoire"; src:url("fonts/histoire.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"t-nature"; src:url("fonts/nature.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"t-sport"; src:url("fonts/sport.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"t-jour"; src:url("fonts/jour.woff2") format("woff2"); font-weight:500; font-display:swap; }
+  /* fond, encre, encre douce, accent, encre sur accent, bouton discret, titre de section, taille */
+  [data-t] { --r:26px; --body:inherit; --k:1; }
+  [data-t=jeux]     { --b:15px; --f:"t-jeux";     --bg:#1a1033; --tk:#f3ecff; --soft:#bcaae8; --acc:#29e6ff; --on:#12082a; --two:#3a2670; --head:#5a2fd0; --r:8px; }
+  [data-t=cine]     { --b:13.5px; --f:"t-cine";     --bg:#5e0b15; --tk:#fff3dd; --soft:#efc3b0; --acc:#f6c453; --on:#3a0509; --two:#84202b; --head:#8c1522; --r:16px; --k:.9; }
+  [data-t=musique]  { --b:14.5px; --f:"t-musique";  --bg:#f4a62a; --tk:#2b1208; --soft:#5f2c0c; --acc:#2b1208; --on:#ffd98a; --two:#ffd07a; --head:#b3480a; --r:30px; --k:.95; }
+  [data-t=livres]   { --b:16px; --f:"t-livres";   --bg:#f4ead2; --tk:#2f2418; --soft:#6d5836; --acc:#5a1f2e; --on:#fbf0d8; --two:transparent; --head:#5a1f2e; --r:12px; --body:Georgia,"Noto Serif",serif; }
+  [data-t=art]      { --b:18.5px; --f:"t-art";      --bg:#fff;    --tk:#1b1b1f; --soft:#5c5c66; --acc:#1d3fe0; --on:#fff;    --two:#ffd8cf; --head:#1d3fe0; --r:24px; --k:1.18; }
+  [data-t=chiner]   { --b:18px; --f:"t-chiner";   --bg:#1a5c59; --tk:#fff4dc; --soft:#c4e0d2; --acc:#f2b632; --on:#2a1c05; --two:#124542; --head:#1a5c59; --r:20px; --k:1.18; }
+  [data-t=miam]     { --b:16.5px; --f:"t-miam";     --bg:#e3ebbd; --tk:#3b1a12; --soft:#654733; --acc:#b92a19; --on:#fff;    --two:#fff;    --head:#b92a19; --r:32px; }
+  [data-t=histoire] { --b:13px; --f:"t-histoire"; --bg:#2c3440; --tk:#f2ead8; --soft:#c0bcac; --acc:#c9a24b; --on:#1c222b; --two:transparent; --head:#2c3440; --r:3px; --k:.86; --body:Georgia,"Noto Serif",serif; }
+  [data-t=nature]   { --b:16px; --f:"t-nature";   --bg:#1f4a2e; --tk:#eef6e2; --soft:#b9d3b0; --acc:#cfe86b; --on:#17351f; --two:#326845; --head:#1f6b3a; --r:44px 10px 44px 10px; }
+  [data-t=sport]    { --b:15.5px; --f:"t-sport";    --bg:#c4251a; --tk:#fff;    --soft:#ffdcd6; --acc:#fff;    --on:#a5180e; --two:#92170d; --head:#c4251a; --r:18px; }
+  .tip-head { padding:14px 20px 16px; } .tip-head h3 { margin:0; font-family:var(--f), sans-serif; font-weight:400; font-size:calc(clamp(33px, 10.4vw, 44px) * var(--k)); line-height:1.05; letter-spacing:0; color:var(--head); } 
+  .tip-next { margin:24px 20px 8px; color:var(--muted); font-size:14px; text-align:center; }
+  .tip { margin:0 16px; border-radius:var(--r); overflow:hidden; background:var(--bg); color:var(--tk); box-shadow:0 10px 34px rgba(20,16,40,.18); box-shadow:0 2px 5px rgba(20,16,40,.1), 0 24px 44px -20px color-mix(in srgb, var(--head) 62%, #14102866); cursor:pointer; transition:transform .3s cubic-bezier(.2,.85,.25,1); }
+  .tip .ph { position:relative; height:clamp(290px, 88vw, 420px); background:#2b2350; overflow:hidden; } .tip .ph::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,0) 38%, rgba(10,6,30,.42) 62%, rgba(10,6,30,.86)); }
+  .tip .on { position:absolute; z-index:1; left:22px; right:22px; bottom:20px; color:#fff; }
+  .tip .on b { display:block; margin-top:12px; font-family:var(--f), sans-serif; font-weight:400; font-size:calc(clamp(33px, 10.6vw, 44px) * var(--k)); line-height:1.06; text-shadow:0 2px 10px rgba(0,0,0,.55); overflow-wrap:break-word; }
+  .tip .seal { position:absolute; z-index:2; right:16px; top:16px; padding:10px 17px 11px; border-radius:999px; white-space:nowrap; color:#fff; font:500 14.5px/1 "t-jour", system-ui, sans-serif; background:rgba(16,11,28,.62); border:1px solid rgba(255,255,255,.5); }
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { .tip .seal { background:rgba(16,11,28,.44); -webkit-backdrop-filter:blur(14px) saturate(1.4) brightness(.74); backdrop-filter:blur(14px) saturate(1.4) brightness(.74); } }
+  .tip .kind { display:inline-block; padding:5px 12px; border-radius:min(var(--r), 999px); background:var(--acc); color:var(--on); font-size:13px; font-weight:800; } .tip[data-t=nature] .kind, [data-t=nature] .kind { border-radius:12px 3px 12px 3px; }
+  .tip .in { position:relative; z-index:1; margin-top:-1px; padding:23px 22px 24px; background:var(--bg); } .tip p { margin:0; font-family:var(--body); font-size:17px; line-height:1.55; color:var(--tk); } .tip .why { margin-top:12px; color:var(--soft); font-size:13.5px; }
+  .tip .two { display:flex; gap:9px; margin-top:22px; } .tip .two .tb { flex:1 1 auto; padding-inline:10px; white-space:nowrap; }
+  /* un bouton par univers : pixel, ticket, disque, reliure, coup de pinceau, étiquette, menu, pierre, feuille, dossard */
+  .tb { position:relative; flex:1; min-height:50px; padding:9px 12px; display:flex; align-items:center; justify-content:center; border-radius:16px; background:var(--two); color:var(--tk); font-family:var(--f), sans-serif; font-weight:400; font-size:var(--b, 16px); line-height:1.1; text-align:center; text-decoration:none; transition:transform .18s cubic-bezier(.2,.8,.2,1); }
+  .tb.main { background:var(--acc); color:var(--on); } .tb:active { transform:scale(.95); } .tb:focus-visible { outline:3px solid var(--tk); outline-offset:3px; }
+  [data-t=jeux] .tb { border-radius:0; box-shadow:inset 0 -5px 0 rgba(0,0,0,.28); clip-path:polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)); } [data-t=jeux] .tb:active { transform:translateY(3px); }
+  [data-t=cine] .tb { border-radius:6px; padding-inline:18px; -webkit-mask:radial-gradient(circle at 0 50%, #0000 8px, #000 8.5px) left/51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 8px, #000 8.5px) right/51% 100% no-repeat; mask:radial-gradient(circle at 0 50%, #0000 8px, #000 8.5px) left/51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 8px, #000 8.5px) right/51% 100% no-repeat; }
+  [data-t=musique] .tb { border-radius:999px; }
+  [data-t=livres] .tb { border-radius:5px; border:1.5px solid var(--acc); } [data-t=livres] .tb::after { content:""; position:absolute; inset:3px; border:1px solid currentColor; border-radius:2px; opacity:.45; pointer-events:none; } [data-t=livres] .tb:not(.main) { color:var(--acc); }
+  [data-t=art] .tb { border:2px solid var(--tk); border-radius:255px 18px 225px 18px / 18px 225px 18px 255px; } [data-t=art] .tb.main { border-radius:18px 225px 18px 255px / 255px 18px 225px 18px; }
+  [data-t=nature] :is(h1, h2, h3, h4, b, .tb) { -webkit-text-stroke:.45px currentColor; } .fact b { -webkit-text-stroke:0 !important; }
+  [data-t=chiner] .tb { border-radius:8px; clip-path:polygon(15px 0, 100% 0, 100% 100%, 15px 100%, 0 50%); } [data-t=chiner] .tb::after { content:""; position:absolute; left:14px; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:var(--bg); }
+  [data-t=miam] .tb { border-radius:999px; } [data-t=miam] .tb::after { content:""; position:absolute; inset:4px; border:1.5px dashed currentColor; border-radius:999px; opacity:.5; pointer-events:none; }
+  [data-t=histoire] .tb { border-radius:0; border:1px solid var(--acc); } [data-t=histoire] .tb:not(.main) { color:var(--tk); }
+  [data-t=nature] .tb { border-radius:26px 7px 26px 7px; }
+  [data-t=sport] .tb { border-radius:6px; transform:skewX(-9deg); } [data-t=sport] .tb:active { transform:skewX(-9deg) scale(.95); }
+  .tip[data-place] .two .tb, .dt .tb { min-width:0; } [data-t=chiner] .two .tb, [data-t=chiner] .dt-bar .tb { padding-left:29px; padding-right:12px; } [data-t=cine] .two .tb { padding-inline:15px; }
+  .askme { display:block; width:calc(100% - 32px); min-height:48px; padding:8px 10px; border-radius:16px; font-size:15px; font-weight:800; margin:12px 16px 0; background:var(--lav); color:var(--violet); transition:transform .18s; } .askme:active { transform:scale(.96); }
+  .tip.wait .ph img { transform:scale(1.14); } .tip.wait :is(.seal, .kind, .on b, .in p, .why, .two) { opacity:0; }
+  .tip.enter { animation:tipcard .55s cubic-bezier(.16,.9,.25,1) both; } .tip.enter .ph img { animation:tipzoom 1.6s cubic-bezier(.16,.8,.25,1) both; }
+  .tip.enter :is(.kind, .on b, .in p, .why, .two) { animation:tiprise .7s cubic-bezier(.16,.9,.25,1) var(--d, 0s) both; } .tip .kind { --d:.2s; } .tip .on b { --d:.28s; } .tip .in p { --d:.42s; } .tip .why { --d:.52s; } .tip .two { --d:.62s; }
+  .tip.enter .seal { animation:sealin .8s cubic-bezier(.16,.9,.25,1) .5s both; } @keyframes sealin { from { transform:translateY(-10px); opacity:0; } }
+  .tip.leave { transform:translateX(-34px) rotate(-1.6deg); opacity:0; transition:transform .24s ease-in, opacity .22s ease-in; }
+  @keyframes tipcard { from { transform:translateY(18px); } } @keyframes tipzoom { from { transform:scale(1.14); } } @keyframes tiprise { from { transform:translateY(16px); opacity:0; } }
+  /* la fiche du lieu porte les mêmes couleurs */
+  .dt[data-t], .dt[data-t] .dt-body { background:var(--bg); color:var(--tk); } .dt[data-t] h1, .dt[data-t] h2 { font-family:var(--f), sans-serif; font-weight:400; letter-spacing:0; } .dt[data-t] h1 { font-size:calc(clamp(29px, 8.4vw, 38px) * var(--k)); } .dt[data-t] h2 { font-size:calc(24px * var(--k)); }
+  .dt[data-t] .kind { display:inline-block; padding:6px 13px; border-radius:10px; background:var(--acc); color:var(--on); font-size:13.5px; font-weight:800; } .dt[data-t] .txt-full, .dt[data-t] .hrs-full { font-family:var(--body); color:var(--tk); } .dt[data-t] .fact span, .dt[data-t] .careful, .dt[data-t] .src { color:var(--soft); }
+  .dt[data-t] .fact .tile { background:var(--acc); color:var(--on); } .dt[data-t] .dt-bar { background:var(--bg); box-shadow:0 -6px 22px rgba(0,0,0,.18); } .dt[data-t] .dt-bar .tb { flex:1; min-height:54px; padding:9px 12px; } .dt[data-t] .dt-bar .tb.main { flex:1.4; }
+  .ev[data-t] h4 { font-family:var(--f), sans-serif; font-weight:400; font-size:calc(23px * var(--k)); color:var(--head); }
   .dt .hrs-full { margin:0; font-size:15.5px; line-height:1.6; color:#333a5c; white-space:pre-line; } .dt .careful { margin:8px 0 0; color:var(--muted); font-size:13.5px; line-height:1.45; }
 
   /* Transitions : la photo touchée grandit jusqu'à la fiche, le reste se fond */
@@ -186,8 +240,8 @@
   .dt .src { margin:16px 0 0; color:var(--muted); font-size:12px; } .dt .row { margin:0 -20px; padding-left:20px; scroll-padding-left:20px; } .dt .row .tcard { flex-basis:150px; height:200px; }
   .dt-end { height:calc(110px + env(safe-area-inset-bottom)); }
   .dt-bar { position:fixed; left:0; right:0; bottom:0; z-index:4; max-width:520px; margin:0 auto; display:flex; gap:10px; padding:12px 16px calc(14px + env(safe-area-inset-bottom)); background:#fff; box-shadow:0 -6px 22px rgba(28,37,84,.1); }
-  .dt-bar a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:54px; padding:6px 8px; border-radius:17px; font-size:16px; font-weight:800; line-height:1.2; text-align:center; text-decoration:none; color:var(--violet); background:var(--lav); }
-  .dt-bar a.main { flex:1.5; color:#fff; background:var(--violet); } .dt-bar small { max-width:100%; font-size:11.5px; font-weight:500; opacity:.85; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dt-bar a:not(.tb) { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:54px; padding:6px 8px; border-radius:17px; font-size:16px; font-weight:800; line-height:1.2; text-align:center; text-decoration:none; color:var(--violet); background:var(--lav); }
+  .dt-bar a.main:not(.tb) { flex:1.5; color:#fff; background:var(--violet); } .dt-bar small { max-width:100%; font-size:11.5px; font-weight:500; opacity:.85; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
   /* Navigation flottante */
   nav { position:fixed; left:0; right:0; bottom:0; z-index:1000; background:rgba(255,255,255,.92); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); border-top:1px solid rgba(28,37,84,.08);
@@ -268,7 +322,7 @@ const TXT = {
   search:"Rechercher", search_ph:"Concert, expo, lieu…", search_min:"Tape au moins 2 lettres : un artiste, un lieu, « jazz », « marché »…", search_none:"Aucun résultat sur les 30 prochains jours.",
   home:"Découvrir", agenda:"Agenda", map:"Carte", favs:"Mes favoris", profile:"Profil", favs_none:"Appuie sur ♡ sur une sortie pour la retrouver ici.", mapoff:"Carte indisponible hors connexion.",
   zone:"Ma zone", change:"Changer de lieu ou de rayon", lang:"Langue", sources:"Sources", live:"en direct", updated:d => `mis à jour le ${d}`, down:"indisponible", covered:"Villes et régions couvertes hors de France", credits:"Crédits",
-  q_likes:"Qu'est-ce qui te plaît ?", q_likes_sub:"Choisis tout ce que tu aimes.", lets:"C'est parti", tip:"Le savais-tu ?", tip_day:"Un lieu par jour", because:l => `Parce que tu aimes : ${l}`, see_place:"Voir le lieu", known:"Je connais déjà", tell_me:"Dis-moi ce que tu aimes",
+  q_likes:"Qu'est-ce qui te plaît ?", q_likes_sub:"Choisis tout ce que tu aimes.", lets:"C'est parti", tip:"Tu connais ?", tip_day:"Recommandation du jour", tip_next:"Demain, une nouvelle trouvaille.", because:l => `Parce que tu aimes : ${l}`, see_place:"Voir le lieu", known:"Je connais déjà", tell_me:"Dis-moi ce que tu aimes",
   site:"Voir le site", hours:"Horaires", careful:"Indiqués par des contributeurs : vérifie avant de te déplacer.", nohours:"Horaires inconnus : vérifie avant de te déplacer.", always:"Ouvert en permanence", places:"Lieux", events:"Sorties", also:"Côté sorties, pour toi", osm:"© Contributeurs OpenStreetMap (ODbL)", away:(d, w) => w ? `à ${d}` : `à ${d} d'ici`,
   stats:"Statistiques anonymes", stats_txt:"On compte les visites pour améliorer l'app, avec GoatCounter : pas de nom, pas de cookie, jamais ta position exacte (au mieux ton pays ou ta région), et ton adresse IP n'est pas conservée. Ton téléphone garde seulement la date de ta première et de ta dernière visite, 13 mois au plus.", stats_on:"Activées", stats_off:"Désactivées",
   about:"À propos", nodesc:"L'organisateur n'a pas donné de description.", dates:"Prochaines dates", alike:"Ça peut aussi te plaire", unfold:"Lire la suite", ages:(a, b) => b && b < 99 ? `De ${a || 0} à ${b} ans` : `Dès ${a} ans`, close:"Fermer", source:"Source",
@@ -291,7 +345,7 @@ const TXT = {
   search:"Search", search_ph:"Concert, exhibition, venue…", search_min:"Type at least 2 letters: an artist, a venue, “jazz”, “market”…", search_none:"No results in the next 30 days.",
   home:"Discover", agenda:"Agenda", map:"Map", favs:"Saved", profile:"Profile", favs_none:"Tap ♡ on an event to find it here.", mapoff:"The map isn't available offline.",
   zone:"My area", change:"Change place or radius", lang:"Language", sources:"Sources", live:"live", updated:d => `updated ${d}`, down:"unavailable", covered:"Cities and regions covered outside France", credits:"Credits",
-  q_likes:"What are you into?", q_likes_sub:"Pick everything you like.", lets:"Let's go", tip:"Did you know?", tip_day:"One place a day", because:l => `Because you like: ${l}`, see_place:"See the place", known:"I know it", tell_me:"Tell me what you like",
+  q_likes:"What are you into?", q_likes_sub:"Pick everything you like.", lets:"Let's go", tip:"Been here?", tip_day:"Today's recommendation", tip_next:"A new find tomorrow.", because:l => `Because you like: ${l}`, see_place:"See the place", known:"I know it", tell_me:"Tell me what you like",
   site:"Visit the website", hours:"Opening hours", careful:"Provided by volunteers: check before you go.", nohours:"Hours unknown: check before you go.", always:"Always open", places:"Places", events:"Events", also:"Events for you", osm:"© OpenStreetMap contributors (ODbL)", away:(d, w) => w ? `a ${parseInt(d)}-minute walk away` : `${d} away`,
   stats:"Anonymous statistics", stats_txt:"We count visits to improve the app, using GoatCounter: no name, no cookies, never your exact location (at most your country or region), and your IP address isn't kept. Your phone only stores the dates of your first and last visit, for 13 months at most.", stats_on:"On", stats_off:"Off",
   about:"About", nodesc:"The organiser hasn't given a description.", dates:"Upcoming dates", alike:"You might also like", unfold:"Read more", ages:(a, b) => b && b < 99 ? `Ages ${a || 0} to ${b}` : `Ages ${a} and up`, close:"Close", source:"Source",
@@ -838,7 +892,7 @@ async function loadPlaces() { // une fois par ville, gardé 14 jours sur le tél
   if (S.place !== place) return;
   const out = [];
   for (const p of list) { p.dist = km(place.lat, place.lon, p.lat, p.lon); if (p.dist <= r && !out.some(o => sameKey(o.name).slice(0, 14) === sameKey(p.name).slice(0, 14) && km(o.lat, o.lon, p.lat, p.lon) < .25)) out.push(p); }
-  S.places = out; const box = document.getElementById("tip"); if (box) box.innerHTML = tipSection();
+  S.places = out; const box = document.getElementById("tip"); if (box) { box.innerHTML = tipSection(); stageTip(); }
 }
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const placeOf = id => S.places?.find(p => p.id === id) || S.spots[id];
@@ -855,14 +909,32 @@ function tipToday() {
   if (!rank.some(p => !seen.has(p.id))) seen.clear();
   store.set("tip", { day, id: p.id, like: PLACES[p.type][0], seen: [...seen, p.id].slice(-400) }); return p;
 }
-function tipSection(swap) {
+function tipSection() {
   const p = tipToday(); if (!p) return "";
   const l = PLACES[p.type][0], likes = S.prefs?.likes || [];
-  return `<section class="sec"><div class="sec-head"><h3>${tr("tip")}</h3><span class="count">${tr("tip_day")}</span></div>
-    <article class="tip ${swap ? "swap" : ""}" data-place="${esc(p.id)}"><div class="ph">${placePic(p)}<div class="on"><span class="pill-cat">${esc(placeType(p))}</span><b>${esc(p.name)}</b></div></div>
+  return `<section class="sec" data-t="${l}"><div class="tip-head"><h3>${tr("tip").replace(" ?", "\u202f?")}</h3></div>
+    <article class="tip" data-place="${esc(p.id)}"><div class="ph">${placePic(p)}<div class="seal">${tr("tip_day")}</div><div class="on"><span class="kind">${esc(placeType(p))}</span><b>${esc(p.name)}</b></div></div>
       <div class="in"><p>${esc(placeText(p))}</p>${likes.includes(l) ? `<div class="why">${esc(tr("because", likeName(l)))}</div>` : ""}
-      <div class="two"><button data-known="${esc(p.id)}">${tr("known")}</button><button class="main" data-place="${esc(p.id)}">${tr("see_place")}</button></div></div></article>
-    ${likes.length ? "" : `<button class="askme" data-ask-likes>${tr("tell_me")}</button>`}</section>`;
+      <div class="two"><button class="tb" data-known="${esc(p.id)}">${tr("known")}</button><button class="tb main" data-place="${esc(p.id)}">${tr("see_place")}</button></div></div></article>
+    <p class="tip-next">${tr("tip_next")}</p>${likes.length ? "" : `<button class="askme" data-ask-likes>${tr("tell_me")}</button>`}</section>`;
+}
+// Entrée en scène : quand la carte arrive à l'écran, la photo se pose et le texte la rejoint. Une seule fois par lieu.
+const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+let tipEye = null; const staged = new Set();
+function stageTip(now) {
+  const card = document.querySelector("#tip .tip"); tipEye?.disconnect(); if (!card || staged.has(card.dataset.place) || still() || !("IntersectionObserver" in window)) return;
+  const play = () => { staged.add(card.dataset.place); card.classList.remove("wait"); card.classList.add("enter"); };
+  card.classList.add("wait"); if (now) { void card.offsetWidth; return play(); }
+  tipEye = new IntersectionObserver(([e]) => { if (e.isIntersecting) { tipEye.disconnect(); play(); } }, { threshold: .3 }); tipEye.observe(card);
+}
+async function nextTip(btn) { // l'ancienne carte s'en va, la suivante n'arrive qu'une fois sa photo et sa police prêtes
+  const box = document.getElementById("tip"), card = btn.closest(".tip"); if (box.dataset.busy) return; box.dataset.busy = 1;
+  navigator.vibrate?.(8); store.set("tip", { ...store.get("tip", {}), day: "" });
+  const html = tipSection(), t = document.createElement("template"); t.innerHTML = html;
+  const img = new Image(); img.src = t.content.querySelector(".ph img")?.getAttribute("src") || ""; const pause = ms => new Promise(r => setTimeout(r, ms));
+  if (!still()) card.classList.add("leave");
+  await Promise.all([pause(still() ? 0 : 230), Promise.race([Promise.allSettled([img.decode(), document.fonts?.load(`20px t-${t.content.querySelector("[data-t]")?.dataset.t}`)]), pause(900)])]);
+  delete box.dataset.busy; if (!box.isConnected) return; box.innerHTML = html; stageTip(true);
 }
 const DAYS_FR = { Mo:"lun.", Tu:"mar.", We:"mer.", Th:"jeu.", Fr:"ven.", Sa:"sam.", Su:"dim.", PH:"jours fériés", SH:"vacances scolaires", off:"fermé", closed:"fermé", Jan:"janv.", Feb:"févr.", Mar:"mars", Apr:"avr.", May:"mai", Jun:"juin", Jul:"juil.", Aug:"août", Sep:"sept.", Oct:"oct.", Nov:"nov.", Dec:"déc." };
 function hoursText(h) {
@@ -873,16 +945,16 @@ function hoursText(h) {
 function placeView(p) {
   const on = !!S.spots[p.id], l = PLACES[p.type][0], q = encodeURIComponent([p.name, p.street, p.city || S.place.name].filter(Boolean).join(" "));
   const like = LIKES[l], ev = onceEach(select("month", false).filter(({ ev }) => like.cats.includes(ev.category) || like.rx?.test(fold(ev.title)))).slice(0, 10);
-  return `<div class="dt" role="dialog" aria-modal="true" aria-label="${esc(p.name)}" tabindex="-1">
+  return `<div class="dt" data-t="${l}" role="dialog" aria-modal="true" aria-label="${esc(p.name)}" tabindex="-1">
     <div class="dt-top"><div><button data-close aria-label="${tr("close")}">${I.back}</button><b>${esc(p.name)}</b><button class="fav ${on ? "on" : ""}" data-spot="${esc(p.id)}" aria-label="${tr("fav")}">${on ? "♥" : "♡"}</button></div></div>
     <div class="dt-ban">${placePic(p)}<span class="credit">${tr("illus")}</span></div>
-    <div class="dt-body"><div class="tags"><span class="t">${esc(placeType(p))}</span></div><h1>${esc(p.name)}</h1>
+    <div class="dt-body"><span class="kind">${esc(placeType(p))}</span><h1>${esc(p.name)}</h1>
       <p class="txt-full" style="margin-bottom:20px">${esc(placeText(p))}</p>
       <div class="fact"><div class="tile pink">${I.pin}</div><div><b>${esc(p.street || p.city || S.place.name)}</b><span>${esc([p.street && (p.city || ""), walk(p).replace(/ /g, "\u00a0")].filter(Boolean).join(" · "))}</span></div></div>
       <h2>${tr("hours")}</h2>${p.hours ? `<p class="hrs-full">${esc(hoursText(p.hours))}</p><p class="careful">${tr("careful")}</p>` : `<p class="careful" style="margin:0">${tr("nohours")}</p>`}
       <p class="src">${tr("source")}${LANG === "fr" ? " :" : ":"} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">${tr("osm")}</a></p>
       ${ev.length ? `<h2>${tr("also")}</h2><div class="row">${ev.map(y => miniCard(y, "month")).join("")}</div>` : ""}<div class="dt-end"></div></div>
-    <div class="dt-bar"><a data-count="itineraire-lieu" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">${tr("go")}</a><a class="main" data-count="recherche-lieu" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">${tr("find")}</a></div></div>`;
+    <div class="dt-bar"><a class="tb" data-count="itineraire-lieu" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">${tr("go")}</a><a class="tb main" data-count="recherche-lieu" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">${tr("find")}</a></div></div>`;
 }
 function showPlace(id, scroll) {
   const p = placeOf(id), box = document.getElementById("detail"); if (!p) { hideDetail(); return; }
@@ -897,7 +969,7 @@ function openPlace(id, card) {
   history.pushState({ ...(S.view !== "home" ? { view: S.view, range: S.range } : {}), place: id }, "");
   markPic(small); smooth(() => { markPic(null); showPlace(id); if (small) markPic(banner()); });
 }
-const spotCard = p => `<article class="ev" data-place="${esc(p.id)}"><div class="band">${placePic(p)}<button class="fav on" data-spot="${esc(p.id)}" aria-label="${tr("fav")}">♥</button></div><div class="body"><h4>${esc(p.name)}</h4><div class="where">${esc([p.street, p.city].filter(Boolean).join(", ") || S.place.name)}</div><div class="tags"><span class="t">${esc(placeType(p))}</span></div></div></article>`;
+const spotCard = p => `<article class="ev" data-t="${PLACES[p.type][0]}" data-place="${esc(p.id)}"><div class="band">${placePic(p)}<button class="fav on" data-spot="${esc(p.id)}" aria-label="${tr("fav")}">♥</button></div><div class="body"><h4>${esc(p.name)}</h4><div class="where">${esc([p.street, p.city].filter(Boolean).join(", ") || S.place.name)}</div><div class="tags"><span class="t">${esc(placeType(p))}</span></div></div></article>`;
 function creditLines() { // chaque source affichée à l'écran est citée, comme ses conditions le demandent
   const used = new Set((S.events || []).map(e => e.source)), out = [];
   if (used.has("OpenAgenda")) out.push(tr("oa")); if (used.has("DATAtourisme")) out.push(tr("dt")); if (S.places?.length) out.push(tr("osm"));
@@ -1045,6 +1117,7 @@ function render() {
   const q = document.getElementById("q");
   if (q) { q.oninput = () => { S.q = q.value; S.shown = 30; document.getElementById("results").innerHTML = searchResults(); }; if (S.view === "search") q.focus(); }
   if (S.view === "map" && S.events) drawMap();
+  if (S.view === "home") stageTip();
 }
 /* ---------- Fiche d'un événement ---------- */
 // La bonne séance : celle de la rangée où on a appuyé, sinon la prochaine
@@ -1224,7 +1297,7 @@ document.addEventListener("click", async e => {
   else if ("countToggle" in t.dataset) { const off = !store.get("nocount", false); store.set("nocount", off); if (off) { delete memo.visits; try { localStorage.removeItem("visits"); } catch (_) {} } const y = window.scrollY; render(); window.scrollTo(0, y); }
   else if ("close" in t.dataset) history.back();
   else if (t.dataset.place) openPlace(t.dataset.place, t);
-  else if (t.dataset.known) { count("lieu-connu"); store.set("tip", { ...store.get("tip", {}), day: "" }); document.getElementById("tip").innerHTML = tipSection(true); }
+  else if (t.dataset.known) { count("lieu-connu"); nextTip(t); }
   else if ("askLikes" in t.dataset) { S.ask = ASK.length; render(); }
   else if (t.dataset.spot) {
     const id = t.dataset.spot, p = placeOf(id), on = !S.spots[id]; if (on) { S.spots[id] = p; count("lieu-favori"); } else delete S.spots[id];

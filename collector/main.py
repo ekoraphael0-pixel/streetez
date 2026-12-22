@@ -217,9 +217,9 @@ def main():
                 texts[ev["id"]] = text
                 ev["more"] = 1
         if texts:
-            with open(os.path.join(TEXT_DIR, f"{key}.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(TEXT_DIR, f"{key}.json"), "w", encoding="utf-8", errors="ignore") as f:
                 json.dump(texts, f, ensure_ascii=False, separators=(",", ":"))
-        with open(os.path.join(TILE_DIR, f"{key}.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(TILE_DIR, f"{key}.json"), "w", encoding="utf-8", errors="ignore") as f:
             json.dump(events, f, ensure_ascii=False, separators=(",", ":"))
         index[key] = len(events)
     llm.save()

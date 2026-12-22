@@ -31,7 +31,13 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optionnel
           MAX_LLM_CALLS: "400"
-        run: python -m collector.main
+        run: |                           # si la France échoue : on garde les données d'avant, on dit pourquoi, et on continue
+          set -o pipefail
+          if ! python -m collector.main 2>&1 | tee /tmp/france.log; then
+            echo "::error title=Collecte France::$(tail -n 1 /tmp/france.log)"
+            git checkout -q -- docs/data
+            git clean -fdq docs/data
+          fi
       - name: Collecte monde
         continue-on-error: true          # une panne à l'étranger ne bloque jamais la France
         run: node collector/world.mjs
