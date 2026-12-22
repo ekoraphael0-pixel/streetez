@@ -19,6 +19,12 @@ L'app trouve les sorties autour de toi : partout en France, et dans les villes e
 - `collector/world.mjs` : le robot monde. Tester une seule source : `node collector/world.mjs nyc`
 - `.github/workflows/collect.yml` : lance les robots 4 fois par jour
 
+## Accueil selon l'heure et questions
+
+- De 4 h à 15 h : « Aujourd'hui ». Ensuite : « Ce soir », ou « Demain » si la personne a répondu qu'elle sort rarement le soir. Réglages : `DAY_START` et `EVENING` dans `docs/index.html`, à l'heure du lieu cherché.
+- « Ce soir » : ce qui commence après 17 h ou dure encore après 19 h, le plus tôt et le plus près d'abord (`tonight`).
+- Deux questions au premier lancement (`ASK`). Les réponses changent l'ordre (`WITH`, `taste`), elles ne cachent rien. Elles restent sur le téléphone.
+
 ## Images officielles
 
 Ordre de priorité : photo fournie par la source ; photo de l'export DATAtourisme, avec son crédit ; image déclarée par la page officielle de l'événement (`collector/images.mjs`). À défaut, l'app montre une photo d'ambiance libre de droits (StockSnap, CC0) choisie selon la catégorie et le titre : `AMBIANCE` et `THEMES` dans `docs/index.html`, copiées par `collector/ambiance.mjs`.
