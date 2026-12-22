@@ -90,6 +90,7 @@
   .ev .t.free { background:var(--lav); color:var(--violet); } .ev .t.fam { background:#e6f0ff; color:var(--blue); } .ev .t.full { background:#ffe3ea; color:#e0245e; }
   .ev .acts { display:flex; gap:8px; margin-top:12px; }
   .ev .acts a, .ev .acts button { flex:1; text-align:center; padding:10px 4px; border-radius:14px; background:#f3f4fa; font-size:13px; font-weight:700; color:var(--ink); text-decoration:none; }
+  .ev .acts small { display:block; font-size:11.5px; font-weight:500; color:var(--muted); margin-top:2px; }
   .ev .acts .fav.on { background:#ffe3ea; color:#e0245e; }
   .empty { text-align:center; color:var(--muted); padding:50px 20px; font-size:15px; line-height:1.5; }
   .more { display:block; margin:0 16px; padding:13px; border-radius:16px; background:#f3f4fa; font-weight:700; width:calc(100% - 32px); }
@@ -379,12 +380,15 @@ async function loadEvents() {
   const [oa, dt, wo] = await Promise.allSettled([fetchOpenAgenda(lat, lon, radius), fetchTiles(lat, lon, radius), fetchWorld(lat, lon, radius)]);
   if (S.place !== place || S.radius !== radius) return;
   S.sources = { oa: oa.status === "fulfilled", dt: dt.status === "fulfilled", world: !!worldIndex, updated: tileIndex?.updated_at };
-  const byTitle = new Map(), events = [], day0 = today(), far = addDays(day0, WINDOW_DAYS);
+  const byTitle = new Map(), bySheet = new Map(), events = [], day0 = today(), far = addDays(day0, WINDOW_DAYS);
   // Le même événement arrive souvent par deux sources : même titre, même jour, à moins d'1 km. On garde celui qui a un horaire.
   for (const e of [...(wo.value || []), ...(oa.value || []), ...(dt.value || [])]) {
     e.dist = km(lat, lon, e.lat, e.lon);
     if (e.dist > radius) continue;
     const first = firstDayIn(e, day0, far, null); if (!first) continue;
+    const same = e.url && e.source + "|" + e.url + "|" + e.title + "|" + e.venue; // une même fiche saisie en double : on réunit ses dates
+    if (same && bySheet.has(same)) { const o = bySheet.get(same); o.periods = [...o.periods, ...e.periods]; if (e.end_date > o.end_date) o.end_date = e.end_date; continue; }
+    if (same) bySheet.set(same, e);
     const k = sameKey(e.title) + "|" + first.d, list = byTitle.get(k) || [];
     const twin = list.find(x => x.source !== e.source ? km(x.lat, x.lon, e.lat, e.lon) < (x.approx || e.approx ? 8 : 1) : x.venue === e.venue && x.first === first.time);
     if (twin) {
@@ -547,10 +551,15 @@ function home() {
   const thin = mo.length < 25 && !hasTiles() ? `<div class="thin">${tr("thin", mo.length)}</div>` : "";
   return hero(tn) + thin + rowSection("weekend", "blue", I.cal, we) + rowSection("week", "teal", I.grid, wk) + rowSection("month", "pink", I.star, mo) + credits();
 }
+// Seuls les liens contrôlés par le robot (v) sont ouverts : des sites d'organisateurs sont parfois piratés ou rachetés
+function safeUrl(ev) {
+  if (ev.source === "OpenAgenda") return /^https:\/\/([\w-]+\.)*openagenda\.com\//.test(ev.url) ? ev.url : "";
+  return ev.v && /^https?:\/\//.test(ev.url) ? ev.url : "";
+}
 function card(x) {
   const { ev } = x, fav = !!S.favs[ev.id], where = [ev.venue, ev.commune].filter(Boolean).join(", ");
   const dest = ev.approx ? encodeURIComponent(ev.address || where) : `${ev.lat},${ev.lon}`; // position approximative : on envoie l'adresse
-  const link = ev.url || "https://www.google.com/search?q=" + encodeURIComponent(`${ev.title} ${where}`);
+  const direct = safeUrl(ev), link = direct || "https://www.google.com/search?q=" + encodeURIComponent(`${ev.title} ${where}`);
   return `<article class="ev" id="ev-${esc(ev.id)}"><div class="band" style="background:${grad(ev.category)}"><span class="emo">${cat(ev.category)[0]}</span>${pic(ev.image)}<span class="pill-red">${esc(longWhen(x))}</span>${ev.credit ? `<span class="credit">© ${esc(clean(ev.credit, 40))}</span>` : ""}</div>
     <div class="body"><h4>${esc(ev.title)}</h4><div class="where">${esc(where)} · ${distOf(ev)}</div>
     <div class="hrs">🕒 ${x.time ? (x.end ? tr("from_to", hm(x.time), hm(x.end)) : tr("starts", hm(x.time))) : tr("nohour")}</div>
@@ -559,7 +568,7 @@ function card(x) {
     <div class="acts"><a href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" rel="noopener">${tr("go")}</a>
       <button class="fav ${fav ? "on" : ""}" data-fav="${esc(ev.id)}">${fav ? "♥" : "♡"} ${tr("fav")}</button>
       <button data-share="${esc(ev.id)}">${tr("share")}</button></div>
-    <div class="acts"><a href="${esc(link)}" target="_blank" rel="noopener">${tr(ev.url ? "info" : "find")}</a></div></div></article>`;
+    <div class="acts"><a href="${esc(link)}" target="_blank" rel="noopener">${tr(direct ? "info" : "find")}${direct ? `<small>${esc(new URL(direct).hostname.replace(/^www\./, ""))}</small>` : ""}</a></div></div></article>`;
 }
 function chips() {
   const present = new Set((S.events || []).map(e => e.category));
@@ -698,7 +707,7 @@ document.addEventListener("click", async e => {
     store.set("favs", S.favs); const y = window.scrollY; render(); window.scrollTo(0, y);
   } else if (t.dataset.share) {
     const ev = S.events.find(x => x.id === t.dataset.share);
-    const text = `${ev.title} — ${ev.venue || ev.commune}`, url = ev.url || location.href;
+    const text = `${ev.title} — ${ev.venue || ev.commune}`, url = safeUrl(ev) || location.href;
     if (navigator.share) { try { await navigator.share({ title: ev.title, text, url }); } catch (_) {} }
     else window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank");
   }

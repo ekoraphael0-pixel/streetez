@@ -28,6 +28,16 @@ Ordre de priorité : photo fournie par la source ; photo de l'export DATAtourism
 - Logos, visuels répétés sur plus de 12 événements, photos aux droits expirés et images bloquées sont écartés.
 - Les photos restent la propriété de leurs auteurs. Si quelqu'un demande un retrait, ajouter son site à `BLOCKED`.
 
+## Contrôle des liens
+
+Des sites d'organisateurs sont parfois piratés ou rachetés alors que les fiches officielles pointent encore vers eux. L'app n'ouvre donc un lien que si le robot l'a vérifié (`v` dans les données) :
+
+- la page doit parler de l'événement, du lieu ou de la commune (`collector/links.mjs`) ;
+- casinos en ligne, domaines à vendre, redirections sans rapport et pages disparues sont écartés, et tout le site avec ;
+- sans vérification possible, le bouton devient « Chercher sur le web ».
+
+Chaque lien est revérifié tous les 14 jours. Pour bloquer ou autoriser un site à la main : `SPAM` et `TRUSTED` dans `collector/links.mjs`.
+
 ## Sources du monde
 
 | Pays | Villes et régions |
