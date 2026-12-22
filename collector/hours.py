@@ -30,6 +30,10 @@ PLACE_RE = re.compile(r"^<([^>]+)> <" + re.escape(CORE) + r"takesPlaceAt> <([^>]
 FIELD_RE = re.compile(r"^<([^>]+)> <" + re.escape(CORE) + r"(" + "|".join(FIELDS) + r")> (?:\"([^\"]*)\"|<([^>]+)>)")
 
 MEDIA = ("hasMainRepresentation", "hasRelatedResource", "hasAnnotation", "locator", "credits", "rightsEndDate")
+# Descriptions : <événement> core#hasDescription <texte>, <texte> dc:description "…"@fr
+DESC_RE = re.compile(r"^<([^>]+)> <" + re.escape(CORE) + r"hasDescription> <([^>]+)>")
+DESC_TEXT_RE = re.compile(r"^<([^>]+)> <[^>]*[#/](?:description|shortDescription)> \"((?:[^\"\\]|\\.)*)\"@fr\b")
+
 MEDIA_RE = re.compile(r"^<([^>]+)> <[^>]*#(" + "|".join(MEDIA) + r")> (?:<([^>]+)>|\"((?:[^\"\\]|\\.)*)\")")
 
 
@@ -45,7 +49,7 @@ def download(path):
 
 def filter_lines(zip_path, out_path):
     """Décompresse à la volée et ne garde que les lignes de dates et d'heures."""
-    patterns = [f"<{CORE}{p}>" for p in ("takesPlaceAt",) + FIELDS] + [f"#{p}>" for p in MEDIA]
+    patterns = [f"<{CORE}{p}>" for p in ("takesPlaceAt",) + FIELDS] + [f"#{p}>" for p in MEDIA] + ["#hasDescription>", "/description>", "#shortDescription>"]
     args = [a for p in patterns for a in ("-e", p)]
     with open(out_path, "wb") as out:
         unzip = subprocess.Popen(["unzip", "-p", zip_path], stdout=subprocess.PIPE)
@@ -136,10 +140,30 @@ def parse_images(path, wanted, today):
     return out
 
 
+def parse_texts(path, wanted):
+    """Renvoie {uri_événement: description en français}, paragraphes conservés."""
+    nodes = {}
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            m = DESC_RE.match(line)
+            if m and m.group(1) in wanted:
+                nodes.setdefault(m.group(2), []).append(m.group(1))
+    out = {}
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            m = DESC_TEXT_RE.match(line)
+            if m and m.group(1) in nodes:
+                text = "\n".join(_text(t) for t in re.split(r"(?<!\\)(?:\\r)?\\n", m.group(2).replace("\\r\\n", "\\n"))).strip()
+                for uri in nodes[m.group(1)]:
+                    if len(text) > len(out.get(uri, "")):
+                        out[uri] = text
+    return out
+
+
 def fetch(wanted, today):
     with tempfile.TemporaryDirectory() as tmp:
         zip_path, nt_path = os.path.join(tmp, "dt.zip"), os.path.join(tmp, "dt.nt")
         download(zip_path)
         filter_lines(zip_path, nt_path)
         os.remove(zip_path)
-        return parse(nt_path, wanted), parse_images(nt_path, wanted, today)
+        return parse(nt_path, wanted), parse_images(nt_path, wanted, today), parse_texts(nt_path, wanted)

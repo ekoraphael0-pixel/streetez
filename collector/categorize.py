@@ -64,9 +64,10 @@ def rule_based(event):
     names = re.findall(r"[#/]([A-Za-z]+)(?=\||$)", event.get("types", "")) or [event.get("types", "")]
     types = _norm(" ".join(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", n) for n in names))
     description = _norm(event.get("description", ""))
-    category = _first_match(title) or _first_match(types) or _first_match(description) or "Autre"
+    category = _first_match(title) or _first_match(types) or _first_match(description[:200]) or "Autre"
     text = title + " " + description
-    free = any(w in text for w in FREE_WORDS)
+    paid = re.search(r"\d ?(€|euros?)|payant|tarif (plein|reduit)|gratuit\w* (pour|aux?|jusqu|moins|- ?de|des|sous)", text)
+    free = any(w in title for w in FREE_WORDS) or (not paid and any(w in description for w in FREE_WORDS))
     family = any(w in text for w in FAMILY_WORDS)
     return category, free, family
 

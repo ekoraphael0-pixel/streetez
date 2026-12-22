@@ -24,6 +24,10 @@ const strip = (s, n) => {
     .replace(/&(\w+);/g, (m, k) => ENT[k] ?? " ").replace(/\s+/g, " ").trim();
   return n && s.length > n ? s.slice(0, n).replace(/\s\S*$/, "") + "…" : s;
 };
+const para = (s, n = 1500) => { // comme strip, mais en gardant les paragraphes
+  s = String(s ?? "").replace(/\r/g, "").replace(/<br\s*\/?>|<\/(p|li|div|h\d)>/gi, "\n").split("\n").map(l => strip(l)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return s.length > n ? s.slice(0, n).replace(/\s\S*$/, "") + "…" : s;
+};
 const http = u => {
   u = String(u || "").trim(); if (u.startsWith("//")) u = "https:" + u;
   return /^https?:\/\//.test(u) ? u.replace(/^http:\/\/(www\.madrid\.es|www\.nycgovparks\.org|www\.stadt-koeln\.de)/, "https://$1") : "";
@@ -126,6 +130,7 @@ function mk(src, o) {
   const im = http(o.image); if (im) { e.image = im; if (o.credit) e.credit = strip(o.credit, 40); }
   if (o.approx) e.approx = true;
   if (o.address) e.address = strip(o.address, 120);
+  const full = para(o.desc); if (full.length > 180) e.text = full; // rangé à part, voir main()
   return e;
 }
 
@@ -414,7 +419,7 @@ export const SOURCES = [
 
 /* ---------- Programme principal ---------- */
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const OUT = path.join(ROOT, "docs", "data", "world");
+const OUT = path.join(ROOT, "docs", "data", "world"), TEXTS = path.join(ROOT, "docs", "data", "texts", "world"); // descriptions complètes, chargées à l'ouverture d'une fiche
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 
 // Codes postaux -> coordonnées, via Nominatim : 1 requête par seconde au plus, résultat gardé pour toujours.
@@ -434,6 +439,8 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const oldIndex = readJSON(path.join(OUT, "index.json"), { tiles: {} }), old = {};
   for (const k of Object.keys(oldIndex.tiles)) for (const e of readJSON(path.join(OUT, k + ".json"), [])) (old[e.source] ??= []).push(e);
+  fs.mkdirSync(TEXTS, { recursive: true });
+  const oldTexts = Object.assign({}, ...fs.readdirSync(TEXTS).map(f => readJSON(path.join(TEXTS, f), {})));
   const geo = geocoder(path.join(OUT, "geocache.json")), all = [], sources = [];
   await Promise.all(SOURCES.map(async s => {
     let ev = [], ok = true;
@@ -454,6 +461,12 @@ async function main() {
   const tiles = {};
   for (const e of all) (tiles[`${(Math.floor(e.lat / TILE) * TILE).toFixed(2)}_${(Math.floor(e.lon / TILE) * TILE).toFixed(2)}`] ??= []).push(e);
   for (const f of fs.readdirSync(OUT)) if (/^-?\d/.test(f)) fs.unlinkSync(path.join(OUT, f));
+  for (const f of fs.readdirSync(TEXTS)) fs.unlinkSync(path.join(TEXTS, f));
+  for (const [k, v] of Object.entries(tiles)) {
+    const texts = {};
+    for (const e of v) { const t = e.text || (e.more && oldTexts[e.id]); delete e.text; delete e.more; if (t) { texts[e.id] = t; e.more = 1; } }
+    if (Object.keys(texts).length) fs.writeFileSync(path.join(TEXTS, k + ".json"), JSON.stringify(texts));
+  }
   for (const [k, v] of Object.entries(tiles)) fs.writeFileSync(path.join(OUT, k + ".json"), JSON.stringify(v.sort((a, b) => a.id.localeCompare(b.id))));
   sources.sort((a, b) => a.id.localeCompare(b.id));
   fs.writeFileSync(path.join(OUT, "index.json"), JSON.stringify({ updated_at: new Date().toISOString(), tile_size: TILE, total: all.length, sources, tiles: Object.fromEntries(Object.entries(tiles).map(([k, v]) => [k, v.length])) }));

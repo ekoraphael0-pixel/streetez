@@ -68,3 +68,9 @@ Chaque lien est revérifié tous les 14 jours, et la raison d'un blocage est not
 
 ## Crédits obligatoires
 Données OpenAgenda via Opendatasoft, sous licence ODbL ; DATAtourisme sous Licence Ouverte 2.0 ; chaque source du monde est citée automatiquement (champ `credit`). Ces mentions sont affichées dans l'app : il faut les garder.
+
+## Fiche d'un événement
+
+Appuyer sur un événement ouvre une fiche plein écran par-dessus la page : photo, date, lieu, prix, description, prochaines dates, puis des événements semblables. Le geste « retour » du téléphone la ferme.
+
+La description complète est chargée seulement à l'ouverture : en direct pour OpenAgenda, et depuis `docs/data/texts/fr/` ou `docs/data/texts/world/` pour les autres sources (un fichier par zone GPS, écrit par les robots).
