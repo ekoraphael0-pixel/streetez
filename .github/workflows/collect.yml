@@ -33,6 +33,9 @@ jobs:
       - name: Collecte monde
         continue-on-error: true          # une panne à l'étranger ne bloque jamais la France
         run: node collector/world.mjs
+      - name: Photos d'ambiance
+        continue-on-error: true
+        run: node collector/ambiance.mjs
       - name: Images déjà connues
         continue-on-error: true
         run: node collector/images.mjs --apply
@@ -40,7 +43,7 @@ jobs:
         run: |
           git config user.name "collecteur-bot"
           git config user.email "collecteur-bot@users.noreply.github.com"
-          git add docs/data
+          git add docs/data docs/ambiance
           git diff --cached --quiet || git commit -m "Collecte $(date -u +'%Y-%m-%d %H:%M')"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push
@@ -53,7 +56,7 @@ jobs:
         run: |
           git config user.name "collecteur-bot"
           git config user.email "collecteur-bot@users.noreply.github.com"
-          git add docs/data
+          git add docs/data docs/ambiance
           git diff --cached --quiet || git commit -m "Collecte $(date -u +'%Y-%m-%d %H:%M')"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push

@@ -21,9 +21,7 @@
   .slides { display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .slides::-webkit-scrollbar { display:none; }
   .slide { flex:0 0 100%; height:100%; scroll-snap-align:start; position:relative; overflow:hidden; }
-  .slide .scene { position:absolute; inset:0; width:100%; height:100%; }
-  .slide .big-emo { position:absolute; left:58%; top:58%; transform:translate(-50%,-50%); font-size:120px; filter:drop-shadow(0 10px 30px rgba(0,0,0,.55)); }
-  .slide .shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,.7) 0%, rgba(10,6,30,.05) 38%, rgba(10,6,30,.1) 50%, rgba(10,6,30,.9) 100%); }
+  .slide .shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,.72) 0%, rgba(10,6,30,.5) 36%, rgba(10,6,30,.12) 50%, rgba(10,6,30,.6) 68%, rgba(10,6,30,.92) 100%); }
   .slide .info { position:absolute; left:20px; right:20px; bottom:46px; }
   .pill-red { display:inline-block; background:var(--red); color:#fff; font-weight:700; font-size:15px; padding:5px 13px; border-radius:999px; }
   .slide h2 { margin:10px 0 8px; font-size:clamp(24px, 6.6vw, 34px); line-height:1.1; font-weight:800; letter-spacing:-.5px; text-shadow:0 2px 12px rgba(0,0,0,.5);
@@ -55,8 +53,7 @@
   .row { display:flex; gap:12px; overflow-x:auto; padding:2px 16px 12px; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .row::-webkit-scrollbar { display:none; }
   .tcard { flex:0 0 calc((100% - 40px) / 2.7); min-width:124px; max-width:190px; height:186px; border-radius:20px; position:relative; overflow:hidden; color:#fff; scroll-snap-align:start; box-shadow:0 6px 16px rgba(28,37,84,.18); }
-  .tcard .emo { position:absolute; top:12px; left:50%; transform:translateX(-50%); font-size:58px; filter:drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
-  .tcard .fade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.78) 100%); }
+  .tcard .fade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 22%, rgba(0,0,0,.58) 52%, rgba(0,0,0,.86) 100%); }
   .tcard .txt { position:absolute; left:12px; right:12px; bottom:12px; }
   .tcard b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:15.5px; line-height:1.15; text-shadow:0 1px 6px rgba(0,0,0,.6); margin-bottom:6px; }
   .tcard .tm { font-size:12.5px; font-weight:700; opacity:.95; margin-bottom:7px; text-shadow:0 1px 4px rgba(0,0,0,.6); line-height:1.25; }
@@ -76,9 +73,8 @@
   .list { padding:14px 16px; display:flex; flex-direction:column; gap:14px; }
   .ev { border-radius:22px; overflow:hidden; background:#fff; box-shadow:0 4px 16px rgba(28,37,84,.1); }
   .ev .band { height:150px; position:relative; color:#fff; overflow:hidden; }
-  .ev .band .emo { position:absolute; right:18px; top:50%; transform:translateY(-50%); font-size:64px; filter:drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
   .ev .band .pill-red { position:absolute; left:14px; bottom:12px; font-size:13px; padding:4px 11px; }
-  .ev .band .credit { position:absolute; right:10px; top:8px; font-size:10px; opacity:.85; text-shadow:0 1px 3px rgba(0,0,0,.8); }
+  .ev .band .credit { position:absolute; right:8px; top:8px; font-size:10px; padding:2px 7px; border-radius:999px; background:rgba(0,0,0,.45); }
   .ev .body { padding:12px 16px 16px; }
   .ev h4 { margin:0 0 5px; font-size:18px; line-height:1.25; }
   .ev .where { color:var(--muted); font-size:14px; }
@@ -197,7 +193,7 @@ const TXT = {
   search:"Rechercher", search_ph:"Concert, expo, lieu…", search_min:"Tape au moins 2 lettres : un artiste, un lieu, « jazz », « marché »…", search_none:"Aucun résultat sur les 30 prochains jours.",
   home:"Découvrir", agenda:"Agenda", map:"Carte", favs:"Mes favoris", profile:"Profil", favs_none:"Appuie sur ♡ sur une sortie pour la retrouver ici.", mapoff:"Carte indisponible hors connexion.",
   zone:"Ma zone", change:"Changer de lieu ou de rayon", lang:"Langue", sources:"Sources", live:"en direct", updated:d => `mis à jour le ${d}`, down:"indisponible", covered:"Villes et régions couvertes hors de France", credits:"Crédits",
-  data:"Données", images:"Les images appartiennent à leurs organisateurs.", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
+  data:"Données", images:"Les images appartiennent à leurs organisateurs. Photos d'illustration : StockSnap (CC0).", illus:"Photo d'illustration", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
  en: { tonight:"Tonight", weekend:"This weekend", week:"This week", month:"This month", count:n => `${n} event${n === 1 ? "" : "s"}`,
   today:"Today", tomorrow:"Tomorrow", now:"On now", until:d => "until " + d, free:"Free", family:"Family", full:"Sold out",
   from_to:(a, b) => `${a} to ${b}`, starts:a => `Starts at ${a}`, nohour:"Time not given by the organiser", midnight:"midnight",
@@ -214,7 +210,7 @@ const TXT = {
   search:"Search", search_ph:"Concert, exhibition, venue…", search_min:"Type at least 2 letters: an artist, a venue, “jazz”, “market”…", search_none:"No results in the next 30 days.",
   home:"Discover", agenda:"Agenda", map:"Map", favs:"Saved", profile:"Profile", favs_none:"Tap ♡ on an event to find it here.", mapoff:"The map isn't available offline.",
   zone:"My area", change:"Change place or radius", lang:"Language", sources:"Sources", live:"live", updated:d => `updated ${d}`, down:"unavailable", covered:"Cities and regions covered outside France", credits:"Credits",
-  data:"Data", images:"Images belong to their organisers.", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
+  data:"Data", images:"Images belong to their organisers. Stock photos: StockSnap (CC0).", illus:"Stock photo", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
 };
 const CAT_EN = { "Spectacle":"Show", "Expo":"Exhibition", "Marché":"Market", "Soirée":"Nightlife", "Atelier":"Workshop", "Visite":"Tour", "Cinéma":"Film", "Conférence":"Talk", "Autre":"Other" };
 let LANG = "en", LOC = "en-GB";
@@ -366,7 +362,7 @@ async function tilesAround(index, dir, digits, lat, lon, radius) {
 }
 async function fetchTiles(lat, lon, radius) {
   tileIndex ??= await loadIndex("data/index.json");
-  return (await tilesAround(tileIndex, "data/tiles", 1, lat, lon, radius)).map(e => ({ ...e, title: titleCase(e.title), source: "DATAtourisme" }));
+  return (await tilesAround(tileIndex, "data/tiles", 1, lat, lon, radius)).map(e => ({ ...e, title: titleCase(e.title), venue: (e.venue || "").replace(/^[\s\/,-]+/, ""), source: "DATAtourisme" }));
 }
 async function fetchWorld(lat, lon, radius) { return worldIndex ? tilesAround(worldIndex, "data/world", 2, lat, lon, radius) : []; }
 
@@ -397,6 +393,7 @@ async function loadEvents() {
       if (!twin.first && first.time) { const i = events.indexOf(twin.ev); events[i] = e; Object.assign(twin, { ev: e, first: first.time, source: e.source, lat: e.lat, lon: e.lon, venue: e.venue, approx: e.approx }); } continue; }
     list.push({ ev: e, first: first.time, source: e.source, lat: e.lat, lon: e.lon, venue: e.venue, approx: e.approx }); byTitle.set(k, list); events.push(e);
   }
+  giveAmbiance(events);
   S.events = events;
   if (!S.sources.oa && !S.sources.dt && !S.sources.world) S.status = tr("neterr");
   render();
@@ -483,17 +480,60 @@ const NAV = [
   ["favs",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg>`],
   ["profile",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`],
 ];
-function scene(c, i) {
-  const [, c1, c2] = cat(c);
-  const beams = [[40,"#ff8a3d"],[110,"#ff4fd8"],[190,"#9d6bff"],[260,"#4da3ff"],[330,"#ffb03d"]].map(([x, col], k) =>
-    `<path d="M${x} 40 L${x - 70 + k * 25} 330 L${x - 20 + k * 25} 330 Z" fill="${col}" opacity=".22"/><circle cx="${x}" cy="40" r="7" fill="#fff"/><circle cx="${x}" cy="40" r="18" fill="${col}" opacity=".5"/>`).join("");
-  const crowd = Array.from({ length: 16 }, (_, k) => { const x = k * 27 - 6 + (k % 2) * 6, y = 360 + (k % 3) * 14, r = 22 + (k % 2) * 5;
-    return `<circle cx="${x}" cy="${y}" r="${r}"/><rect x="${x - r - 6}" y="${y + r - 8}" width="${2 * r + 12}" height="80" rx="20"/>`; }).join("");
-  return `<svg class="scene" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice">
-    <defs><radialGradient id="g${i}" cx="55%" cy="45%" r="70%"><stop offset="0" stop-color="${c2}"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="#120c2e"/></radialGradient></defs>
-    <rect width="400" height="480" fill="url(#g${i})"/>${beams}<g fill="#0c0820" opacity=".92">${crowd}</g></svg>`;
+/* ---------- Photos d'ambiance ----------
+   Pour les événements sans photo officielle : StockSnap, licence CC0. Aucune ne montre un lieu reconnaissable ni un enfant.
+   collector/ambiance.mjs les copie dans docs/ambiance/ ; en attendant, elles viennent de StockSnap. */
+const AMBIANCE = {
+  "Concert": ["concert-band_9OE1NIPQTX", "stage-concert_E3MLPTM6F5", "music-guitar_BWLHIIOGVX", "liveperformance-audience_CJIKPS1FVB", "concert-stage_P7JJ4LKNK8", "people-concert_DEUNS7VVUJ", "crowd-audience_FYXAZHCHGM"],
+  "Classique": ["bass-musician_WDDHR0QSSG"], "Jazz": ["saxophone-musician_4TNMGEC1UM"],
+  "Spectacle": ["auditorium-stadium_7TO5UMVM58", "music-microphone_H8UBNZ7GK1", "fire-firedance_4LW95DHGG7", "microphone-drums_N06ELOLAT9"], "Danse": ["ballet-dance_N9WJOUYWZ3", "bricks-ballet_ASJXV7ALQ5"],
+  "Expo": ["art-gallery_7B52AC0C5F", "abstract-art_YAV56YGKM3", "alone-solo_603GFDTUCU", "marble-statue_XCJOGUFV82", "wall-pictureframe_4YGK7LL2S3", "staircase-interior_CIMIPMHUXZ"],
+  "Festival": ["hand-sparkler_IRJKLKBWQD", "fireworks-celebration_UEQ7SBHDQ0", "fireworks-background_UH5NW9PPL9", "flag-bunting_JUUVWOUIXF", "fireworks-celebration_N8DSWIR74M"],
+  "Marché": ["outdoor-vegetable_37DTDTYBW5", "freshly-baked_NKU48AAAWF", "fresh-apples_DTH3ZSOIJC", "orchid-market_DFNTF97WVC", "fruit-market_E4J3BP6ZNJ", "carrots-vegetable_KCSC4LAXLZ", "orange-fruit_3O4WGBKKE6"],
+  "Noël": ["christmaslights-christmas_AOGJEO6SXB", "street-lights_OJZX1IR6PK", "celebrate-bokeh_GOAQ3R7BCE", "christmas-christmaslights_KOAMLMIPSY", "chritmas-bauble_6TQB0K4XIU"],
+  "Brocante": ["home-candles_WOKXAQPOA7", "closeup-letter_CSRIF40R4V", "vintage-keys_GRRCFFNXRE", "old-mirror_MV6XJEPOIF"],
+  "Cinéma": ["cinema-sign_OBWDJNGDBN", "auditorium-stadium_7TO5UMVM58", "popcorn-bowl_885S4Q0UVA", "camera-vintage_EKLKJP8RVN", "architecture-building_LZDG3B8SXI"],
+  "Atelier": ["painter-knife_8JNZJACZJE", "art-clay_5AGZX1ZSDQ", "paint-supplies_0BDFNIEMFZ", "paint-tube_SIWCI0GY6V"],
+  "Cuisine": ["cooking-pasta_D6JMBXIORW", "cheese-board_IDWG2ABOTY", "drinks-dining_MUUFPYI14D", "chocolate-cinnamon_RXS8WRQPI6"],
+  "Enfants": ["children-toys_R8U6CVZ24Q", "toy-train_WNGCRQGLJR", "paper-puzzle_Z6NQG48GT0", "balloons-party_DNWA3H3LCU"],
+  "Sport": ["track-field_FS9BIZ43US", "track-trackandfield_QQ2MIJ0NKO", "fitness-weights_FVUO0YIMKH", "woman-stretch_WPBAJMIYIC"], "Foot": ["sport-athletic_LA1RFY2SUR", "soccer-field_NFRPJGBSM2"],
+  "Basket": ["basketball-ball_XREEJO0CPH", "basketball-ring_9ENJG43WPV"], "Vélo": ["sport-bicycle_XPAJMZLRFT"],
+  "Nature": ["sun-trees_NKXROHGQGF", "autumn-foliage_UGRM4VH92Y", "hiking-trail_HTYBXCKX4P", "autumn-hiking_24XFCMCASN"],
+  "Visite": ["city-walking_39NOIAL9TE", "stone-window_RE7PPLJJ23", "people-woman_H9PFRDLVPR", "arch-stone_CJ2YHAKHQ9", "castle-tower_PCQ3FNYNEI"],
+  "Conférence": ["books-oldbooks_EVVGI0TT1M", "music-microphone_H8UBNZ7GK1", "teacup-teacups_TTOEJQHHZ1", "books-oldbooks_ZMINJHNLV1"],
+  "Soirée": ["dj-record_ZSOYMYCJAZ", "cocktail-drink_3PI710IGAC", "champagne-party_OS989CI8D6", "dj-sound_FDQ2LRMDBP", "cocktail-glass_PAWENRFMUL"],
+  "Autre": ["city-people_UFUPS22DJ1", "water-glasses_TIPQRIT46G", "city-background_BO77XKQ5SW", "male-boy_2ZQVJSVPIV"],
+};
+// Le titre précise le thème ; seulement dans les catégories où il a du sens
+const THEMES = [
+  ["Noël", ["Marché", "Festival", "Autre", "Visite", "Atelier"], /\b(noel|christmas|xmas|navidad\w*|navide\w*|nadal|natale|natalizi\w*|weihnacht\w*|advent\w*|julmarknad|joulu\w*|gabon\w*)\b/],
+  ["Jazz", ["Concert"], /\b(jazz|blues|swing|saxo\w*)\b/],
+  ["Classique", ["Concert"], /\b(classique|classical|clasica|orchest\w*|orquest\w*|symphon\w*|sinfon\w*|philharm\w*|quatuor|quartet\w*|baroque|lyrique|opera|orgue|organ|violon\w*|violin\w*|cello|mozart|bach|vivaldi|beethoven|chopin|handel)\b/],
+  ["Danse", ["Spectacle"], /\b(danses?|danza|dance|dansa|tanz\w*|ballets?|lac des cygnes|casse-noisette|nutcracker|cascanueces|trencanous)\b/],
+  ["Foot", ["Sport"], /\b(foot\w*|futbol|soccer|fc|rugby)\b/], ["Basket", ["Sport"], /\b(basket\w*)\b/],
+  ["Vélo", ["Sport", "Visite", "Autre"], /\b(velos?|vtt|cyclis\w*|bike\w*|cycling|bicicleta\w*|fahrrad\w*)\b/],
+  ["Brocante", ["Marché", "Autre"], /\b(brocantes?|vide[- ]greniers?|puces|antiqu\w*|braderies?|bourses?|flohmarkt|flea|loppis)\b/],
+  ["Cuisine", ["Atelier", "Autre", "Visite", "Festival"], /\b(cuisines?|culinaires?|degustations?|vins?|vignobles?|gastronom\w*|repas|diners?|brunch|fromages?|chocolats?|patisseries?|cooking|baking|wine|tasting|cocina|cucina|kochen)\b/],
+  ["Nature", ["Sport", "Visite", "Autre", "Atelier"], /\b(rando\w*|marche nordique|forets?|nature|sentiers?|jardins?|hik\w*|trails?|nature|wander\w*|senderis\w*|bosque|wildlife|birds?|oiseaux)\b/],
+  ["Enfants", ["Atelier", "Autre", "Conférence"], /\b(enfants?|tout[- ]petits?|bebes?|jeune public|jouets?|jeux de societe|ludotheque|kids?|children|toddlers?|bab(y|ies)|storytime|infantil\w*|ninos|bambini|kinder\w*|lapset|lasten)\b/],
+];
+function theme(ev) { const t = fold(ev.title); return THEMES.find(([, cats, rx]) => cats.includes(ev.category) && rx.test(t))?.[0] || (AMBIANCE[ev.category] ? ev.category : "Autre"); }
+// Distribution à tour de rôle, par date : deux événements voisins n'ont pas la même photo
+function giveAmbiance(events) {
+  const turn = {}, when = e => { const p = e.periods[0]; return p.start_date + (p.start_time || "99") + e.title; };
+  for (const e of [...events].sort((a, b) => when(a).localeCompare(when(b)))) { const k = theme(e), i = turn[k] = (turn[k] ?? -1) + 1; e.amb = AMBIANCE[k][i % AMBIANCE[k].length]; }
 }
-const pic = (url, cls = "cover") => url ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+const ambiance = (id, small) => [`ambiance/${id.split("_")[1]}${small ? "-s" : ""}.jpg`, `https://cdn.stocksnap.io/img-thumbs/${small ? "280h" : "960w"}/${id}.jpg`];
+// Photo officielle, sinon photo d'ambiance ; si l'une ne se charge pas, on passe à la suivante
+function visual(ev, small) {
+  const own = small && ev.thumb || ev.image, list = [...(own ? [own] : []), ...ambiance(ev.amb || AMBIANCE[theme(ev)][0], small)];
+  return `<img class="cover" src="${esc(list[0])}" data-next="${esc(list.slice(1).join("|"))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="nextPic(this)">`;
+}
+function nextPic(img) {
+  const [u, ...rest] = img.dataset.next.split("|"), c = img.parentNode?.querySelector(".credit"); if (!u) return img.remove();
+  img.dataset.next = rest.join("|"); img.src = u; if (c) c.textContent = tr("illus");
+}
+const backdrop = k => visual({ title: "", category: k });
 const badge = ev => ev.free ? `<span class="pill-free">${tr("free")}</span>` : `<span class="pill-cat">${cat(ev.category)[0]} ${esc(catName(ev.category))}</span>`;
 
 /* ---------- Vues ---------- */
@@ -509,14 +549,15 @@ function welcome() {
 function locButton() {
   return `<button class="loc-btn" data-sheet>${I.pin}<span class="nm">${esc(S.place.name)}</span><span class="rad">${S.radius} km</span>${I.down}</button>`;
 }
-const photosFirst = (items, n) => [...items.filter(x => x.ev.image), ...items.filter(x => !x.ev.image)].slice(0, n); // l'ordre par date reste entier dans « Tout voir »
+const photosFirst = (all, n) => { const seen = new Set(), items = all.filter(x => { const k = sameKey(x.ev.title); return !seen.has(k) && seen.add(k); }); // un même titre une seule fois par rangée
+  return [...items.filter(x => x.ev.image), ...items.filter(x => !x.ev.image)].slice(0, n); }; // l'ordre par date reste entier dans « Tout voir »
 function hero(items) {
   const top = photosFirst(items, 6);
-  const slides = top.length ? top.map((x, i) => `<div class="slide" data-detail="${esc(x.ev.id)}">${scene(x.ev.category, i)}<div class="big-emo">${cat(x.ev.category)[0]}</div>${pic(x.ev.image)}<div class="shade"></div>
+  const slides = top.length ? top.map((x, i) => `<div class="slide" data-detail="${esc(x.ev.id)}">${visual(x.ev)}<div class="shade"></div>
       <div class="info"><span class="pill-red">${esc([tr(x.ev.long_running ? "now" : "today"), hours(x)].filter(Boolean).join(" · "))}</span>
         <h2>${esc(x.ev.title)}</h2>
         <div class="where">${I.pin}<span>${esc(x.ev.venue || x.ev.commune)} · ${distOf(x.ev)}</span>${badge(x.ev)}</div></div></div>`).join("")
-    : `<div class="slide">${scene("Autre", 0)}<div class="shade"></div><div class="info"><h2>${tr("none_tonight")}</h2><div class="where">${S.events?.length ? tr("look_we") : ""}</div></div></div>`;
+    : `<div class="slide">${backdrop("Autre")}<div class="shade"></div><div class="info"><h2>${tr("none_tonight")}</h2><div class="where">${S.events?.length ? tr("look_we") : ""}</div></div></div>`;
   return `<header class="hero"><div class="slides" id="slides">${slides}</div>
     <div class="top">${locButton()}<button class="search-btn" data-nav="search" aria-label="${tr("search")}">${I.search}</button></div>
     <div class="title">${I.moon}<div><h1>${tr("tonight")}</h1><div class="count">${plural(items.length)}</div></div></div>
@@ -526,7 +567,7 @@ function hero(items) {
 function rowSection(key, tileCls, icon, items) {
   if (!items.length) return "";
   const cards = photosFirst(items, 12).map(x => `<div class="tcard" data-detail="${esc(x.ev.id)}" style="background:${grad(x.ev.category)}">
-      <span class="emo">${cat(x.ev.category)[0]}</span>${pic(x.ev.thumb || x.ev.image)}<div class="fade"></div>
+      ${visual(x.ev, true)}<div class="fade"></div>
       <div class="txt"><b>${esc(x.ev.title)}</b><div class="tm">${shortWhen(x)}</div>${badge(x.ev)}</div></div>`).join("");
   return `<section class="sec"><div class="sec-head" data-open="${key}"><div class="tile ${tileCls}">${icon}</div>
       <div><h3>${RANGES[key].title}</h3><div class="count">${plural(items.length)}</div></div><button class="go" aria-label="${tr("seeall")}">${I.chev}</button></div>
@@ -540,8 +581,8 @@ function creditLines() { // chaque source affichée à l'écran est citée, comm
 }
 function credits() { const c = creditLines(); return c.length ? `<div class="credits">${tr("data")}${LANG === "fr" ? " :" : ":"} ${c.map(esc).join(" · ")}. ${tr("images")}</div>` : ""; }
 function home() {
-  if (!S.events) return `<header class="hero"><div class="slides">${`<div class="slide">${scene("Concert", 0)}<div class="shade"></div></div>`}</div><div class="top">${locButton()}</div></header><div class="loading"><div class="spin"></div>${esc(tr("searching", S.place.name))}</div>`;
-  if (S.status) return `<header class="hero"><div class="slides"><div class="slide">${scene("Autre", 0)}<div class="shade"></div></div></div><div class="top">${locButton()}</div></header><div class="empty">${esc(S.status)}<br><br><button class="chip on" data-reload>${tr("retry")}</button></div>`;
+  if (!S.events) return `<header class="hero"><div class="slides">${`<div class="slide">${backdrop("Concert")}<div class="shade"></div></div>`}</div><div class="top">${locButton()}</div></header><div class="loading"><div class="spin"></div>${esc(tr("searching", S.place.name))}</div>`;
+  if (S.status) return `<header class="hero"><div class="slides"><div class="slide">${backdrop("Autre")}<div class="shade"></div></div></div><div class="top">${locButton()}</div></header><div class="empty">${esc(S.status)}<br><br><button class="chip on" data-reload>${tr("retry")}</button></div>`;
   const tn = select("tonight", false), we = select("weekend", false), wk = select("week", false), mo = select("month", false);
   if (!mo.length) {
     const near = covered(), out = !near.length || near[0].d > 60;
@@ -560,7 +601,7 @@ function card(x) {
   const { ev } = x, fav = !!S.favs[ev.id], where = [ev.venue, ev.commune].filter(Boolean).join(", ");
   const dest = ev.approx ? encodeURIComponent(ev.address || where) : `${ev.lat},${ev.lon}`; // position approximative : on envoie l'adresse
   const direct = safeUrl(ev), link = direct || "https://www.google.com/search?q=" + encodeURIComponent(`${ev.title} ${where}`);
-  return `<article class="ev" id="ev-${esc(ev.id)}"><div class="band" style="background:${grad(ev.category)}"><span class="emo">${cat(ev.category)[0]}</span>${pic(ev.image)}<span class="pill-red">${esc(longWhen(x))}</span>${ev.credit ? `<span class="credit">© ${esc(clean(ev.credit, 40))}</span>` : ""}</div>
+  return `<article class="ev" id="ev-${esc(ev.id)}"><div class="band" style="background:${grad(ev.category)}">${visual(ev)}<span class="pill-red">${esc(longWhen(x))}</span>${ev.image ? (ev.credit ? `<span class="credit">© ${esc(clean(ev.credit, 40))}</span>` : "") : `<span class="credit">${tr("illus")}</span>`}</div>
     <div class="body"><h4>${esc(ev.title)}</h4><div class="where">${esc(where)} · ${distOf(ev)}</div>
     <div class="hrs">🕒 ${x.time ? (x.end ? tr("from_to", hm(x.time), hm(x.end)) : tr("starts", hm(x.time))) : tr("nohour")}</div>
     ${ev.summary ? `<p class="sum">${esc(ev.summary)}</p>` : ""}${ev.price && !ev.free ? `<div class="price">${esc(ev.price)}</div>` : ""}

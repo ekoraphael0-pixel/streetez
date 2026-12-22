@@ -106,8 +106,8 @@ async function look(u, events) {
   if (!r.ok) throw new Error("HTTP " + r.status);
   const end = new URL(r.url || u.href);
   if (!/html/.test(r.headers.get("content-type") || "html")) return { i: null, l: trusted(end.hostname) ? "ok" : "?" };
-  const html = await readHead(r), l = judge(html, u, end, events);
-  if (l !== "ok" || isHome(end)) return { i: null, l }; // jamais d'image venant d'une page douteuse
+  const html = await readHead(r), { l, w } = judge(html, u, end, events);
+  if (l !== "ok" || isHome(end)) return { i: null, l, w }; // jamais d'image venant d'une page douteuse
   const img = findImage(html, end);
   return { i: img && await usable(img) ? img : null, l };
 }
@@ -127,7 +127,7 @@ export async function search(events, cache, minutes = MINUTES) {
     if (users.has(u.href)) { users.get(u.href).push(e); continue; }
     users.set(u.href, [e]);
     const sure = trusted(u.hostname); if (sure && (e.image || isHome(u))) continue; // rien à y apprendre
-    const c = cache[u.href], age = c && (c.v === V || sure && c.i) ? (Date.now() - Date.parse(c.t)) / DAY : 1e9;
+    const c = cache[u.href], age = c && !(c.l === "bad" && !c.w) && (c.v === V || sure && c.i) ? (Date.now() - Date.parse(c.t)) / DAY : 1e9;
     if (age < (c?.e ? 2 : sure && c?.i ? 1e6 : sure ? 7 : RECHECK)) continue; // un site sain peut être piraté plus tard : on revérifie
     if (!hosts.has(u.host)) hosts.set(u.host, []); hosts.get(u.host).push(u);
   }
@@ -142,7 +142,7 @@ export async function search(events, cache, minutes = MINUTES) {
       await wait(pause); if (Date.now() > stop) return;
       try {
         const c = await look(u, users.get(u.href)); cache[u.href] = { ...c, t: today(), v: V }; stats.pages++; if (c.i) stats.found++; bad = 0;
-        if (c.l === "bad" || c.l === "gone") stats.bad.push((c.l === "bad" ? "suspect " : "disparu ") + u.href);
+        if (c.l === "bad" || c.l === "gone") stats.bad.push((c.l === "bad" ? "suspect " : "disparu ") + u.href + (c.w ? "  [" + c.w + "]" : ""));
       } catch { cache[u.href] = { i: null, l: "?", t: today(), e: 1, v: V }; stats.errors++; if (++bad >= 5) return; } // le site ne répond pas ou refuse : on le laisse tranquille
     }
   };
@@ -175,7 +175,7 @@ async function main() {
     console.log(`Liens : ${s.bad.length} liens écartés à ce passage (suspects ou disparus)`); for (const u of s.bad.sort((a, b) => b.localeCompare(a)).slice(0, 80)) console.log("  écarté : " + u);
     const live = new Set(events.map(e => e.url && pageOf(e.url)?.href)); // on oublie les pages d'événements passés
     for (const k of Object.keys(cache)) if (!live.has(k) && Date.now() - Date.parse(cache[k].t) > 30 * DAY) delete cache[k];
-    fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify(cache, Object.keys(cache).sort().concat("i", "l", "t", "e", "v")));
+    fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify(cache, Object.keys(cache).sort().concat("i", "l", "w", "t", "e", "v")));
   }
   const { n, generic, links } = apply(events, cache);
   for (const { f, a } of files) fs.writeFileSync(f, JSON.stringify(a));

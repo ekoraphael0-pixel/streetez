@@ -6,7 +6,8 @@
 //   "?"   : impossible à vérifier -> l'app propose une recherche web à la place
 
 // Sites officiels et grandes billetteries : pas de contrôle de contenu nécessaire
-const TRUSTED = ["openagenda.com", "datatourisme.fr", "gouv.fr", "paris.fr", "madrid.es", "zaragoza.es", "barcelona.cat", "gencat.cat", "euskadi.eus", "jcyl.es", "montreal.ca", "calgary.ca",
+const TRUSTED = ["openagenda.com", "datatourisme.fr", "gouv.fr", "pau.fr", "marseille.fr", "donostiakultura.eus", // les 3 derniers : vérifiés à la main, ils refusent le robot
+  "paris.fr", "madrid.es", "zaragoza.es", "barcelona.cat", "gencat.cat", "euskadi.eus", "jcyl.es", "montreal.ca", "calgary.ca",
   "nycgovparks.org", "sfpl.org", "sfrecpark.org", "sf.gov", "culturabologna.it", "goteborg.com", "stadt-koeln.de", "berlin.de", "neuss.de", "qld.gov.au", "trumba.com", "hel.fi", "espoo.fi", "gov.hk", "urbtix.hk", "gov.tw", "culture.tw", "ticket.com.tw",
   "facebook.com", "instagram.com", "helloasso.com", "billetweb.fr", "weezevent.com", "fnacspectacles.com", "francebillet.com", "ticketmaster.fr", "ticketmaster.com", "ticketmaster.es", "ticketmaster.de", "eventbrite.fr", "eventbrite.com", "eventbrite.es", "eventbrite.de", "eventbrite.it",
   "shotgun.live", "festik.net", "yurplan.com", "seetickets.com", "mapado.com", "eventim.de", "feverup.com", "tickettailor.com", "kktix.com", "accupass.com"];
@@ -33,22 +34,25 @@ const textOf = html => fold(html.replace(/<(script|style|noscript|svg)\b[\s\S]*?
 const FAR = /^(id|ms|vi|th|km|lo|my|hi|bn|ur|fa|ru|tr|zh|ja|ko|ar)\b/i, ASIA = new Set(["taiwan", "hongkong"]);
 
 /* html : la page reçue ; asked, final : adresse demandée et adresse d'arrivée ; events : les événements qui utilisent ce lien */
+// renvoie { l: verdict, w: raison }
 export function judge(html, asked, final, events) {
-  if (trusted(asked.hostname) && trusted(final.hostname)) return "ok";
+  const say = (l, w) => ({ l, w });
+  if (trusted(asked.hostname) && trusted(final.hostname)) return say("ok");
   const head = (/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] || "") + " " + [...html.matchAll(/<meta\b[^>]*(?:description|og:title|keywords)[^>]*>/gi)].slice(0, 4).map(m => m[0]).join(" ");
   const text = textOf(html), top = fold(head), all = top + " " + text;
-  if (SPAM.some(rx => rx.test(top)) || SPAM.filter(rx => rx.test(all)).length >= 2 || (text.length < 2000 && SPAM.at(-1).test(all))) return "bad";
+  const spam = SPAM.map(rx => rx.exec(all)?.[0]).filter(Boolean);
+  if (SPAM.some(rx => rx.test(top)) || spam.length >= 2 || (text.length < 2000 && SPAM.at(-1).test(all))) return say("bad", "mots suspects : " + spam.slice(0, 3).join(", "));
   const away = /<meta[^>]+http-equiv=["']?refresh[^>]+url=\s*['"]?(https?:\/\/[^"'>\s]+)/i.exec(html)?.[1];
   let end = final; if (away) try { end = new URL(away); } catch {}
   const moved = domain(end.hostname) !== domain(asked.hostname);
   const hits = keywords(events).filter(w => /[^\x00-\x7f]/.test(w) ? all.includes(w) : new RegExp("(^|[^a-z0-9])" + w + "([^a-z0-9]|$)").test(all)).length;
   const lang = /<html[^>]*\blang=["']?([a-z-]+)/i.exec(html)?.[1] || "";
-  if (FAR.test(lang) && !events.some(e => ASIA.has(e.source)) && hits < 2) return "bad"; // un site indonésien pour un cabaret de Dieppe
+  if (FAR.test(lang) && !events.some(e => ASIA.has(e.source)) && hits < 2) return say("bad", "langue inattendue : " + lang); // un site indonésien pour un cabaret de Dieppe
   if (moved && !trusted(end.hostname)) {
     const a = domain(asked.hostname).split(".")[0].replace(/\W/g, ""), b = domain(end.hostname).split(".")[0].replace(/\W/g, "");
     const cousin = Math.min(a.length, b.length) >= 5 && (a.includes(b) || b.includes(a) || a.slice(0, 7) === b.slice(0, 7)); // simple changement d'adresse
-    if (!away && hits >= (cousin ? 1 : 2)) return "ok";
-    return hits ? "?" : "bad";
+    if (!away && hits >= (cousin ? 1 : 2)) return say("ok");
+    return say(hits || cousin ? "?" : "bad", "renvoie vers " + end.hostname);
   }
-  return hits ? "ok" : "?";
+  return hits ? say("ok") : say("?", "aucun mot de l'événement dans la page");
 }

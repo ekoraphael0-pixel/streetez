@@ -21,7 +21,7 @@ L'app trouve les sorties autour de toi : partout en France, et dans les villes e
 
 ## Images officielles
 
-Ordre de priorité : photo fournie par la source ; photo de l'export DATAtourisme, avec son crédit ; image déclarée par la page officielle de l'événement (`collector/images.mjs`). À défaut, l'app garde son illustration.
+Ordre de priorité : photo fournie par la source ; photo de l'export DATAtourisme, avec son crédit ; image déclarée par la page officielle de l'événement (`collector/images.mjs`). À défaut, l'app montre une photo d'ambiance libre de droits (StockSnap, CC0) choisie selon la catégorie et le titre : `AMBIANCE` et `THEMES` dans `docs/index.html`, copiées par `collector/ambiance.mjs`.
 
 - Les images ne sont pas copiées : elles s'affichent depuis le site d'origine, avec son nom.
 - Le robot suit `robots.txt` et le délai demandé par chaque site. Certains imposent 10 s entre deux pages (Barcelone) : leurs images arrivent en plusieurs passages, les événements les plus proches d'abord.
@@ -36,7 +36,7 @@ Des sites d'organisateurs sont parfois piratés ou rachetés alors que les fiche
 - casinos en ligne, domaines à vendre, redirections sans rapport et pages disparues sont écartés, et tout le site avec ;
 - sans vérification possible, le bouton devient « Chercher sur le web ».
 
-Chaque lien est revérifié tous les 14 jours. Pour bloquer ou autoriser un site à la main : `SPAM` et `TRUSTED` dans `collector/links.mjs`.
+Chaque lien est revérifié tous les 14 jours, et la raison d'un blocage est notée dans le journal et dans `docs/data/images/cache.json` (`w`). Pour bloquer ou autoriser un site à la main : `SPAM` et `TRUSTED` dans `collector/links.mjs`.
 
 ## Sources du monde
 

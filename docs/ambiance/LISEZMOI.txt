@@ -1,0 +1,3 @@
+Photos d'ambiance, affichées quand un événement n'a pas de photo officielle.
+Source : https://stocksnap.io, licence CC0 (usage commercial permis, sans mention obligatoire).
+La liste est dans docs/index.html (AMBIANCE). Le robot (collector/ambiance.mjs) télécharge ici celles qui manquent.
