@@ -78,3 +78,9 @@ La description complète est chargée seulement à l'ouverture : en direct pour 
 ## Compteur de visites
 
 `COUNT`, dans `docs/index.html`, est le code du compte GoatCounter (vide = rien n'est compté). L'app envoie seulement des nombres : visites, nouvelles personnes, personnes qui reviennent, fiches ouvertes, clics sur « billets » et « itinéraire », favoris, partages. Aucun nom, aucune position exacte (au mieux le pays ou la région, déduit par GoatCounter), aucun cookie. Chacun peut le désactiver dans Profil.
+
+## « Le savais-tu ? » : un lieu à découvrir par jour
+
+L'app demande à OpenStreetMap (serveur Overpass, sans clé) les boutiques et lieux singuliers autour de la ville : collection, jeux, brocante, thé, galeries, points de vue, etc. Les grandes enseignes sont écartées. La position envoyée est arrondie à 1 km, et la réponse est gardée 14 jours sur le téléphone.
+
+Le choix dépend des goûts cochés (`LIKES`), qui servent aussi à classer les sorties. Les phrases (`PLACES`) ne disent que ce que la carte sait : le type du lieu, son nom, sa distance. Ne jamais y ajouter d'affirmation non vérifiée. Si l'app grandit beaucoup, il faudra préparer ces lieux avec le robot plutôt que d'interroger Overpass depuis chaque téléphone.

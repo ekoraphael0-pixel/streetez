@@ -13,7 +13,7 @@
   html, body { margin:0; background:#fff; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Nunito","Segoe UI",Roboto,sans-serif; }
   .app { max-width:520px; margin:0 auto; min-height:100vh; padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
   button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; padding:0; }
-  [data-open], [data-detail] { cursor:pointer; }
+  [data-open], [data-detail], [data-place] { cursor:pointer; }
   img.cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 
   /* Accueil : carrousel "Ce soir" */
@@ -32,17 +32,18 @@
   .pill-free { display:inline-block; background:var(--lav); color:var(--violet); font-weight:700; font-size:14px; padding:4px 13px; border-radius:999px; text-shadow:none; }
   .pill-cat { display:inline-block; background:rgba(0,0,0,.35); color:#fff; font-weight:700; font-size:13px; padding:4px 11px; border-radius:999px; backdrop-filter:blur(4px); }
   .hero .top { position:absolute; top:0; left:0; right:0; z-index:4; padding:18px 18px 0; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .loc-btn { display:inline-flex; align-items:center; gap:7px; font-size:20px; font-weight:800; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.5); max-width:75%; }
-  .loc-btn span.nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .loc-btn .rad { font-size:13px; font-weight:700; background:rgba(255,255,255,.22); padding:3px 9px; border-radius:999px; text-shadow:none; flex:none; }
+  .loc-btn { position:relative; display:inline-flex; align-items:center; gap:5px; font-size:15px; font-weight:800; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.6); max-width:75%; }
+  .loc-btn svg { width:15px; height:15px; flex:none; } .loc-btn span.nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .loc-btn .rad { font-size:11px; font-weight:700; background:rgba(255,255,255,.22); padding:2px 7px; border-radius:999px; text-shadow:none; flex:none; }
+  .loc-btn::before, .hero .title .alt::before { content:""; position:absolute; inset:-13px -10px; } /* petit à l'œil, facile à toucher */
   .search-btn { width:52px; height:52px; border-radius:50%; background:#fff; display:grid; place-items:center; box-shadow:0 4px 14px rgba(0,0,0,.3); flex:none; }
-  .hero .title { position:absolute; z-index:4; top:80px; left:18px; display:flex; align-items:center; gap:14px; pointer-events:none; }
-  .hero .title h1 { margin:0; font-size:clamp(40px, 12vw, 58px); line-height:1; font-weight:800; letter-spacing:-1.5px; text-shadow:0 3px 16px rgba(0,0,0,.5); }
-  .hero .title.today h1, .hero .title.tomorrow h1 { font-size:clamp(34px, 10.4vw, 54px); }
-  .hero .title .alt { pointer-events:auto; margin-top:8px; padding:6px 13px; border-radius:999px; background:rgba(255,255,255,.2); color:#fff; font-size:14px; font-weight:700; }
-  .hero .title .tap { pointer-events:auto; }
+  .hero .title { position:absolute; z-index:4; top:68px; left:19px; display:flex; align-items:flex-start; gap:9px; pointer-events:none; }
+  .hero .title > svg { width:36px; height:36px; flex:none; }
+  .hero .title h1 { margin:0; font-size:24px; line-height:1; font-weight:800; letter-spacing:-.5px; text-shadow:0 1px 8px rgba(0,0,0,.6); }
+  .hero .title .tap { pointer-events:auto; padding-bottom:3px; }
+  .hero .title .count { font-size:12.5px; opacity:.95; margin-top:3px; text-shadow:0 1px 5px rgba(0,0,0,.7); }
+  .hero .title .alt { position:relative; pointer-events:auto; margin-top:5px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.22); color:#fff; font-size:12px; font-weight:700; } .hero .title .alt::before { inset:-4px -10px -14px; }
   .slide .all { margin-top:4px; padding:14px 24px; border-radius:18px; background:#fff; color:var(--ink); font-size:17px; font-weight:800; }
-  .hero .title .count { font-size:18px; opacity:.95; margin-top:4px; text-shadow:0 1px 6px rgba(0,0,0,.6); }
   .dots { position:absolute; z-index:4; bottom:16px; left:0; right:0; display:flex; justify-content:center; gap:10px; pointer-events:none; }
   .dots { gap:7px; } .dots i { width:7px; height:7px; border-radius:4px; background:rgba(255,255,255,.45); transition:width .25s, background .25s; }
   .dots i.on { width:22px; background:#fff; }
@@ -114,6 +115,11 @@
   .opts button::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,.05) 25%, rgba(10,6,30,.8) 100%); }
   .opts button span { position:absolute; z-index:1; left:16px; right:12px; bottom:14px; color:#fff; font-size:21px; font-weight:800; letter-spacing:-.3px; }
   .opts button:active { transform:scale(.98); } .opts button:focus-visible, .ask-top button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+  .ask h1:has(+ .sub) { font-size:clamp(25px, 7.6vw, 36px); }
+  .ask .sub { margin:-10px 0 16px; opacity:.8; font-size:16px; } .opts.likes { flex:none; grid-template-columns:1fr 1fr; grid-auto-rows:96px; padding-bottom:88px; }
+  .opts.likes button span { left:13px; right:36px; bottom:10px; font-size:16.5px; line-height:1.15; } .opts.likes button.on { box-shadow:0 0 0 3px #fff; }
+  .opts.likes button i { position:absolute; z-index:1; right:10px; top:10px; width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,.85); background:rgba(10,6,30,.3); color:transparent; display:grid; place-items:center; font:800 15px/1 sans-serif; } .opts.likes button.on i { background:#fff; border-color:#fff; color:var(--violet); }
+  .ask .go-on { position:fixed; z-index:3; left:0; right:0; bottom:0; max-width:520px; margin:0 auto; padding:26px 16px calc(16px + env(safe-area-inset-bottom)); background:linear-gradient(180deg, rgba(18,12,46,0), #120c2e 38%); } .ask .go-on button { width:100%; min-height:56px; border-radius:18px; background:#fff; color:var(--ink); font-size:17px; font-weight:800; }
   .big-btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:17px; border-radius:18px; background:#fff; color:var(--ink); font-size:17px; font-weight:800; box-shadow:0 8px 24px rgba(0,0,0,.25); }
   .or { text-align:center; opacity:.7; margin:18px 0 12px; font-size:14px; }
   .welcome .search-in { margin-top:0; border:0; }
@@ -130,6 +136,16 @@
   .loading { text-align:center; padding:80px 20px; color:var(--muted); }
   .spin { width:34px; height:34px; border-radius:50%; border:4px solid var(--lav); border-top-color:var(--violet); margin:0 auto 14px; animation:sp 0.9s linear infinite; }
   @keyframes sp { to { transform:rotate(360deg); } }
+
+  /* « Le savais-tu ? » : un lieu par jour */
+  .tip { margin:0 16px; border-radius:26px; overflow:hidden; background:#fff; box-shadow:0 8px 28px rgba(28,37,84,.13); cursor:pointer; }
+  .tip .ph { position:relative; height:210px; background:#2b2350; overflow:hidden; } .tip .ph::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,.18) 30%, rgba(10,6,30,.82)); }
+  .tip .on { position:absolute; z-index:1; left:18px; right:18px; bottom:14px; color:#fff; } .tip .on b { display:block; margin-top:8px; font-size:27px; font-weight:800; line-height:1.08; letter-spacing:-.6px; text-shadow:0 2px 10px rgba(0,0,0,.5); overflow-wrap:break-word; }
+  .tip .in { padding:15px 18px 18px; } .tip p { margin:0; font-size:16px; line-height:1.5; color:#333a5c; } .tip .why { margin-top:9px; color:var(--muted); font-size:13.5px; }
+  .tip .two { display:flex; gap:10px; margin-top:14px; } .tip .two button, .askme { flex:1; min-height:48px; padding:8px 10px; border-radius:16px; background:#f3f4fa; font-size:15px; font-weight:800; transition:transform .18s; } .tip .two .main { background:var(--violet); color:#fff; } .tip .two button:active, .askme:active { transform:scale(.96); }
+  .askme { display:block; width:calc(100% - 32px); margin:12px 16px 0; background:var(--lav); color:var(--violet); }
+  .tip.swap { animation:tipin .35s cubic-bezier(.2,.85,.25,1); } @keyframes tipin { from { transform:translateX(36px); opacity:0; } } @media (prefers-reduced-motion:reduce) { .tip.swap { animation:none; } }
+  .dt .hrs-full { margin:0; font-size:15.5px; line-height:1.6; color:#333a5c; white-space:pre-line; } .dt .careful { margin:8px 0 0; color:var(--muted); font-size:13.5px; line-height:1.45; }
 
   /* Transitions : la photo touchée grandit jusqu'à la fiche, le reste se fond */
   nav { view-transition-name:nav; } body.locked nav { visibility:hidden; }
@@ -252,6 +268,8 @@ const TXT = {
   search:"Rechercher", search_ph:"Concert, expo, lieu…", search_min:"Tape au moins 2 lettres : un artiste, un lieu, « jazz », « marché »…", search_none:"Aucun résultat sur les 30 prochains jours.",
   home:"Découvrir", agenda:"Agenda", map:"Carte", favs:"Mes favoris", profile:"Profil", favs_none:"Appuie sur ♡ sur une sortie pour la retrouver ici.", mapoff:"Carte indisponible hors connexion.",
   zone:"Ma zone", change:"Changer de lieu ou de rayon", lang:"Langue", sources:"Sources", live:"en direct", updated:d => `mis à jour le ${d}`, down:"indisponible", covered:"Villes et régions couvertes hors de France", credits:"Crédits",
+  q_likes:"Qu'est-ce qui te plaît ?", q_likes_sub:"Choisis tout ce que tu aimes.", lets:"C'est parti", tip:"Le savais-tu ?", tip_day:"Un lieu par jour", because:l => `Parce que tu aimes : ${l}`, see_place:"Voir le lieu", known:"Je connais déjà", tell_me:"Dis-moi ce que tu aimes",
+  site:"Voir le site", hours:"Horaires", careful:"Indiqués par des contributeurs : vérifie avant de te déplacer.", nohours:"Horaires inconnus : vérifie avant de te déplacer.", always:"Ouvert en permanence", places:"Lieux", events:"Sorties", also:"Côté sorties, pour toi", osm:"© Contributeurs OpenStreetMap (ODbL)", away:(d, w) => w ? `à ${d}` : `à ${d} d'ici`,
   stats:"Statistiques anonymes", stats_txt:"On compte les visites pour améliorer l'app, avec GoatCounter : pas de nom, pas de cookie, jamais ta position exacte (au mieux ton pays ou ta région), et ton adresse IP n'est pas conservée. Ton téléphone garde seulement la date de ta première et de ta dernière visite, 13 mois au plus.", stats_on:"Activées", stats_off:"Désactivées",
   about:"À propos", nodesc:"L'organisateur n'a pas donné de description.", dates:"Prochaines dates", alike:"Ça peut aussi te plaire", unfold:"Lire la suite", ages:(a, b) => b && b < 99 ? `De ${a || 0} à ${b} ans` : `Dès ${a} ans`, close:"Fermer", source:"Source",
   data:"Données", images:"Les images appartiennent à leurs organisateurs. Photos d'illustration : StockSnap (CC0).", illus:"Photo d'illustration", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
@@ -273,6 +291,8 @@ const TXT = {
   search:"Search", search_ph:"Concert, exhibition, venue…", search_min:"Type at least 2 letters: an artist, a venue, “jazz”, “market”…", search_none:"No results in the next 30 days.",
   home:"Discover", agenda:"Agenda", map:"Map", favs:"Saved", profile:"Profile", favs_none:"Tap ♡ on an event to find it here.", mapoff:"The map isn't available offline.",
   zone:"My area", change:"Change place or radius", lang:"Language", sources:"Sources", live:"live", updated:d => `updated ${d}`, down:"unavailable", covered:"Cities and regions covered outside France", credits:"Credits",
+  q_likes:"What are you into?", q_likes_sub:"Pick everything you like.", lets:"Let's go", tip:"Did you know?", tip_day:"One place a day", because:l => `Because you like: ${l}`, see_place:"See the place", known:"I know it", tell_me:"Tell me what you like",
+  site:"Visit the website", hours:"Opening hours", careful:"Provided by volunteers: check before you go.", nohours:"Hours unknown: check before you go.", always:"Always open", places:"Places", events:"Events", also:"Events for you", osm:"© OpenStreetMap contributors (ODbL)", away:(d, w) => w ? `a ${parseInt(d)}-minute walk away` : `${d} away`,
   stats:"Anonymous statistics", stats_txt:"We count visits to improve the app, using GoatCounter: no name, no cookies, never your exact location (at most your country or region), and your IP address isn't kept. Your phone only stores the dates of your first and last visit, for 13 months at most.", stats_on:"On", stats_off:"Off",
   about:"About", nodesc:"The organiser hasn't given a description.", dates:"Upcoming dates", alike:"You might also like", unfold:"Read more", ages:(a, b) => b && b < 99 ? `Ages ${a || 0} to ${b}` : `Ages ${a} and up`, close:"Close", source:"Source",
   data:"Data", images:"Images belong to their organisers. Stock photos: StockSnap (CC0).", illus:"Stock photo", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
@@ -288,8 +308,9 @@ function setLang(l) {
 }
 
 /* ---------- Utilitaires ---------- */
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
-                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const memo = {}; // navigation privée ou stockage bloqué : l'app retient quand même, le temps de la visite
+const store = { get(k, d) { try { const v = localStorage.getItem(k); if (v != null) return JSON.parse(v) ?? d; } catch (e) {} return memo[k] ?? d; },
+                set(k, v) { memo[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 setLang(store.get("lang", null) || ((navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en"));
 const DEVICE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -342,7 +363,7 @@ function countDay() { // une fois par jour : nouvelle personne, ou quelqu'un qui
 const countPanel = () => COUNT ? `<div class="panel"><label>${tr("stats")}</label>${tr("stats_txt")}<br><br><button class="chip ${store.get("nocount", false) ? "" : "on"}" data-count-toggle>${tr(store.get("nocount", false) ? "stats_off" : "stats_on")}</button></div>` : "";
 
 const S = { place: store.get("place", null), radius: store.get("radius", 10), events: null, status: "", view: "home",
-            range: null, prefs: store.get("prefs", null), ask: 0, q: "", cat: null, free: false, family: false, shown: 30, favs: store.get("favs", {}), sources: {}, tz: DEVICE_TZ };
+            range: null, prefs: store.get("prefs", null), ask: 0, q: "", cat: null, free: false, family: false, shown: 30, favs: store.get("favs", {}), sources: {}, tz: DEVICE_TZ, places: null, spots: store.get("spots", {}) };
 
 /* ---------- Lieu : géolocalisation, adresse, recherche ---------- */
 async function reverseGeocode(lat, lon) {
@@ -459,6 +480,7 @@ const sameKey = s => fold(s).replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 40);
 async function loadEvents() {
   const place = S.place, { lat, lon } = place, radius = S.radius;
   S.events = null; S.status = ""; render();
+  loadPlaces();
   worldIndex ??= await loadIndex("data/world/index.json").catch(() => null);
   if (S.place !== place) return;
   S.tz = zoneOf(place);
@@ -514,9 +536,23 @@ const WITH = {
   friends: { "Soirée":2, "Concert":2, "Festival":2, "Spectacle":1, "Sport":1, "Marché":1 },
   kids:    { "Festival":1, "Marché":1, "Atelier":1, "Spectacle":1, "Cinéma":1, "Visite":1, "Soirée":-2 },
 };
+// Les goûts : ils servent aux sorties (catégorie ou mot du titre) et aux lieux (PLACES)
+const LIKES = {
+  jeux:    { fr:"Jeux & pop culture", en:"Games & pop culture", pic:"fun-games_NRI5VQ95W0", cats:[], rx:/\b(jeux?|gaming|gamer|manga|geek|cosplay|comics?|lego|escape|games?|retrogaming)\b/ },
+  cine:    { fr:"Ciné & spectacles", en:"Film & shows", pic:"cinema-sign_OBWDJNGDBN", cats:["Cinéma", "Spectacle"] },
+  musique: { fr:"Musique", en:"Music", pic:"vinyl-music_LNPNWNKTXW", cats:["Concert"] },
+  livres:  { fr:"Livres & BD", en:"Books & comics", pic:"books-oldbooks_EVVGI0TT1M", cats:[], rx:/\b(livres?|lectures?|litterature|librairie|auteurs?|dedicaces?|bd|bande dessinee|contes?|books?|reading|author)\b/ },
+  art:     { fr:"Art & création", en:"Art & making", pic:"art-clay_5AGZX1ZSDQ", cats:["Expo", "Atelier"] },
+  chiner:  { fr:"Vintage & brocante", en:"Vintage & flea markets", pic:"vintage-keys_GRRCFFNXRE", cats:[], rx:/\b(brocantes?|vide[- ]greniers?|puces|antiqu\w*|braderies?|vintage|friperies?|flea|flohmarkt|loppis)\b/ },
+  miam:    { fr:"Bonnes adresses", en:"Good food & drink", pic:"teacup-teacups_TTOEJQHHZ1", cats:["Marché"], rx:/\b(degustations?|gourmand\w*|gastronom\w*|vins?|bieres?|fromages?|chocolats?|food|wine|beer|tasting)\b/ },
+  histoire:{ fr:"Histoire & patrimoine", en:"History & heritage", pic:"castle-tower_PCQ3FNYNEI", cats:["Visite"], rx:/\b(patrimoine|histoire|historique|musees?|chateaux?|heritage|history|museum|castle)\b/ },
+  nature:  { fr:"Nature & balades", en:"Nature & walks", pic:"hiking-trail_HTYBXCKX4P", cats:[], rx:/\b(nature|rando\w*|balades?|jardins?|forets?|oiseaux|plage|hik\w*|walks?|garden|birds?)\b/ },
+  sport:   { fr:"Sport", en:"Sport", pic:"track-field_FS9BIZ43US", cats:["Sport"] },
+};
+const likeName = l => LIKES[l][LANG];
 function taste(x) { // plus c'est haut, plus la sortie ressemble à la personne ; sert à classer, jamais à cacher
   const p = S.prefs || {}, evening = x.time >= "18:00";
-  return (WITH[p.with]?.[x.ev.category] || 0) + (p.with === "kids" && (x.ev.family || /enfant|famille|jeune/i.test(x.ev.tag || "")) ? 3 : 0) + (evening ? (p.night === "often" ? 1 : p.night === "rare" ? -1 : 0) : 0);
+  return ((p.likes || []).some(l => LIKES[l]?.cats.includes(x.ev.category) || LIKES[l]?.rx?.test(fold(`${x.ev.tag || ""} ${x.ev.title}`))) ? 1.5 : 0) + (WITH[p.with]?.[x.ev.category] || 0) + (p.with === "kids" && (x.ev.family || /enfant|famille|jeune/i.test(x.ev.tag || "")) ? 3 : 0) + (evening ? (p.night === "often" ? 1 : p.night === "rare" ? -1 : 0) : 0);
 }
 const toMin = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 const GO_OUT = new Set(["Concert", "Spectacle", "Soirée", "Festival", "Cinéma"]);
@@ -685,15 +721,20 @@ const badge = ev => ev.free ? `<span class="pill-free">${tr("free")}</span>` : `
 const ASK = [
   ["night", "q_night", [["often", "liveperformance-audience_CJIKPS1FVB"], ["depends", "water-glasses_TIPQRIT46G"], ["rare", "outdoor-vegetable_37DTDTYBW5"]]],
   ["with", "q_with", [["solo", "alone-solo_603GFDTUCU"], ["couple", "champagne-party_OS989CI8D6"], ["friends", "cocktail-drink_3PI710IGAC"], ["kids", "balloons-party_DNWA3H3LCU"]]],
+  ["likes", "q_likes", Object.entries(LIKES).map(([k, v]) => [k, v.pic]), true], // plusieurs réponses possibles
 ];
+const chosen = (key, v) => [].concat(S.prefs?.[key] ?? []).includes(v), optName = (key, v) => key === "likes" ? likeName(v) : tr(v);
 const photo = id => { const [a, b] = ambiance(id); return `<img class="cover" src="${a}" data-next="${b}" alt="" onerror="nextPic(this)">`; };
 function askView() {
-  const [key, title, opts] = ASK[S.ask - 1];
+  const [key, title, opts, many] = ASK[S.ask - 1];
   return `<div class="ask"><div class="ask-top"><div class="steps">${ASK.map((_, i) => `<i class="${i < S.ask ? "on" : ""}"></i>`).join("")}</div><button data-skip>${tr("skip")}</button></div>
-    <h1>${tr(title)}</h1><div class="opts ${key}">${opts.map(([v, img]) => `<button data-pref="${key}:${v}">${photo(img)}<span>${tr(v)}</span></button>`).join("")}</div></div>`;
+    <h1>${tr(title).replace(" ?", "\u00a0?")}</h1>${many ? `<div class="sub">${tr(title + "_sub")}</div>` : ""}<div class="opts ${key}">${opts.map(([v, img]) => `<button data-pref="${key}:${v}" ${many ? `class="${chosen(key, v) ? "on" : ""}" aria-pressed="${chosen(key, v)}"` : ""}>${photo(img)}<span>${esc(optName(key, v))}</span>${many ? "<i>✓</i>" : ""}</button>`).join("")}</div>${many ? `<div class="go-on"><button data-skip>${tr("lets")}</button></div>` : ""}</div>`;
 }
-function setPref(k, v) { S.prefs = { ...S.prefs, [k]: v }; store.set("prefs", S.prefs); }
-const prefPanel = () => `<div class="panel"><label>${tr("my")}</label>${ASK.map(([key, title, opts]) => `<div>${tr(title)}</div><div class="chips" style="flex-wrap:wrap">${opts.map(([v]) => `<button class="chip ${S.prefs?.[key] === v ? "on" : ""}" data-pref="${key}:${v}">${tr(v)}</button>`).join("")}</div>`).join("")}<small>${tr("my_note")}</small></div>`;
+function setPref(k, v) {
+  if (k === "likes") { const l = S.prefs?.likes || []; v = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; const t = store.get("tip", {}); store.set("tip", { ...t, day: "" }); }
+  S.prefs = { ...S.prefs, [k]: v }; store.set("prefs", S.prefs);
+}
+const prefPanel = () => `<div class="panel"><label>${tr("my")}</label>${ASK.map(([key, title, opts]) => `<div>${tr(title)}</div><div class="chips" style="flex-wrap:wrap">${opts.map(([v]) => `<button class="chip ${chosen(key, v) ? "on" : ""}" data-pref="${key}:${v}">${esc(optName(key, v))}</button>`).join("")}</div>`).join("")}<small>${tr("my_note")}</small></div>`;
 
 /* ---------- Vues ---------- */
 const langSwitch = () => `<div class="chips">${[["fr","Français"],["en","English"]].map(([k, l]) => `<button class="chip ${LANG === k ? "on" : ""}" data-lang="${k}">${l}</button>`).join("")}</div>`;
@@ -736,9 +777,130 @@ function rowSection(key, items) {
   return `<section class="sec"><div class="sec-head" data-open="${key}"><h3><button data-open="${key}">${RANGES[key].title}</button></h3><span class="count">${plural(items.length)}</span></div>
     <div class="row">${cards}${all}</div></section>`;
 }
+/* ---------- Lieux à découvrir (OpenStreetMap) ----------
+   Seulement ce que la carte dit : un type, un nom, une position. Aucun texte n'invente ce qu'on y trouve. */
+const PLACES = { // goût, effet de surprise (0 à 5), nom fr/en, photos, phrase fr/en (n = « à 4 min à pied »)
+  collector: ["jeux", 5, "Boutique de collection", "Collectors' shop", ["fun-games_NRI5VQ95W0"], n => `Une boutique pour collectionneurs, ${n}. Tu passes peut-être devant sans le savoir : va y jeter un œil un de ces jours.`, n => `A shop for collectors, ${n}. You may walk past it without knowing. Have a look one of these days.`],
+  comics: ["livres", 5, "BD & comics", "Comic shop", ["books-oldbooks_ZMINJHNLV1"], n => `Une boutique de BD ${n}. Entre, feuillette, et demande un coup de cœur à l'équipe.`, n => `A comic shop ${n}. Go in, browse, and ask the staff for a favourite.`],
+  anime: ["jeux", 5, "Boutique manga", "Anime shop", ["fun-games_NRI5VQ95W0"], n => `Une boutique manga et anime ${n}. Si c'est ton univers, tu devrais y passer.`, n => `An anime shop ${n}. If that's your world, you should drop by.`],
+  video_games: ["jeux", 4, "Jeux vidéo", "Video games", ["fun-games_NRI5VQ95W0"], n => `Un magasin de jeux vidéo ${n}. Passe voir ce qu'ils ont en rayon, on ne sait jamais.`, n => `A video game shop ${n}. Drop in and see what's on the shelves.`],
+  games: ["jeux", 5, "Boutique de jeux", "Games shop", ["dice-game_IMUB39JBN1"], n => `Une boutique de jeux ${n}. L'endroit parfait pour trouver celui de ta prochaine soirée.`, n => `A games shop ${n}. Just the place to find one for your next night in.`],
+  toys: ["jeux", 3, "Boutique de jouets", "Toy shop", ["toy-train_WNGCRQGLJR", "paper-puzzle_Z6NQG48GT0"], n => `Une boutique de jouets ${n}. Pour un cadeau, ou juste pour retomber en enfance.`, n => `A toy shop ${n}. For a gift, or just to feel like a kid again.`],
+  escape_game: ["jeux", 5, "Escape game", "Escape room", ["vintage-keys_GRRCFFNXRE"], n => `Un escape game ${n}. Rassemble ton équipe et réserve un créneau.`, n => `An escape room ${n}. Get your team together and book a slot.`],
+  amusement_arcade: ["jeux", 5, "Salle d'arcade", "Arcade", ["fun-games_NRI5VQ95W0"], n => `Une salle d'arcade ${n}. Prépare ta monnaie.`, n => `An arcade ${n}. Bring some change.`],
+  books: ["livres", 3, "Librairie", "Bookshop", ["books-oldbooks_EVVGI0TT1M", "books-oldbooks_ZMINJHNLV1"], n => `Une librairie ${n}. Prends dix minutes pour flâner : c'est souvent comme ça qu'on trouve le bon livre.`, n => `A bookshop ${n}. Take ten minutes to browse: that's often how you find the right book.`],
+  library: ["livres", 2, "Bibliothèque", "Library", ["books-oldbooks_ZMINJHNLV1"], n => `Une bibliothèque ${n}. Un endroit calme pour lire, même sans rien emprunter.`, n => `A library ${n}. A quiet place to read, even if you don't borrow anything.`],
+  music: ["musique", 4, "Magasin de musique", "Music shop", ["vinyl-music_LNPNWNKTXW"], n => `Un magasin de musique ${n}. Pousse la porte et demande ce qu'ils écoutent en ce moment.`, n => `A music shop ${n}. Go in and ask what they're listening to right now.`],
+  musical_instrument: ["musique", 4, "Instruments de musique", "Musical instruments", ["music-guitar_BWLHIIOGVX"], n => `Un magasin d'instruments ${n}. Même si tu ne joues pas encore.`, n => `An instrument shop ${n}. Even if you don't play yet.`],
+  cinema: ["cine", 2, "Cinéma", "Cinema", ["cinema-sign_OBWDJNGDBN", "popcorn-bowl_885S4Q0UVA"], n => `Un cinéma ${n}. Regarde le programme : il y a peut-être un film pour toi cette semaine.`, n => `A cinema ${n}. Check what's showing: there may be a film for you this week.`],
+  theatre: ["cine", 3, "Théâtre", "Theatre", ["auditorium-stadium_7TO5UMVM58"], n => `Un théâtre ${n}. Regarde ce qui se joue en ce moment.`, n => `A theatre ${n}. See what's on at the moment.`],
+  gallery: ["art", 4, "Galerie d'art", "Art gallery", ["art-gallery_7B52AC0C5F", "wall-pictureframe_4YGK7LL2S3"], n => `Une galerie d'art ${n}. On a le droit d'entrer juste pour regarder.`, n => `An art gallery ${n}. You're allowed to go in just to look.`],
+  arts_centre: ["art", 3, "Lieu culturel", "Arts centre", ["abstract-art_YAV56YGKM3"], n => `Un lieu culturel ${n}. Regarde ce qu'il propose en ce moment.`, n => `An arts centre ${n}. See what it has on right now.`],
+  art: ["art", 4, "Boutique d'art", "Art shop", ["paint-supplies_0BDFNIEMFZ"], n => `Une boutique d'art ${n}. Va voir, même sans rien acheter.`, n => `An art shop ${n}. Go and look, even if you don't buy.`],
+  craft: ["art", 4, "Loisirs créatifs", "Craft shop", ["paint-tube_SIWCI0GY6V"], n => `Une boutique de loisirs créatifs ${n}. De quoi lancer ton prochain projet.`, n => `A craft shop ${n}. Enough to start your next project.`],
+  second_hand: ["chiner", 4, "Boutique d'occasion", "Second-hand shop", ["closeup-letter_CSRIF40R4V", "vintage-keys_GRRCFFNXRE"], n => `Une boutique d'occasion ${n}. On ne sait jamais sur quoi on va tomber, et c'est tout l'intérêt.`, n => `A second-hand shop ${n}. You never know what you'll find, and that's the point.`],
+  antiques: ["chiner", 4, "Antiquités", "Antiques", ["old-mirror_MV6XJEPOIF", "vintage-keys_GRRCFFNXRE"], n => `Un antiquaire ${n}. Viens fouiller : chaque objet a déjà eu une vie.`, n => `An antiques shop ${n}. Come and dig around: every object has already had a life.`],
+  coffee: ["miam", 4, "Boutique de café", "Coffee shop", ["teacup-teacups_TTOEJQHHZ1"], n => `Une boutique de café ${n}. De quoi changer de ton café habituel.`, n => `A coffee shop ${n}. A change from your usual coffee.`],
+  tea: ["miam", 4, "Salon ou boutique de thé", "Tea shop", ["teacup-teacups_TTOEJQHHZ1"], n => `Une adresse pour les amateurs de thé, ${n}. Demande-leur un conseil, goûte autre chose.`, n => `One for tea lovers, ${n}. Ask for advice and try something new.`],
+  chocolate: ["miam", 3, "Chocolatier", "Chocolate shop", ["chocolate-cinnamon_RXS8WRQPI6"], n => `Un chocolatier ${n}. Aucune excuse nécessaire.`, n => `A chocolate shop ${n}. No excuse needed.`],
+  cheese: ["miam", 3, "Fromagerie", "Cheese shop", ["cheese-board_IDWG2ABOTY"], n => `Une fromagerie ${n}. Dis-leur ce que tu aimes et laisse-toi guider.`, n => `A cheese shop ${n}. Tell them what you like and let them choose.`],
+  wine: ["miam", 3, "Cave à vin", "Wine shop", ["cheese-board_IDWG2ABOTY"], n => `Une cave ${n}. Donne ton budget et ton repas, ils feront le reste.`, n => `A wine shop ${n}. Give them your budget and your meal, they'll do the rest.`],
+  cafe: ["miam", 1, "Café", "Café", ["teacup-teacups_TTOEJQHHZ1"], n => `Un café ${n}. Si tu vas toujours au même, essaie celui-là une fois.`, n => `A café ${n}. If you always go to the same one, try this one once.`],
+  museum: ["histoire", 2, "Musée", "Museum", ["marble-statue_XCJOGUFV82"], n => `Un musée ${n}. C'est toujours celui de sa propre ville qu'on oublie de visiter.`, n => `A museum ${n}. It's always the one in your own town that you forget to visit.`],
+  attraction: ["histoire", 3, "À voir", "Worth seeing", ["arch-stone_CJ2YHAKHQ9"], n => `Un endroit à voir ${n}. Fais le détour la prochaine fois que tu passes dans le coin.`, n => `A place worth seeing ${n}. Take the detour next time you're around.`],
+  old: ["histoire", 4, "Patrimoine", "Heritage", ["castle-tower_PCQ3FNYNEI", "stone-window_RE7PPLJJ23"], n => `Un morceau d'histoire ${n}. Renseigne-toi sur les visites avant d'y aller.`, n => `A piece of history ${n}. Check if it's open to visitors before you go.`],
+  viewpoint: ["nature", 4, "Point de vue", "Viewpoint", ["hiking-trail_HTYBXCKX4P"], n => `Un point de vue ${n}. Va y faire un tour en fin de journée, quand la lumière est belle.`, n => `A viewpoint ${n}. Go at the end of the day, when the light is good.`],
+  garden: ["nature", 4, "Jardin", "Garden", ["autumn-foliage_UGRM4VH92Y"], n => `Un jardin ${n}. Vérifie la saison d'ouverture, puis prends ton temps.`, n => `A garden ${n}. Check the season it opens, then take your time.`],
+  nature_reserve: ["nature", 5, "Espace naturel", "Nature reserve", ["sun-trees_NKXROHGQGF"], n => `Un espace naturel protégé ${n}. De bonnes chaussures, et c'est tout.`, n => `A protected natural area ${n}. Good shoes, and that's all you need.`],
+  miniature_golf: ["sport", 3, "Mini-golf", "Mini golf", ["sun-trees_NKXROHGQGF"], n => `Un mini-golf ${n}. Vérifie qu'il est ouvert en cette saison, puis choisis ton adversaire.`, n => `A mini golf course ${n}. Check it's open this season, then pick your opponent.`],
+};
+PLACES.charity = PLACES.vintage = PLACES.second_hand; PLACES.pottery = PLACES.craft;
+const CHAINS = /micromania|jou[eé] ?club|king jouet|la grande r[eé]cr[eé]|mie c[aâ]line|fnac|cultura|starbucks|costa coffee|nespresso|jeff de bruges|leonidas|easy ?cash|cash converters|comptoir irlandais|columbus caf/i; // on cherche ce que les gens ne connaissent pas
+function toPlace(e) {
+  const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+  if (!t.name || lat == null || t.brand || t["brand:wikidata"] || CHAINS.test(t.name) || /^(private|no)$/.test(t.access) || t.disused === "yes") return null;
+  const type = [t.shop, t.leisure, t.amenity, t.tourism].find(v => PLACES[v]) || (t.historic && (t.website || t.wikipedia || t.wikidata) ? "old" : null); if (!type) return null; // un château sans aucune page est souvent une maison privée
+  return { id: e.type[0] + e.id, type, name: t.name.slice(0, 80), lat: +lat.toFixed(5), lon: +lon.toFixed(5), street: [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "), city: t["addr:city"] || "", hours: t.opening_hours || "", site: /^https?:\/\//.test(t.website || t["contact:website"] || "") ? t.website || t["contact:website"] : "" };
+}
+async function fetchPlaces(lat, lon, km_) { // la carte reçoit une position arrondie à 1 km, jamais la position exacte
+  const a = `around:${Math.round((km_ + 1) * 1000)},${lat.toFixed(2)},${lon.toFixed(2)}`, tag = (k, v, more = "") => `nwr(${a})[name][${k}~"^(${v})$"]${more};`;
+  const q = `[out:json][timeout:25];(${tag("shop", "collector|comics|anime|video_games|games|toys|books|music|musical_instrument|art|craft|pottery|second_hand|charity|vintage|antiques|coffee|tea|chocolate|cheese|wine")}${tag("leisure", "escape_game|amusement_arcade|garden|nature_reserve|miniature_golf")}${tag("amenity", "cinema|theatre|arts_centre|library")}${tag("tourism", "museum|gallery|viewpoint|attraction")}${tag("historic", "castle|ruins|fort|manor|archaeological_site|monument", '[~"^(website|wikipedia|wikidata)$"~"."]')});out tags center 1500;${tag("amenity", "cafe")}out tags center 80;`; // les cafés à part : ils prendraient toute la place
+  for (const host of ["overpass-api.de", "overpass.kumi.systems"]) try {
+    const r = await fetch(`https://${host}/api/interpreter`, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "content-type": "application/x-www-form-urlencoded" }, signal: AbortSignal.timeout?.(30000) });
+    if (r.ok) return (await r.json()).elements;
+  } catch (e) {}
+  throw new Error("carte indisponible");
+}
+async function loadPlaces() { // une fois par ville, gardé 14 jours sur le téléphone
+  const place = S.place, r = Math.min(10, Math.max(3, S.radius)), k = `${place.lat.toFixed(2)},${place.lon.toFixed(2)},${r}`, old = store.get("places", null);
+  let list = old?.k === k && Date.now() - old.t < 14 * 864e5 ? old.list : null; S.places = null;
+  if (!list) try { list = (await fetchPlaces(place.lat, place.lon, r)).map(toPlace).filter(Boolean); store.set("places", { k, t: Date.now(), list }); } catch (e) { list = old?.k === k ? old.list : []; }
+  if (S.place !== place) return;
+  const out = [];
+  for (const p of list) { p.dist = km(place.lat, place.lon, p.lat, p.lon); if (p.dist <= r && !out.some(o => sameKey(o.name).slice(0, 14) === sameKey(p.name).slice(0, 14) && km(o.lat, o.lon, p.lat, p.lon) < .25)) out.push(p); }
+  S.places = out; const box = document.getElementById("tip"); if (box) box.innerHTML = tipSection();
+}
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const placeOf = id => S.places?.find(p => p.id === id) || S.spots[id];
+const placePic = (p, small) => { const pics = PLACES[p.type][4], l = ambiance(pics[hash(p.id) % pics.length], small); return `<img class="cover" src="${esc(l[0])}" data-next="${esc(l.slice(1).join("|"))}" alt="" onerror="nextPic(this)">`; };
+const placeType = p => PLACES[p.type][LANG === "fr" ? 2 : 3];
+const placeText = p => { const w = walk(p); return PLACES[p.type][LANG === "fr" ? 5 : 6](tr("away", w, /min/.test(w))); };
+// Le lieu du jour : d'abord ce qui te plaît et que peu de gens connaissent. Un seul par jour, jamais deux fois le même.
+function tipToday() {
+  if (!S.places?.length) return null;
+  const t = store.get("tip", {}), day = today(); if (t.day === day) { const p = placeOf(t.id); if (p) return p; }
+  const seen = new Set(t.seen || []), likes = S.prefs?.likes || [], last = t.like;
+  const score = p => PLACES[p.type][1] + (likes.includes(PLACES[p.type][0]) ? 10 : 0) - (PLACES[p.type][0] === last ? 3.5 : 0) - p.dist * .3 + hash(p.id) % 10 / 10 - (/^(plage|beach|playa|platja|strand)\b/i.test(p.name) ? 6 : 0); // tout le monde connaît la plage
+  const rank = [...S.places].sort((a, b) => score(b) - score(a)), p = rank.find(p => !seen.has(p.id)) || rank[0];
+  if (!rank.some(p => !seen.has(p.id))) seen.clear();
+  store.set("tip", { day, id: p.id, like: PLACES[p.type][0], seen: [...seen, p.id].slice(-400) }); return p;
+}
+function tipSection(swap) {
+  const p = tipToday(); if (!p) return "";
+  const l = PLACES[p.type][0], likes = S.prefs?.likes || [];
+  return `<section class="sec"><div class="sec-head"><h3>${tr("tip")}</h3><span class="count">${tr("tip_day")}</span></div>
+    <article class="tip ${swap ? "swap" : ""}" data-place="${esc(p.id)}"><div class="ph">${placePic(p)}<div class="on"><span class="pill-cat">${esc(placeType(p))}</span><b>${esc(p.name)}</b></div></div>
+      <div class="in"><p>${esc(placeText(p))}</p>${likes.includes(l) ? `<div class="why">${esc(tr("because", likeName(l)))}</div>` : ""}
+      <div class="two"><button data-known="${esc(p.id)}">${tr("known")}</button><button class="main" data-place="${esc(p.id)}">${tr("see_place")}</button></div></div></article>
+    ${likes.length ? "" : `<button class="askme" data-ask-likes>${tr("tell_me")}</button>`}</section>`;
+}
+const DAYS_FR = { Mo:"lun.", Tu:"mar.", We:"mer.", Th:"jeu.", Fr:"ven.", Sa:"sam.", Su:"dim.", PH:"jours fériés", SH:"vacances scolaires", off:"fermé", closed:"fermé", Jan:"janv.", Feb:"févr.", Mar:"mars", Apr:"avr.", May:"mai", Jun:"juin", Jul:"juil.", Aug:"août", Sep:"sept.", Oct:"oct.", Nov:"nov.", Dec:"déc." };
+function hoursText(h) {
+  if (h === "24/7") return tr("always");
+  h = h.replace(/"/g, "").replace(/\s+-/g, "-").replace(/(\d\d:\d\d),\s*(?=(Mo|Tu|We|Th|Fr|Sa|Su)\b)/g, "$1; ").split(/;\s*/).map(l => l.trim()).filter(Boolean).join("\n").replace(/\b(\d\d:\d\d)-(\d\d:\d\d)/g, (_, a, b) => `${hm(a)} – ${hm(b === "24:00" ? "00:00" : b)}`).replace(/,(?=\S)/g, ", ");
+  return LANG === "fr" ? h.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|SH|off|closed|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, m => DAYS_FR[m]).split("\n").map(cap).join("\n") : h;
+}
+function placeView(p) {
+  const on = !!S.spots[p.id], l = PLACES[p.type][0], q = encodeURIComponent([p.name, p.street, p.city || S.place.name].filter(Boolean).join(" "));
+  const like = LIKES[l], ev = onceEach(select("month", false).filter(({ ev }) => like.cats.includes(ev.category) || like.rx?.test(fold(ev.title)))).slice(0, 10);
+  return `<div class="dt" role="dialog" aria-modal="true" aria-label="${esc(p.name)}" tabindex="-1">
+    <div class="dt-top"><div><button data-close aria-label="${tr("close")}">${I.back}</button><b>${esc(p.name)}</b><button class="fav ${on ? "on" : ""}" data-spot="${esc(p.id)}" aria-label="${tr("fav")}">${on ? "♥" : "♡"}</button></div></div>
+    <div class="dt-ban">${placePic(p)}<span class="credit">${tr("illus")}</span></div>
+    <div class="dt-body"><div class="tags"><span class="t">${esc(placeType(p))}</span></div><h1>${esc(p.name)}</h1>
+      <p class="txt-full" style="margin-bottom:20px">${esc(placeText(p))}</p>
+      <div class="fact"><div class="tile pink">${I.pin}</div><div><b>${esc(p.street || p.city || S.place.name)}</b><span>${esc([p.street && (p.city || ""), walk(p).replace(/ /g, "\u00a0")].filter(Boolean).join(" · "))}</span></div></div>
+      <h2>${tr("hours")}</h2>${p.hours ? `<p class="hrs-full">${esc(hoursText(p.hours))}</p><p class="careful">${tr("careful")}</p>` : `<p class="careful" style="margin:0">${tr("nohours")}</p>`}
+      <p class="src">${tr("source")}${LANG === "fr" ? " :" : ":"} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">${tr("osm")}</a></p>
+      ${ev.length ? `<h2>${tr("also")}</h2><div class="row">${ev.map(y => miniCard(y, "month")).join("")}</div>` : ""}<div class="dt-end"></div></div>
+    <div class="dt-bar"><a data-count="itineraire-lieu" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">${tr("go")}</a><a class="main" data-count="recherche-lieu" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">${tr("find")}</a></div></div>`;
+}
+function showPlace(id, scroll) {
+  const p = placeOf(id), box = document.getElementById("detail"); if (!p) { hideDetail(); return; }
+  box.innerHTML = placeView(p); document.body.classList.add("locked"); S.open = id;
+  const page = box.firstElementChild, ban = page.querySelector(".dt-ban"), bar_ = page.querySelector(".dt-top");
+  page.onscroll = () => bar_.classList.toggle("solid", page.scrollTop > ban.offsetHeight - 70); page.scrollTop = scroll || 0; page.focus({ preventScroll: true });
+}
+function openPlace(id, card) {
+  if (!placeOf(id)) return; count("lieu");
+  const page = document.querySelector("#detail .dt"), small = (card?.closest(".tip, .ev") || card)?.querySelector("img.cover");
+  if (page) history.replaceState({ ...history.state, y: page.scrollTop }, "");
+  history.pushState({ ...(S.view !== "home" ? { view: S.view, range: S.range } : {}), place: id }, "");
+  markPic(small); smooth(() => { markPic(null); showPlace(id); if (small) markPic(banner()); });
+}
+const spotCard = p => `<article class="ev" data-place="${esc(p.id)}"><div class="band">${placePic(p)}<button class="fav on" data-spot="${esc(p.id)}" aria-label="${tr("fav")}">♥</button></div><div class="body"><h4>${esc(p.name)}</h4><div class="where">${esc([p.street, p.city].filter(Boolean).join(", ") || S.place.name)}</div><div class="tags"><span class="t">${esc(placeType(p))}</span></div></div></article>`;
 function creditLines() { // chaque source affichée à l'écran est citée, comme ses conditions le demandent
   const used = new Set((S.events || []).map(e => e.source)), out = [];
-  if (used.has("OpenAgenda")) out.push(tr("oa")); if (used.has("DATAtourisme")) out.push(tr("dt"));
+  if (used.has("OpenAgenda")) out.push(tr("oa")); if (used.has("DATAtourisme")) out.push(tr("dt")); if (S.places?.length) out.push(tr("osm"));
   for (const s of worldIndex?.sources || []) if (used.has(s.id)) out.push(s.credit);
   return out;
 }
@@ -753,7 +915,7 @@ function home() {
     return hero() + `<div class="empty">${tr("none_radius", S.radius)}<br><br><button class="chip on" data-sheet>${tr("widen")}</button></div>`;
   }
   const thin = mo.length < 25 && !hasTiles() ? `<div class="thin">${tr("thin", mo.length)}</div>` : "";
-  return hero() + thin + rowSection("weekend", we) + rowSection("week", wk) + rowSection("month", mo) + credits();
+  return hero() + thin + `<div id="tip">${tipSection()}</div>` + rowSection("weekend", we) + rowSection("week", wk) + rowSection("month", mo) + credits();
 }
 // Seuls les liens contrôlés par le robot (v) sont ouverts : des sites d'organisateurs sont parfois piratés ou rachetés
 function safeUrl(ev) {
@@ -799,7 +961,8 @@ function search() {
 }
 function mapView() { S.range ??= "week"; return `<div class="bar"><h3>${tr("map")}</h3><div class="chips">${Object.entries(RANGES).map(([k, v]) => `<button class="chip ${S.range === k ? "on" : ""}" data-range="${k}">${v.title}</button>`).join("")}</div></div><div id="map"></div>`; }
 function favorites() {
-  return `<div class="bar"><h3>${tr("favs")}</h3></div>${listBlock(select("month", false).filter(x => S.favs[x.ev.id]), tr("favs_none"))}`;
+  const spots = Object.values(S.spots), evs = select("month", false).filter(x => S.favs[x.ev.id]);
+  return `<div class="bar"><h3>${tr("favs")}</h3></div>${spots.length ? `<div class="list"><h4 style="margin:4px 0 -2px;font-size:20px">${tr("places")}</h4>${spots.map(spotCard).join("")}</div>` : ""}${spots.length && S.events && !evs.length ? "" : (spots.length ? `<h4 style="margin:10px 16px 0;font-size:20px">${tr("events")}</h4>` : "") + listBlock(evs, tr("favs_none"))}`;
 }
 function profile() {
   const date = d => d ? new Date(d).toLocaleString(LOC, { dateStyle:"medium", timeStyle:"short" }) : "—", ok = b => b ? "✅" : `⚠️ ${tr("down")}`;
@@ -1011,16 +1174,16 @@ function comeBack(st) {
     if (view === "home" && S.pos) { const s = document.getElementById("slides"); if (s) s.scrollLeft = S.pos.slide; document.querySelectorAll("#app .row").forEach((r, i) => r.scrollLeft = S.pos.rows[i] || 0); }
     window.scrollTo(0, view === "home" && S.pos ? S.pos.y : 0); bar.last = window.scrollY; bar.show(true);
   }
-  if (st.ev && S.events) showDetail(st.ev, st.key, st.y); else hideDetail();
+  if (st.ev && S.events) showDetail(st.ev, st.key, st.y); else if (st.place) showPlace(st.place, st.y); else hideDetail();
 }
 history.scrollRestoration = "manual"; // la page derrière la fiche ne doit pas bouger
 // Le geste « retour » du téléphone ferme la fiche au lieu de quitter l'app
 window.addEventListener("popstate", e => {
   const st = e.state || {}, id = S.open; if (e.hasUAVisualTransition) return comeBack(st); // le téléphone a déjà animé le geste
-  if (id && !st.ev) markPic(banner());
+  const other = st.ev || st.place; if (id && !other) markPic(banner());
   smooth(() => {
-    markPic(null); comeBack(st); if (!id || st.ev) return;
-    const card = [...document.querySelectorAll("#app [data-detail]")].find(c => { const b = c.dataset.detail === id && c.getBoundingClientRect(); return b && b.top < innerHeight && b.bottom > 0 && b.left >= -4 && b.left < innerWidth; });
+    markPic(null); comeBack(st); if (!id || other) return;
+    const card = [...document.querySelectorAll("#app [data-detail], #app article[data-place]")].find(c => { const b = (c.dataset.detail || c.dataset.place) === id && c.getBoundingClientRect(); return b && b.top < innerHeight && b.bottom > 0 && b.left >= -4 && b.left < innerWidth; });
     markPic(card?.querySelector("img.cover")); // la photo revient à sa place
   });
 });
@@ -1038,11 +1201,14 @@ document.addEventListener("click", async e => {
   if (e.target.classList?.contains("sheet-bg")) { closeSheet(); return; }
   const out = e.target.closest("a:not([data-detail])"); if (out?.dataset.count) count(out.dataset.count);
   if (out) return; // un vrai lien garde son effet, sans ouvrir la fiche derrière
-  const t = e.target.closest("[data-open], [data-detail], button"); if (!t) return;
+  const t = e.target.closest("[data-open], [data-detail], [data-place], button"); if (!t) return;
   if (t.tagName === "A" && t.dataset.detail) e.preventDefault();
   const top = () => window.scrollTo(0, 0);
   if ("locate" in t.dataset) locate(document.getElementById("note"));
   else if (t.dataset.pick) { const p = sugList[+t.dataset.pick]; setPlace({ name: p.name, lat: p.lat, lon: p.lon, cc: p.cc }); }
+  else if (t.dataset.pref?.startsWith("likes:")) { // plusieurs choix : on coche sans changer d'écran
+    setPref(...t.dataset.pref.split(":")); const on = chosen("likes", t.dataset.pref.slice(6)); t.classList.toggle("on", on); t.setAttribute("aria-pressed", on); S.range = null;
+  }
   else if (t.dataset.pref) {
     setPref(...t.dataset.pref.split(":")); if (S.ask) S.ask = S.ask < ASK.length ? S.ask + 1 : 0; else S.range = null;
     const y = window.scrollY; render(); window.scrollTo(0, S.view === "profile" ? y : 0);
@@ -1055,8 +1221,15 @@ document.addEventListener("click", async e => {
   else if ("reload" in t.dataset) loadEvents();
   else if (t.dataset.open) go("list", t.dataset.open);
   else if (t.dataset.detail) openDetail(t.dataset.detail, t.dataset.in, t);
-  else if ("countToggle" in t.dataset) { const off = !store.get("nocount", false); store.set("nocount", off); if (off) try { localStorage.removeItem("visits"); } catch (_) {} const y = window.scrollY; render(); window.scrollTo(0, y); }
+  else if ("countToggle" in t.dataset) { const off = !store.get("nocount", false); store.set("nocount", off); if (off) { delete memo.visits; try { localStorage.removeItem("visits"); } catch (_) {} } const y = window.scrollY; render(); window.scrollTo(0, y); }
   else if ("close" in t.dataset) history.back();
+  else if (t.dataset.place) openPlace(t.dataset.place, t);
+  else if (t.dataset.known) { count("lieu-connu"); store.set("tip", { ...store.get("tip", {}), day: "" }); document.getElementById("tip").innerHTML = tipSection(true); }
+  else if ("askLikes" in t.dataset) { S.ask = ASK.length; render(); }
+  else if (t.dataset.spot) {
+    const id = t.dataset.spot, p = placeOf(id), on = !S.spots[id]; if (on) { S.spots[id] = p; count("lieu-favori"); } else delete S.spots[id];
+    store.set("spots", S.spots); t.classList.toggle("on", on); t.textContent = on ? "♥" : "♡"; if (S.view === "favs") { const y = window.scrollY; render(); window.scrollTo(0, y); }
+  }
   else if ("unfold" in t.dataset) { t.previousElementSibling.classList.remove("cut"); t.remove(); unfolded.add(S.open); }
   else if (t.dataset.nav) go(t.dataset.nav);
   else if (t.dataset.range) { S.range = t.dataset.range; S.shown = 30; render(); }
