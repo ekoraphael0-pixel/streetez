@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}      # la dernière version, même si le robot a attendu son tour
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -40,23 +42,11 @@ jobs:
         continue-on-error: true
         run: node collector/images.mjs --apply
       - name: Publication des données
-        run: |
-          git config user.name "collecteur-bot"
-          git config user.email "collecteur-bot@users.noreply.github.com"
-          git add docs/data docs/ambiance
-          git diff --cached --quiet || git commit -m "Collecte $(date -u +'%Y-%m-%d %H:%M')"
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push
+        run: bash collector/publier.sh
       - name: Recherche des images officielles
         continue-on-error: true
         env:
           IMAGE_MINUTES: "45"
         run: node collector/images.mjs
       - name: Publication des images
-        run: |
-          git config user.name "collecteur-bot"
-          git config user.email "collecteur-bot@users.noreply.github.com"
-          git add docs/data docs/ambiance
-          git diff --cached --quiet || git commit -m "Collecte $(date -u +'%Y-%m-%d %H:%M')"
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push
+        run: bash collector/publier.sh

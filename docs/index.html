@@ -26,7 +26,9 @@
   .pill-red { display:inline-block; background:var(--red); color:#fff; font-weight:700; font-size:15px; padding:5px 13px; border-radius:999px; }
   .slide h2 { margin:10px 0 8px; font-size:clamp(24px, 6.6vw, 34px); line-height:1.1; font-weight:800; letter-spacing:-.5px; text-shadow:0 2px 12px rgba(0,0,0,.5);
               display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .slide .where { display:flex; align-items:center; gap:8px; font-size:16px; flex-wrap:wrap; text-shadow:0 1px 6px rgba(0,0,0,.6); }
+  .slide .where { display:flex; align-items:center; gap:8px; font-size:16px; text-shadow:0 1px 6px rgba(0,0,0,.6); }
+  .slide .where svg { flex:none; } .slide .where .pl { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .slide .where .km { flex:none; }
+  .slide .badge { margin-top:9px; }
   .pill-free { display:inline-block; background:var(--lav); color:var(--violet); font-weight:700; font-size:14px; padding:4px 13px; border-radius:999px; text-shadow:none; }
   .pill-cat { display:inline-block; background:rgba(0,0,0,.35); color:#fff; font-weight:700; font-size:13px; padding:4px 11px; border-radius:999px; backdrop-filter:blur(4px); }
   .hero .top { position:absolute; top:0; left:0; right:0; z-index:4; padding:18px 18px 0; display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -39,7 +41,7 @@
   .hero .title.today h1, .hero .title.tomorrow h1 { font-size:clamp(34px, 10.4vw, 54px); }
   .hero .title .alt { pointer-events:auto; margin-top:8px; padding:6px 13px; border-radius:999px; background:rgba(255,255,255,.2); color:#fff; font-size:14px; font-weight:700; }
   .hero .title .count { font-size:18px; opacity:.95; margin-top:4px; text-shadow:0 1px 6px rgba(0,0,0,.6); }
-  .hero .next { position:absolute; z-index:4; right:16px; top:50%; width:56px; height:56px; border-radius:50%; border:3px solid #fff; background:rgba(0,0,0,.25); display:grid; place-items:center; }
+  .hero .next { position:absolute; z-index:4; right:16px; top:128px; width:56px; height:56px; border-radius:50%; border:3px solid #fff; background:rgba(0,0,0,.25); display:grid; place-items:center; }
   .dots { position:absolute; z-index:4; bottom:16px; left:0; right:0; display:flex; justify-content:center; gap:10px; pointer-events:none; }
   .dots i { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.45); }
   .dots i.on { background:#fff; }
@@ -199,7 +201,7 @@ const TXT = {
   geo_denied:"Localisation refusée. Autorise-la dans les réglages du navigateur, ou cherche ta ville ci-dessous.", geo_fail:"Impossible de te localiser pour le moment. Cherche ta ville ci-dessous.",
   neterr:"Impossible de charger les événements. Vérifie ta connexion.", retry:"Réessayer", loading:"Chargement…", searching:p => `Recherche des sorties autour de ${p}…`,
   none_tonight:"Rien de prévu ce soir", none_today:"Rien de prévu aujourd'hui", none_tomorrow:"Rien de prévu demain", see_tonight:n => `Voir ce soir (${n})`,
-  soon:m => m <= 1 ? "Commence maintenant" : `Commence dans ${m} min`, going:"En cours", until_h:h => `jusqu'à ${h}`, walk:m => `${m} min à pied`,
+  soon:m => m <= 1 ? "Commence maintenant" : m < 60 ? `Commence dans ${m} min` : `Commence dans 1h${m > 60 ? String(m - 60).padStart(2, "0") : ""}`, going:"En cours", until_h:h => `jusqu'à ${h}`, walk:m => `${m} min à pied`,
   q_night:"Tu sors le soir ?", often:"Oui, souvent", depends:"Ça dépend", rare:"Rarement", q_with:"Tu sors avec qui ?", solo:"En solo", couple:"En couple", friends:"Entre amis", kids:"Avec des enfants", skip:"Passer", my:"Mes sorties", my_note:"Ça change l'ordre des sorties, rien n'est caché.", look_we:"Jette un œil au week-end ↓", none_radius:k => `Aucune sortie trouvée dans un rayon de ${k} km pour le moment.`, widen:"Agrandir le rayon",
   uncov:p => `${p} n'est pas encore couvert`, uncov_txt:"Aucun agenda public gratuit n'est encore branché ici. En attendant, voici les zones couvertes les plus proches :",
   thin:n => `Couverture encore partielle ici : seulement ${n} sortie${n > 1 ? "s" : ""} connue${n > 1 ? "s" : ""}. Il y en a sûrement d'autres.`,
@@ -218,7 +220,7 @@ const TXT = {
   geo_denied:"Location was refused. Allow it in your browser settings, or search for your city below.", geo_fail:"Can't find your location right now. Search for your city below.",
   neterr:"Couldn't load events. Check your connection.", retry:"Try again", loading:"Loading…", searching:p => `Looking for events around ${p}…`,
   none_tonight:"Nothing listed tonight", none_today:"Nothing listed today", none_tomorrow:"Nothing listed tomorrow", see_tonight:n => `See tonight (${n})`,
-  soon:m => m <= 1 ? "Starting now" : `Starts in ${m} min`, going:"On now", until_h:h => `until ${h}`, walk:m => `${m} min walk`,
+  soon:m => m <= 1 ? "Starting now" : m < 60 ? `Starts in ${m} min` : `Starts in 1 h${m > 60 ? ` ${m - 60} min` : ""}`, going:"On now", until_h:h => `until ${h}`, walk:m => `${m} min walk`,
   q_night:"Do you go out at night?", often:"Yes, often", depends:"It depends", rare:"Rarely", q_with:"Who do you go out with?", solo:"On my own", couple:"With my partner", friends:"With friends", kids:"With kids", skip:"Skip", my:"My outings", my_note:"This changes the order of events. Nothing is hidden.", look_we:"Take a look at the weekend ↓", none_radius:k => `No events found within ${k} km right now.`, widen:"Widen the radius",
   uncov:p => `${p} isn't covered yet`, uncov_txt:"No free public event calendar is connected here yet. These are the nearest places that are covered:",
   thin:n => `Coverage is still thin here: only ${n} known event${n === 1 ? "" : "s"}. There are surely more.`,
@@ -380,10 +382,11 @@ async function tilesAround(index, dir, digits, lat, lon, radius) {
 }
 async function fetchTiles(lat, lon, radius) {
   tileIndex ??= await loadIndex("data/index.json");
-  return (await tilesAround(tileIndex, "data/tiles", 1, lat, lon, radius)).map(e => ({ ...e, title: titleCase(e.title), venue: (e.venue || "").replace(/^[\s\/,-]+/, ""), source: "DATAtourisme" }));
+  return (await tilesAround(tileIndex, "data/tiles", 1, lat, lon, radius)).map(e => ({ ...e, ...untag(titleCase(e.title)), venue: (e.venue || "").replace(/^[\s\/,-]+/, ""), source: "DATAtourisme" }));
 }
 async function fetchWorld(lat, lon, radius) { return worldIndex ? tilesAround(worldIndex, "data/world", 2, lat, lon, radius) : []; }
 
+function untag(title) { const m = /^\s*\[([^\]]{2,40})\]\s*[:–-]?\s*(\S.{2,})$/.exec(title); return m ? { title: cap(m[2]), tag: m[1] } : { title }; }
 const sameKey = s => fold(s).replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 40);
 async function loadEvents() {
   const place = S.place, { lat, lon } = place, radius = S.radius;
@@ -434,7 +437,8 @@ const late = () => hourNow() < DAY_START; // à 1 h du matin, on est encore dans
 function mainKey() {
   const h = hourNow(), rare = S.prefs?.night === "rare";
   if (h >= DAY_START && h < EVENING) return "today";
-  return rare ? (h < DAY_START ? "today" : "tomorrow") : "tonight";
+  if (rare) return h < DAY_START ? "today" : "tomorrow";
+  return h < DAY_START && S.events && !tonight().length ? "today" : "tonight"; // nuit déserte : autant montrer la journée qui vient
 }
 const WITH = {
   solo:    { "Expo":2, "Cinéma":2, "Conférence":2, "Visite":1, "Atelier":1, "Concert":1 },
@@ -444,7 +448,7 @@ const WITH = {
 };
 function taste(x) { // plus c'est haut, plus la sortie ressemble à la personne ; sert à classer, jamais à cacher
   const p = S.prefs || {}, evening = x.time >= "18:00";
-  return (WITH[p.with]?.[x.ev.category] || 0) + (p.with === "kids" && x.ev.family ? 3 : 0) + (evening ? (p.night === "often" ? 1 : p.night === "rare" ? -1 : 0) : 0);
+  return (WITH[p.with]?.[x.ev.category] || 0) + (p.with === "kids" && (x.ev.family || /enfant|famille|jeune/i.test(x.ev.tag || "")) ? 3 : 0) + (evening ? (p.night === "often" ? 1 : p.night === "rare" ? -1 : 0) : 0);
 }
 const toMin = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 const GO_OUT = new Set(["Concert", "Spectacle", "Soirée", "Festival", "Cinéma"]);
@@ -467,7 +471,7 @@ function tonight() {
   }
   const cost = x => {
     const wait = x.in == null ? 600 : x.in < 0 ? 45 + Math.min(-x.in, 120) / 2 : x.in <= 120 ? x.in : 120 + (x.in - 120) * .4;
-    return wait + x.ev.dist * 6 + (x.ev.long_running ? 90 : 0) - taste(x) * 18 - (x.ev.image ? 25 : 0);
+    return wait + x.ev.dist * 6 + (x.ev.long_running ? 90 : 0) - taste(x) * 30 - (x.ev.image ? 25 : 0) + (GO_OUT.has(x.ev.category) ? 0 : 40); // une vraie sortie passe avant un cours du soir
   };
   return out.map(x => [cost(x), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
@@ -588,7 +592,7 @@ const THEMES = [
   ["Nature", ["Sport", "Visite", "Autre", "Atelier"], /\b(rando\w*|marche nordique|forets?|nature|sentiers?|jardins?|hik\w*|trails?|nature|wander\w*|senderis\w*|bosque|wildlife|birds?|oiseaux)\b/],
   ["Enfants", ["Atelier", "Autre", "Conférence"], /\b(enfants?|tout[- ]petits?|bebes?|jeune public|jouets?|jeux de societe|ludotheque|kids?|children|toddlers?|bab(y|ies)|storytime|infantil\w*|ninos|bambini|kinder\w*|lapset|lasten)\b/],
 ];
-function theme(ev) { const t = fold(ev.title); return THEMES.find(([, cats, rx]) => cats.includes(ev.category) && rx.test(t))?.[0] || (AMBIANCE[ev.category] ? ev.category : "Autre"); }
+function theme(ev) { const t = fold(`${ev.tag || ""} ${ev.title}`); return THEMES.find(([, cats, rx]) => cats.includes(ev.category) && rx.test(t))?.[0] || (AMBIANCE[ev.category] ? ev.category : "Autre"); }
 // Distribution à tour de rôle, par date : deux événements voisins n'ont pas la même photo
 function giveAmbiance(events) {
   const turn = {}, when = e => { const p = e.periods[0]; return p.start_date + (p.start_time || "99") + e.title; };
@@ -645,7 +649,7 @@ function hero() {
   const slides = top.length ? top.map((x, i) => `<div class="slide" data-detail="${esc(x.ev.id)}">${visual(x.ev)}<div class="shade"></div>
       <div class="info"><span class="pill-red">${esc(soon(x) || [tr(x.ev.long_running && key !== "tomorrow" ? "now" : key), hours(x)].filter(Boolean).join(" · "))}</span>
         <h2>${esc(x.ev.title)}</h2>
-        <div class="where">${I.pin}<span>${esc(x.ev.venue || x.ev.commune)} · ${walk(x.ev)}</span>${badge(x.ev)}</div></div></div>`).join("")
+        <div class="where">${I.pin}<span class="pl">${esc((x.ev.venue || x.ev.commune).split(" / ")[0])}</span><span class="km">· ${walk(x.ev)}</span></div><div class="badge">${badge(x.ev)}</div></div></div>`).join("")
     : `<div class="slide">${backdrop("Autre")}<div class="shade"></div><div class="info"><h2>${tr("none_" + key)}</h2><div class="where">${S.events?.length ? tr("look_we") : ""}</div></div></div>`;
   return `<header class="hero"><div class="slides" id="slides">${slides}</div>
     <div class="top">${locButton()}<button class="search-btn" data-nav="search" aria-label="${tr("search")}">${I.search}</button></div>
@@ -659,7 +663,7 @@ function rowSection(key, tileCls, icon, items) {
       ${visual(x.ev, true)}<div class="fade"></div>
       <div class="txt"><b>${esc(x.ev.title)}</b><div class="tm">${shortWhen(x)}</div>${badge(x.ev)}</div></div>`).join("");
   return `<section class="sec"><div class="sec-head" data-open="${key}"><div class="tile ${tileCls}">${icon}</div>
-      <div><h3>${RANGES[key].title}</h3><div class="count">${plural(items.length)}</div></div><button class="go" aria-label="${tr("seeall")}">${I.chev}</button></div>
+      <div><h3>${RANGES[key].title}</h3><div class="count">${plural(items.length)}</div></div><button class="go" data-open="${key}" aria-label="${tr("seeall")} : ${RANGES[key].title}">${I.chev}</button></div>
     <div class="row">${cards}</div></section>`;
 }
 function creditLines() { // chaque source affichée à l'écran est citée, comme ses conditions le demandent
@@ -723,7 +727,7 @@ function agenda() {
 function searchResults() {
   const q = fold(S.q).trim();
   if (q.length < 2) return `<div class="empty">${tr("search_min")}</div>`;
-  return listBlock(select("month", false).filter(({ ev }) => fold(`${ev.title} ${ev.venue} ${ev.commune} ${ev.category} ${catName(ev.category)} ${ev.summary}`).includes(q)), tr("search_none"));
+  return listBlock(select("month", false).filter(({ ev }) => fold(`${ev.title} ${ev.tag || ""} ${ev.venue} ${ev.commune} ${ev.category} ${catName(ev.category)} ${ev.summary}`).includes(q)), tr("search_none"));
 }
 function search() {
   return `<div class="bar"><div class="r"><button class="back" data-nav="home">${I.back}</button><h3>${tr("search")}</h3></div>
