@@ -17,7 +17,7 @@
   img.cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 
   /* Accueil : carrousel "Ce soir" */
-  .hero { position:relative; height:min(92vw, 500px); min-height:420px; color:#fff; overflow:hidden; background:#120c2e; }
+  .hero { position:relative; height:clamp(420px, 68vh, 640px); height:clamp(420px, 68svh, 640px); /* svh : la taille ne bouge pas quand la barre d'adresse se cache */ color:#fff; overflow:hidden; background:#120c2e; }
   .slides { display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .slides::-webkit-scrollbar { display:none; }
   .slide { flex:0 0 100%; height:100%; scroll-snap-align:start; position:relative; overflow:hidden; }
