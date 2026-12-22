@@ -16,7 +16,7 @@ const DATA = process.env.DATA_DIR || path.join(ROOT, "docs", "data");
 const V = 3; // à augmenter quand findImage ou judge change : tout est alors relu
 const CACHE = path.join(DATA, "images", "cache.json");
 const MAX_USES = 12, MINUTES = +(process.env.IMAGE_MINUTES || 45), HOSTS = 40, RECHECK = 14, DAY = 864e5, DAYS_AHEAD = 30;
-const UA = "Mozilla/5.0 (compatible; StreetEZ/1.0; +https://github.com/ekoraphael0-pixel/streetez)";
+const UA = "Mozilla/5.0 (compatible; StreetEZ/1.0; +https://github.com/street-ez/street-ez.github.io)";
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const today = () => new Date().toISOString().slice(0, 10);

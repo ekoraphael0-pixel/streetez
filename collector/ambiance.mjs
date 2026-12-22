@@ -11,7 +11,7 @@ let got = 0, bad = 0;
 for (const id of ids) for (const [size, end] of [["960w", ""], ["280h", "-s"]]) {
   const file = path.join(OUT, id.split("_")[1] + end + ".jpg"); if (fs.existsSync(file)) continue;
   try {
-    const r = await fetch(`https://cdn.stocksnap.io/img-thumbs/${size}/${id}.jpg`, { signal: AbortSignal.timeout(30000), headers: { "user-agent": "StreetEZ/1.0 (+https://github.com/ekoraphael0-pixel/streetez)" } });
+    const r = await fetch(`https://cdn.stocksnap.io/img-thumbs/${size}/${id}.jpg`, { signal: AbortSignal.timeout(30000), headers: { "user-agent": "StreetEZ/1.0 (+https://github.com/street-ez/street-ez.github.io)" } });
     const b = Buffer.from(await r.arrayBuffer());
     if (!r.ok || b.length < 3000 || b[0] !== 0xff || b[1] !== 0xd8) throw new Error(r.ok ? "ce n'est pas une photo" : "HTTP " + r.status);
     fs.writeFileSync(file, b); got++;

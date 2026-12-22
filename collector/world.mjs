@@ -135,7 +135,7 @@ function mk(src, o) {
 }
 
 /* ---------- Réseau ---------- */
-const UA = "StreetEZ/1.0 (+https://github.com/ekoraphael0-pixel/streetez)";
+const UA = "StreetEZ/1.0 (+https://github.com/street-ez/street-ez.github.io)";
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function get(url, type = "json") {
   for (let i = 0; ; i++) {

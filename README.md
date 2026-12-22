@@ -74,3 +74,7 @@ Données OpenAgenda via Opendatasoft, sous licence ODbL ; DATAtourisme sous Lice
 Appuyer sur un événement ouvre une fiche plein écran par-dessus la page : photo, date, lieu, prix, description, prochaines dates, puis des événements semblables. Le geste « retour » du téléphone la ferme.
 
 La description complète est chargée seulement à l'ouverture : en direct pour OpenAgenda, et depuis `docs/data/texts/fr/` ou `docs/data/texts/world/` pour les autres sources (un fichier par zone GPS, écrit par les robots).
+
+## Compteur de visites
+
+`COUNT`, dans `docs/index.html`, est le code du compte GoatCounter (vide = rien n'est compté). L'app envoie seulement des nombres : visites, nouvelles personnes, personnes qui reviennent, fiches ouvertes, clics sur « billets » et « itinéraire », favoris, partages. Aucun nom, aucune position exacte (au mieux le pays ou la région, déduit par GoatCounter), aucun cookie. Chacun peut le désactiver dans Profil.

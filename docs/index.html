@@ -252,6 +252,7 @@ const TXT = {
   search:"Rechercher", search_ph:"Concert, expo, lieu…", search_min:"Tape au moins 2 lettres : un artiste, un lieu, « jazz », « marché »…", search_none:"Aucun résultat sur les 30 prochains jours.",
   home:"Découvrir", agenda:"Agenda", map:"Carte", favs:"Mes favoris", profile:"Profil", favs_none:"Appuie sur ♡ sur une sortie pour la retrouver ici.", mapoff:"Carte indisponible hors connexion.",
   zone:"Ma zone", change:"Changer de lieu ou de rayon", lang:"Langue", sources:"Sources", live:"en direct", updated:d => `mis à jour le ${d}`, down:"indisponible", covered:"Villes et régions couvertes hors de France", credits:"Crédits",
+  stats:"Statistiques anonymes", stats_txt:"On compte les visites pour améliorer l'app, avec GoatCounter : pas de nom, pas de cookie, jamais ta position exacte (au mieux ton pays ou ta région), et ton adresse IP n'est pas conservée. Ton téléphone garde seulement la date de ta première et de ta dernière visite, 13 mois au plus.", stats_on:"Activées", stats_off:"Désactivées",
   about:"À propos", nodesc:"L'organisateur n'a pas donné de description.", dates:"Prochaines dates", alike:"Ça peut aussi te plaire", unfold:"Lire la suite", ages:(a, b) => b && b < 99 ? `De ${a || 0} à ${b} ans` : `Dès ${a} ans`, close:"Fermer", source:"Source",
   data:"Données", images:"Les images appartiennent à leurs organisateurs. Photos d'illustration : StockSnap (CC0).", illus:"Photo d'illustration", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
  en: { tonight:"Tonight", weekend:"This weekend", week:"This week", month:"This month", count:n => `${n} event${n === 1 ? "" : "s"}`,
@@ -272,6 +273,7 @@ const TXT = {
   search:"Search", search_ph:"Concert, exhibition, venue…", search_min:"Type at least 2 letters: an artist, a venue, “jazz”, “market”…", search_none:"No results in the next 30 days.",
   home:"Discover", agenda:"Agenda", map:"Map", favs:"Saved", profile:"Profile", favs_none:"Tap ♡ on an event to find it here.", mapoff:"The map isn't available offline.",
   zone:"My area", change:"Change place or radius", lang:"Language", sources:"Sources", live:"live", updated:d => `updated ${d}`, down:"unavailable", covered:"Cities and regions covered outside France", credits:"Credits",
+  stats:"Anonymous statistics", stats_txt:"We count visits to improve the app, using GoatCounter: no name, no cookies, never your exact location (at most your country or region), and your IP address isn't kept. Your phone only stores the dates of your first and last visit, for 13 months at most.", stats_on:"On", stats_off:"Off",
   about:"About", nodesc:"The organiser hasn't given a description.", dates:"Upcoming dates", alike:"You might also like", unfold:"Read more", ages:(a, b) => b && b < 99 ? `Ages ${a || 0} to ${b}` : `Ages ${a} and up`, close:"Close", source:"Source",
   data:"Data", images:"Images belong to their organisers. Stock photos: StockSnap (CC0).", illus:"Stock photo", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
 };
@@ -318,6 +320,27 @@ const RANGES = {
   week:    { get title() { return tr("week"); }, r: t => [t, addDays(t, 6)] },
   month:   { get title() { return tr("month"); }, r: t => [t, addDays(t, 29)] },
 };
+/* ---------- Compteur anonyme (GoatCounter) ----------
+   Des nombres, rien d'autre : ni nom, ni position exacte, ni cookie, ni identifiant. Le téléphone garde deux dates
+   (première et dernière visite, 13 mois au plus) pour savoir si les gens reviennent. Désactivable dans Profil. */
+const COUNT = "streetez"; // le code du compte GoatCounter ; vide = rien n'est compté
+const canCount = () => COUNT && !store.get("nocount", false) && !navigator.webdriver && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1" && !/[?&]v=/.test(location.search); // ?v= : nos propres vérifications
+function count(name, page) {
+  if (!canCount()) return;
+  const q = new URLSearchParams({ p: name, rnd: Math.random().toString(36).slice(2) }); if (page) q.set("r", document.referrer); else q.set("e", "true");
+  fetch(`https://${COUNT}.goatcounter.com/count?${q}`, { mode: "no-cors", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer" }).catch(() => {});
+}
+function countDay() { // une fois par jour : nouvelle personne, ou quelqu'un qui revient ?
+  if (!canCount()) return;
+  const day = new Date().toLocaleDateString("sv-SE"), days = d => Math.round((Date.parse(day) - Date.parse(d)) / 864e5);
+  let v = store.get("visits", null); if (v && v.last === day) return;
+  if (v && !(days(v.first) >= 0 && days(v.first) < 395)) v = null;
+  const n = v ? days(v.first) : 0;
+  count("/", true); count(!v ? "nouveau" : n <= 7 ? "revient-1-semaine" : n <= 30 ? "revient-1-mois" : "revient-plus-1-mois");
+  store.set("visits", { first: v ? v.first : day, last: day });
+}
+const countPanel = () => COUNT ? `<div class="panel"><label>${tr("stats")}</label>${tr("stats_txt")}<br><br><button class="chip ${store.get("nocount", false) ? "" : "on"}" data-count-toggle>${tr(store.get("nocount", false) ? "stats_off" : "stats_on")}</button></div>` : "";
+
 const S = { place: store.get("place", null), radius: store.get("radius", 10), events: null, status: "", view: "home",
             range: null, prefs: store.get("prefs", null), ask: 0, q: "", cat: null, free: false, family: false, shown: 30, favs: store.get("favs", {}), sources: {}, tz: DEVICE_TZ };
 
@@ -784,6 +807,7 @@ function profile() {
   return `<div class="bar"><h3>${tr("profile")}</h3></div><div class="page">
     <div class="panel"><label>${tr("zone")}</label>${esc(S.place.name)} · ${S.radius} km<br><br><button class="chip on" data-sheet>${tr("change")}</button></div>
     ${prefPanel()}
+    ${countPanel()}
     <div class="panel"><label>${tr("lang")}</label>${langSwitch()}</div>
     <div class="panel"><label>${tr("sources")}</label>OpenAgenda (${tr("live")}) : ${ok(S.sources.oa)}<br>DATAtourisme (${tr("updated", date(S.sources.updated))}) : ${ok(S.sources.dt)}${here.map(s => `<br>${esc(s.credit)} (${tr("updated", date(worldIndex.updated_at))}) : ${ok(s.ok)}`).join("")}</div>
     ${worldIndex ? `<div class="panel"><label>${tr("covered")}</label>${cityChips(covered().filter(c => c.cc !== "FR").sort((a, b) => a.name.localeCompare(b.name)))}</div>` : ""}
@@ -923,7 +947,7 @@ function detailView(x) {
       ${next.length && !daily ? `<h2>${tr("dates")}</h2><div class="dates">${next.slice(0, 6).map(s => `<span>${esc([cap(fmtDay(s.d, { weekday:"short", day:"numeric", month:"short" })), hours(s, "–")].filter(Boolean).join(" · "))}</span>`).join("")}</div>` : ""}
       <p class="src">${tr("source")}${LANG === "fr" ? " :" : ":"} ${esc(ev.source === "OpenAgenda" ? tr("oa") : ev.source === "DATAtourisme" ? tr("dt") : worldIndex?.sources?.find(s => s.id === ev.source)?.credit || ev.source)}</p>
       ${alike.length ? `<h2>${tr("alike")}</h2><div class="row">${alike.map(y => miniCard(y, "month")).join("")}</div>` : ""}<div class="dt-end"></div></div>
-    <div class="dt-bar"><a href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" rel="noopener">${tr("go")}</a><a class="main" href="${esc(link)}" target="_blank" rel="noopener">${tr(direct ? "info" : "find")}${direct ? `<small>${esc(new URL(direct).hostname.replace(/^www\./, ""))}</small>` : ""}</a></div></div>`;
+    <div class="dt-bar"><a data-count="itineraire" href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" rel="noopener">${tr("go")}</a><a class="main" data-count="${direct ? "billets" : "recherche-web"}" href="${esc(link)}" target="_blank" rel="noopener">${tr(direct ? "info" : "find")}${direct ? `<small>${esc(new URL(direct).hostname.replace(/^www\./, ""))}</small>` : ""}</a></div></div>`;
 }
 function showDetail(id, key, scroll) {
   const x = sessionOf(id, key), box = document.getElementById("detail"); if (!x) { hideDetail(); return false; }
@@ -958,6 +982,7 @@ function openDetail(id, key, card) {
   if (!sessionOf(id, key)) return;
   const page = document.querySelector("#detail .dt"), small = card?.querySelector("img.cover"); // d'une fiche à une autre : on retient où on en était
   if (page) history.replaceState({ ...history.state, y: page.scrollTop }, "");
+  count("fiche");
   history.pushState({ ...(S.view !== "home" ? { view: S.view, range: S.range } : {}), ev: id, key }, "");
   markPic(small);
   smooth(() => {
@@ -1011,7 +1036,8 @@ window.addEventListener("scroll", () => {
 document.addEventListener("keydown", e => { if (e.key === "Escape" && S.open) history.back(); });
 document.addEventListener("click", async e => {
   if (e.target.classList?.contains("sheet-bg")) { closeSheet(); return; }
-  if (e.target.closest("a:not([data-detail])")) return; // un vrai lien garde son effet, sans ouvrir la fiche derrière
+  const out = e.target.closest("a:not([data-detail])"); if (out?.dataset.count) count(out.dataset.count);
+  if (out) return; // un vrai lien garde son effet, sans ouvrir la fiche derrière
   const t = e.target.closest("[data-open], [data-detail], button"); if (!t) return;
   if (t.tagName === "A" && t.dataset.detail) e.preventDefault();
   const top = () => window.scrollTo(0, 0);
@@ -1029,6 +1055,7 @@ document.addEventListener("click", async e => {
   else if ("reload" in t.dataset) loadEvents();
   else if (t.dataset.open) go("list", t.dataset.open);
   else if (t.dataset.detail) openDetail(t.dataset.detail, t.dataset.in, t);
+  else if ("countToggle" in t.dataset) { const off = !store.get("nocount", false); store.set("nocount", off); if (off) try { localStorage.removeItem("visits"); } catch (_) {} const y = window.scrollY; render(); window.scrollTo(0, y); }
   else if ("close" in t.dataset) history.back();
   else if ("unfold" in t.dataset) { t.previousElementSibling.classList.remove("cut"); t.remove(); unfolded.add(S.open); }
   else if (t.dataset.nav) go(t.dataset.nav);
@@ -1037,11 +1064,12 @@ document.addEventListener("click", async e => {
   else if (t.dataset.flag) { S[t.dataset.flag] = !S[t.dataset.flag]; S.shown = 30; render(); }
   else if ("more" in t.dataset) { S.shown += 30; const y = window.scrollY; render(); window.scrollTo(0, y); }
   else if (t.dataset.fav) {
-    if (S.favs[t.dataset.fav]) delete S.favs[t.dataset.fav]; else S.favs[t.dataset.fav] = true;
+    if (S.favs[t.dataset.fav]) delete S.favs[t.dataset.fav]; else { S.favs[t.dataset.fav] = true; count("favori"); }
     store.set("favs", S.favs); const on = !!S.favs[t.dataset.fav];
     for (const b of document.querySelectorAll("[data-fav]")) if (b.dataset.fav === t.dataset.fav) { b.classList.toggle("on", on); b.innerHTML = (on ? "♥" : "♡") + ("icon" in b.dataset ? "" : " " + tr("fav")); }
     if (S.view === "favs") { const y = window.scrollY; render(); window.scrollTo(0, y); }
   } else if (t.dataset.share) {
+    count("partage");
     const ev = S.events.find(x => x.id === t.dataset.share);
     const text = `${ev.title} — ${ev.venue || ev.commune}`, url = safeUrl(ev) || location.href;
     if (navigator.share) { try { await navigator.share({ title: ev.title, text, url }); } catch (_) {} }
@@ -1052,9 +1080,12 @@ document.addEventListener("click", async e => {
 if (history.state) history.replaceState(null, ""); // page rechargée fiche ouverte : on repart de l'accueil
 if (S.place && !S.prefs) S.ask = 1;
 render();
+countDay();
 // L'app rouverte plus tard dans la journée doit être à l'heure
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden || !S.events || S.ask) return;
+  if (document.hidden) return;
+  countDay();
+  if (!S.events || S.ask) return;
   if (Date.now() - S.loaded > 3 * 3600e3) loadEvents(); else if (S.view === "home" && !window.scrollY) render();
 });
 if (S.place) {
