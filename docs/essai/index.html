@@ -424,7 +424,7 @@ const TXT = {
   cal_t:"Dans quel calendrier ?", cal_g:"Google Agenda", cal_g_note:"Une sortie à la fois : appuie, puis enregistre.", cal_f:"iPhone, Outlook ou autre", cal_f_note:"Un fichier avec toutes les sorties. Rappels la veille et 1 h avant.", cal_rem:"Avec Google Agenda, les rappels sont ceux que tu as déjà réglés.", cal_end:"Heure de fin non précisée.", cal_by:"Ajouté avec StreetEZ.",
   gone:"Cette sortie n'apparaît plus dans l'agenda officiel. Vérifie avant d'y aller.", moved:h => `L'horaire a changé : c'est maintenant à ${h}. Pense à corriger ton calendrier.`, clash:"Deux sorties se chevauchent.",
   about:"À propos", nodesc:"L'organisateur n'a pas donné de description.", dates:"Prochaines dates", alike:"Ça peut aussi te plaire", unfold:"Lire la suite", ages:(a, b) => b && b < 99 ? `De ${a || 0} à ${b} ans` : `Dès ${a} ans`, close:"Fermer", source:"Source",
-  data:"Données", images:"Les images appartiennent à leurs organisateurs. Images de films : bandes-annonces sur YouTube. Photos d'illustration : StockSnap (CC0), NASA, SpaceX.", illus:"Photo d'illustration", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
+  data:"Données", images:"Les images appartiennent à leurs organisateurs. Images de films : bandes-annonces sur YouTube. Photos d'illustration : StockSnap (CC0), NASA.", illus:"Photo d'illustration", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
  en: { tonight:"Tonight", weekend:"This weekend", week:"This week", month:"This month", count:n => `${n} event${n === 1 ? "" : "s"}`,
   today:"Today", tomorrow:"Tomorrow", now:"On now", until:d => "until " + d, free:"Free", family:"Family", full:"Sold out",
   from_to:(a, b) => `${a} to ${b}`, starts:a => `Starts at ${a}`, nohour:"Time not given by the organiser", midnight:"midnight",
@@ -459,7 +459,7 @@ const TXT = {
   cal_t:"Which calendar?", cal_g:"Google Calendar", cal_g_note:"One outing at a time: tap, then save.", cal_f:"iPhone, Outlook or other", cal_f_note:"One file with every outing. Reminders the day before and 1 h before.", cal_rem:"With Google Calendar, you get the reminders you've already set.", cal_end:"End time not given.", cal_by:"Added with StreetEZ.",
   gone:"This event is no longer in the official listings. Check before you go.", moved:h => `The time has changed: it's now ${h}. Remember to update your calendar.`, clash:"Two outings overlap.",
   about:"About", nodesc:"The organiser hasn't given a description.", dates:"Upcoming dates", alike:"You might also like", unfold:"Read more", ages:(a, b) => b && b < 99 ? `Ages ${a || 0} to ${b}` : `Ages ${a} and up`, close:"Close", source:"Source",
-  data:"Data", images:"Images belong to their organisers. Film images: trailers on YouTube. Stock photos: StockSnap (CC0), NASA, SpaceX.", illus:"Stock photo", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
+  data:"Data", images:"Images belong to their organisers. Film images: trailers on YouTube. Stock photos: StockSnap (CC0), NASA.", illus:"Stock photo", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
 };
 const CAT_EN = { "Spectacle":"Show", "Expo":"Exhibition", "Marché":"Market", "Soirée":"Nightlife", "Atelier":"Workshop", "Visite":"Tour", "Cinéma":"Film", "Conférence":"Talk", "Autre":"Other" };
 let LANG = "en", LOC = "en-GB";
@@ -733,16 +733,13 @@ const FANS = {
   coeur:  { fr:"Drame & romance", en:"Drama & romance", rx:/\b(romance|comedie romantique)\b/ },
 };
 /* L'image d'un film vient de sa bande-annonce YouTube : jamais copiée ici, jamais recadrée, et un appui lance la vidéo.
-   Sans bande-annonce (ou si YouTube ne répond pas) : une photo libre de droits qui va avec l'univers. */
-const FILM_PIC = {
-  heros:["city-background_BO77XKQ5SW", "crowd-audience_FYXAZHCHGM"], espace:["nasa-hubble_HUBBLE", "spacex-rocket_ROCKET"], magie:["sun-trees_NKXROHGQGF", "castle-tower_PCQ3FNYNEI"], anime:["fireworks-celebration_UEQ7SBHDQ0", "architecture-building_LZDG3B8SXI"],
-  jeuv:["dj-sound_FDQ2LRMDBP", "fun-games_NRI5VQ95W0"], peur:["people-woman_H9PFRDLVPR", "home-candles_WOKXAQPOA7"], famille:["balloons-party_DNWA3H3LCU", "popcorn-bowl_885S4Q0UVA"], rire:["popcorn-bowl_885S4Q0UVA", "cinema-sign_OBWDJNGDBN"],
-  polar:["architecture-building_LZDG3B8SXI", "people-woman_H9PFRDLVPR"], action:["fire-firedance_4LW95DHGG7", "spacex-rocket_ROCKET"], coeur:["hand-sparkler_IRJKLKBWQD", "city-walking_39NOIAL9TE", "cinema-sign_OBWDJNGDBN"],
-};
+   Sans bande-annonce (ou si YouTube ne répond pas) : une photo libre de droits qui parle de cinéma. */
+const FILM_PIC = ["cinema-sign_OBWDJNGDBN", "auditorium-stadium_7TO5UMVM58", "architecture-building_LZDG3B8SXI", "popcorn-bowl_885S4Q0UVA"]; // jamais une photo qui parle d'autre chose
+const FAN_PIC = { heros:"architecture-building_0GZ83DHBCE", espace:"nasa-hubble_HUBBLE", magie:"castle-tower_PCQ3FNYNEI", anime:"neon-tokyo_VWWBOFQBGZ", jeuv:"controller-videogames_OZ4IBMDS8E", peur:"people-woman_H9PFRDLVPR", famille:"balloons-party_DNWA3H3LCU", rire:"popcorn-bowl_885S4Q0UVA", polar:"architecture-building_LZDG3B8SXI", action:"fire-firedance_4LW95DHGG7", coeur:"hand-sparkler_IRJKLKBWQD" };
 const pics = (list, small) => { const l = list.map(u => u.includes("//") ? [u] : ambiance(u, small)).flat(); return `<img class="cover" src="${esc(l[0])}" data-next="${esc(l.slice(1).join("|"))}" alt="" referrerpolicy="no-referrer" onload="if(this.naturalWidth<=120&&/ytimg/.test(this.src))nextPic(this)" onerror="nextPic(this)">`; };
-const art = u => pics([FILM_PIC[u][0]], true);
-const filmPhoto = (f, u) => /for[eê]t|wood/i.test(f.fr + f.en) ? "sun-trees_NKXROHGQGF" : FILM_PIC[u][hash(f.id) % FILM_PIC[u].length];
-const filmArt = (f, u, small) => pics([...(f.yt ? small ? [`https://i.ytimg.com/vi/${f.yt}/mqdefault.jpg`] : [`https://i.ytimg.com/vi/${f.yt}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${f.yt}/hqdefault.jpg`] : []), filmPhoto(f, u)], small);
+const art = u => pics([FAN_PIC[u]], true);
+const filmPhoto = f => FILM_PIC[hash(f.id) % FILM_PIC.length];
+const filmArt = (f, u, small) => pics([...(f.yt ? small ? [`https://i.ytimg.com/vi/${f.yt}/mqdefault.jpg`] : [`https://i.ytimg.com/vi/${f.yt}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${f.yt}/hqdefault.jpg`] : []), filmPhoto(f)], small);
 const scr = p => p.kind === "film" ? p.f.yt ? "movie scr" : "movie" : "", playBtn = p => p.kind === "film" && p.f.yt ? `<button class="play" data-play="${esc(p.f.yt)}" aria-label="${tr("play")}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3.6v16.8a1 1 0 0 0 1.5.9l14-8.4a1 1 0 0 0 0-1.8l-14-8.4a1 1 0 0 0-1.5.9z"/></svg></button>` : "";
 function playFilm(id) { // la vidéo ne se charge qu'après un appui
   const box = document.querySelector("#detail .film .dt-ban") || document.querySelectorAll(".prop")[feedIndex()]?.querySelector(".bg"); if (!box || box.querySelector("iframe")) return;
@@ -876,7 +873,7 @@ const AMBIANCE = {
   "Cinéma": ["cinema-sign_OBWDJNGDBN", "auditorium-stadium_7TO5UMVM58", "popcorn-bowl_885S4Q0UVA", "camera-vintage_EKLKJP8RVN", "architecture-building_LZDG3B8SXI"],
   "Atelier": ["painter-knife_8JNZJACZJE", "art-clay_5AGZX1ZSDQ", "paint-supplies_0BDFNIEMFZ", "paint-tube_SIWCI0GY6V"],
   "Cuisine": ["cooking-pasta_D6JMBXIORW", "cheese-board_IDWG2ABOTY", "drinks-dining_MUUFPYI14D", "chocolate-cinnamon_RXS8WRQPI6"],
-  "Enfants": ["children-toys_R8U6CVZ24Q", "toy-train_WNGCRQGLJR", "paper-puzzle_Z6NQG48GT0", "balloons-party_DNWA3H3LCU"],
+  "Enfants": ["children-toys_R8U6CVZ24Q", "wooden-toys_CCKX20IAFE", "paper-puzzle_Z6NQG48GT0", "balloons-party_DNWA3H3LCU"],
   "Sport": ["track-field_FS9BIZ43US", "track-trackandfield_QQ2MIJ0NKO", "fitness-weights_FVUO0YIMKH", "woman-stretch_WPBAJMIYIC"], "Foot": ["sport-athletic_LA1RFY2SUR", "soccer-field_NFRPJGBSM2"],
   "Basket": ["basketball-ball_XREEJO0CPH", "basketball-ring_9ENJG43WPV"], "Vélo": ["sport-bicycle_XPAJMZLRFT"],
   "Nature": ["sun-trees_NKXROHGQGF", "autumn-foliage_UGRM4VH92Y", "hiking-trail_HTYBXCKX4P", "autumn-hiking_24XFCMCASN"],
@@ -990,10 +987,10 @@ function rowSection(key, items) {
 const PLACES = { // goût, effet de surprise (0 à 5), nom fr/en, photos, phrase fr/en (n = « à 4 min à pied »)
   collector: ["jeux", 5, "Boutique de collection", "Collectors' shop", ["fun-games_NRI5VQ95W0"], n => `Une boutique pour collectionneurs, ${n}. Tu passes peut-être devant sans le savoir : va y jeter un œil un de ces jours.`, n => `A shop for collectors, ${n}. You may walk past it without knowing. Have a look one of these days.`],
   comics: ["livres", 5, "BD & comics", "Comic shop", ["books-oldbooks_ZMINJHNLV1"], n => `Une boutique de BD ${n}. Entre, feuillette, et demande un coup de cœur à l'équipe.`, n => `A comic shop ${n}. Go in, browse, and ask the staff for a favourite.`],
-  anime: ["jeux", 5, "Boutique manga", "Anime shop", ["fun-games_NRI5VQ95W0"], n => `Une boutique manga et anime ${n}. Si c'est ton univers, tu devrais y passer.`, n => `An anime shop ${n}. If that's your world, you should drop by.`],
-  video_games: ["jeux", 4, "Jeux vidéo", "Video games", ["fun-games_NRI5VQ95W0"], n => `Un magasin de jeux vidéo ${n}. Passe voir ce qu'ils ont en rayon, on ne sait jamais.`, n => `A video game shop ${n}. Drop in and see what's on the shelves.`],
+  anime: ["jeux", 5, "Boutique manga", "Anime shop", ["neon-tokyo_VWWBOFQBGZ"], n => `Une boutique manga et anime ${n}. Si c'est ton univers, tu devrais y passer.`, n => `An anime shop ${n}. If that's your world, you should drop by.`],
+  video_games: ["jeux", 4, "Jeux vidéo", "Video games", ["controller-videogames_OZ4IBMDS8E", "playstation-videogames_I6M69XU8HL"], n => `Un magasin de jeux vidéo ${n}. Passe voir ce qu'ils ont en rayon, on ne sait jamais.`, n => `A video game shop ${n}. Drop in and see what's on the shelves.`],
   games: ["jeux", 5, "Boutique de jeux", "Games shop", ["dice-game_IMUB39JBN1"], n => `Une boutique de jeux ${n}. L'endroit parfait pour trouver celui de ta prochaine soirée.`, n => `A games shop ${n}. Just the place to find one for your next night in.`],
-  toys: ["jeux", 3, "Boutique de jouets", "Toy shop", ["toy-train_WNGCRQGLJR", "paper-puzzle_Z6NQG48GT0"], n => `Une boutique de jouets ${n}. Pour un cadeau, ou juste pour retomber en enfance.`, n => `A toy shop ${n}. For a gift, or just to feel like a kid again.`],
+  toys: ["jeux", 3, "Boutique de jouets", "Toy shop", ["wooden-toys_CCKX20IAFE", "paper-puzzle_Z6NQG48GT0"], n => `Une boutique de jouets ${n}. Pour un cadeau, ou juste pour retomber en enfance.`, n => `A toy shop ${n}. For a gift, or just to feel like a kid again.`],
   escape_game: ["jeux", 5, "Escape game", "Escape room", ["vintage-keys_GRRCFFNXRE"], n => `Un escape game ${n}. Rassemble ton équipe et réserve un créneau.`, n => `An escape room ${n}. Get your team together and book a slot.`],
   amusement_arcade: ["jeux", 5, "Salle d'arcade", "Arcade", ["fun-games_NRI5VQ95W0"], n => `Une salle d'arcade ${n}. Prépare ta monnaie.`, n => `An arcade ${n}. Bring some change.`],
   books: ["livres", 3, "Librairie", "Bookshop", ["books-oldbooks_EVVGI0TT1M", "books-oldbooks_ZMINJHNLV1"], n => `Une librairie ${n}. Prends dix minutes pour flâner : c'est souvent comme ça qu'on trouve le bon livre.`, n => `A bookshop ${n}. Take ten minutes to browse: that's often how you find the right book.`],
@@ -1006,40 +1003,41 @@ const PLACES = { // goût, effet de surprise (0 à 5), nom fr/en, photos, phrase
   arts_centre: ["art", 3, "Lieu culturel", "Arts centre", ["abstract-art_YAV56YGKM3"], n => `Un lieu culturel ${n}. Regarde ce qu'il propose en ce moment.`, n => `An arts centre ${n}. See what it has on right now.`],
   art: ["art", 4, "Boutique d'art", "Art shop", ["paint-supplies_0BDFNIEMFZ"], n => `Une boutique d'art ${n}. Va voir, même sans rien acheter.`, n => `An art shop ${n}. Go and look, even if you don't buy.`],
   craft: ["art", 4, "Loisirs créatifs", "Craft shop", ["paint-tube_SIWCI0GY6V"], n => `Une boutique de loisirs créatifs ${n}. De quoi lancer ton prochain projet.`, n => `A craft shop ${n}. Enough to start your next project.`],
-  second_hand: ["chiner", 4, "Boutique d'occasion", "Second-hand shop", ["closeup-letter_CSRIF40R4V", "vintage-keys_GRRCFFNXRE"], n => `Une boutique d'occasion ${n}. On ne sait jamais sur quoi on va tomber, et c'est tout l'intérêt.`, n => `A second-hand shop ${n}. You never know what you'll find, and that's the point.`],
+  second_hand: ["chiner", 4, "Boutique d'occasion", "Second-hand shop", ["hanger-clothing_KGM33P1BIX", "clothes-shirts_BD2F94946C"], n => `Une boutique d'occasion ${n}. On ne sait jamais sur quoi on va tomber, et c'est tout l'intérêt.`, n => `A second-hand shop ${n}. You never know what you'll find, and that's the point.`],
+  charity: ["chiner", 4, "Boutique solidaire", "Charity shop", ["hanger-clothing_KGM33P1BIX", "clothes-shirts_BD2F94946C"], n => `Une boutique solidaire ${n}. Des vêtements et des trouvailles à petit prix, et ton achat aide quelqu'un.`, n => `A charity shop ${n}. Clothes and finds for next to nothing, and what you buy helps someone.`],
   antiques: ["chiner", 4, "Antiquités", "Antiques", ["old-mirror_MV6XJEPOIF", "vintage-keys_GRRCFFNXRE"], n => `Un antiquaire ${n}. Viens fouiller : chaque objet a déjà eu une vie.`, n => `An antiques shop ${n}. Come and dig around: every object has already had a life.`],
-  coffee: ["miam", 4, "Boutique de café", "Coffee shop", ["teacup-teacups_TTOEJQHHZ1"], n => `Une boutique de café ${n}. De quoi changer de ton café habituel.`, n => `A coffee shop ${n}. A change from your usual coffee.`],
+  coffee: ["miam", 4, "Boutique de café", "Coffee shop", ["coffee-beans_SRE9CWE7SW"], n => `Une boutique de café ${n}. De quoi changer de ton café habituel.`, n => `A coffee shop ${n}. A change from your usual coffee.`],
   tea: ["miam", 4, "Salon ou boutique de thé", "Tea shop", ["teacup-teacups_TTOEJQHHZ1"], n => `Une adresse pour les amateurs de thé, ${n}. Demande-leur un conseil, goûte autre chose.`, n => `One for tea lovers, ${n}. Ask for advice and try something new.`],
   chocolate: ["miam", 3, "Chocolatier", "Chocolate shop", ["chocolate-cinnamon_RXS8WRQPI6"], n => `Un chocolatier ${n}. Aucune excuse nécessaire.`, n => `A chocolate shop ${n}. No excuse needed.`],
   cheese: ["miam", 3, "Fromagerie", "Cheese shop", ["cheese-board_IDWG2ABOTY"], n => `Une fromagerie ${n}. Dis-leur ce que tu aimes et laisse-toi guider.`, n => `A cheese shop ${n}. Tell them what you like and let them choose.`],
-  wine: ["miam", 3, "Cave à vin", "Wine shop", ["cheese-board_IDWG2ABOTY"], n => `Une cave ${n}. Donne ton budget et ton repas, ils feront le reste.`, n => `A wine shop ${n}. Give them your budget and your meal, they'll do the rest.`],
-  cafe: ["miam", 1, "Café", "Café", ["teacup-teacups_TTOEJQHHZ1", "freshly-baked_NKU48AAAWF", "chocolate-cinnamon_RXS8WRQPI6", "water-glasses_TIPQRIT46G"], n => `Un café ${n}. Si tu vas toujours au même, essaie celui-là une fois.`, n => `A café ${n}. If you always go to the same one, try this one once.`],
+  wine: ["miam", 3, "Cave à vin", "Wine shop", ["drinks-dining_MUUFPYI14D"], n => `Une cave ${n}. Donne ton budget et ton repas, ils feront le reste.`, n => `A wine shop ${n}. Give them your budget and your meal, they'll do the rest.`],
+  cafe: ["miam", 1, "Café", "Café", ["coffee-art_GZCFF9JJE7", "barista-latte_JTML1ADOPE", "teacup-teacups_TTOEJQHHZ1", "freshly-baked_NKU48AAAWF"], n => `Un café ${n}. Si tu vas toujours au même, essaie celui-là une fois.`, n => `A café ${n}. If you always go to the same one, try this one once.`],
   museum: ["histoire", 2, "Musée", "Museum", ["marble-statue_XCJOGUFV82"], n => `Un musée ${n}. C'est toujours celui de sa propre ville qu'on oublie de visiter.`, n => `A museum ${n}. It's always the one in your own town that you forget to visit.`],
   attraction: ["histoire", 3, "À voir", "Worth seeing", ["arch-stone_CJ2YHAKHQ9"], n => `Un endroit à voir ${n}. Fais le détour la prochaine fois que tu passes dans le coin.`, n => `A place worth seeing ${n}. Take the detour next time you're around.`],
   old: ["histoire", 4, "Patrimoine", "Heritage", ["castle-tower_PCQ3FNYNEI", "stone-window_RE7PPLJJ23"], n => `Un morceau d'histoire ${n}. Renseigne-toi sur les visites avant d'y aller.`, n => `A piece of history ${n}. Check if it's open to visitors before you go.`],
-  viewpoint: ["nature", 4, "Point de vue", "Viewpoint", ["hiking-trail_HTYBXCKX4P"], n => `Un point de vue ${n}. Va y faire un tour en fin de journée, quand la lumière est belle.`, n => `A viewpoint ${n}. Go at the end of the day, when the light is good.`],
+  viewpoint: ["nature", 4, "Point de vue", "Viewpoint", ["ridge-mountain_KJINFI6TUC"], n => `Un point de vue ${n}. Va y faire un tour en fin de journée, quand la lumière est belle.`, n => `A viewpoint ${n}. Go at the end of the day, when the light is good.`],
   garden: ["nature", 4, "Jardin", "Garden", ["autumn-foliage_UGRM4VH92Y"], n => `Un jardin ${n}. Vérifie la saison d'ouverture, puis prends ton temps.`, n => `A garden ${n}. Check the season it opens, then take your time.`],
   nature_reserve: ["nature", 5, "Espace naturel", "Nature reserve", ["sun-trees_NKXROHGQGF"], n => `Un espace naturel protégé ${n}. De bonnes chaussures, et c'est tout.`, n => `A protected natural area ${n}. Good shoes, and that's all you need.`],
   bar: ["miam", 1, "Bar", "Bar", ["cocktail-drink_3PI710IGAC", "cocktail-glass_PAWENRFMUL", "drinks-dining_MUUFPYI14D", "champagne-party_OS989CI8D6"], n => `Un bar ${n}.`, n => `A bar ${n}.`],
   pub: ["miam", 1, "Pub", "Pub", ["champagne-party_OS989CI8D6", "cocktail-glass_PAWENRFMUL", "drinks-dining_MUUFPYI14D"], n => `Un pub ${n}.`, n => `A pub ${n}.`],
   nightclub: ["musique", 1, "Club", "Club", ["dj-record_ZSOYMYCJAZ", "dj-sound_FDQ2LRMDBP"], n => `Un club ${n}. Vérifie la soirée avant d'y aller.`, n => `A club ${n}. Check what's on before you go.`],
-  casino: ["jeux", 1, "Casino", "Casino", ["cocktail-glass_PAWENRFMUL"], n => `Un casino ${n}. Réservé aux majeurs.`, n => `A casino ${n}. Adults only.`],
-  bowling_alley: ["jeux", 3, "Bowling", "Bowling", ["fun-games_NRI5VQ95W0"], n => `Un bowling ${n}. Appelle avant s'il y a du monde.`, n => `A bowling alley ${n}. Call ahead if it's busy.`],
-  water_park: ["sport", 3, "Parc aquatique", "Water park", ["water-glasses_TIPQRIT46G"], n => `Un parc aquatique ${n}.`, n => `A water park ${n}.`],
-  pool: ["sport", 1, "Piscine", "Swimming pool", ["water-glasses_TIPQRIT46G"], n => `Une piscine ${n}. Vérifie les horaires avant de partir.`, n => `A swimming pool ${n}. Check the opening times first.`],
+  casino: ["jeux", 1, "Casino", "Casino", ["cards-game_G4IXBJ1V34", "playing-cards_C8301OWBND"], n => `Un casino ${n}. Réservé aux majeurs.`, n => `A casino ${n}. Adults only.`],
+  bowling_alley: ["jeux", 3, "Bowling", "Bowling", ["bowlingalley-ball_8F112ED2E4", "bowling-alley_MDJKESUW8P"], n => `Un bowling ${n}. Appelle avant s'il y a du monde.`, n => `A bowling alley ${n}. Call ahead if it's busy.`],
+  water_park: ["sport", 3, "Parc aquatique", "Water park", ["people-man_21O77XFUZW"], n => `Un parc aquatique ${n}.`, n => `A water park ${n}.`],
+  pool: ["sport", 1, "Piscine", "Swimming pool", ["people-man_21O77XFUZW"], n => `Une piscine ${n}. Vérifie les horaires avant de partir.`, n => `A swimming pool ${n}. Check the opening times first.`],
   sports_centre: ["sport", 1, "Centre sportif", "Sports centre", ["track-field_FS9BIZ43US", "fitness-weights_FVUO0YIMKH"], n => `Un centre sportif ${n}. Renseigne-toi sur les activités.`, n => `A sports centre ${n}. Ask what they offer.`],
-  ice_rink: ["sport", 3, "Patinoire", "Ice rink", ["christmaslights-christmas_AOGJEO6SXB"], n => `Une patinoire ${n}.`, n => `An ice rink ${n}.`],
-  trampoline_park: ["sport", 3, "Trampoline park", "Trampoline park", ["balloons-party_DNWA3H3LCU"], n => `Un parc de trampolines ${n}.`, n => `A trampoline park ${n}.`],
-  horse_riding: ["nature", 2, "Centre équestre", "Horse riding", ["sun-trees_NKXROHGQGF"], n => `Un centre équestre ${n}.`, n => `A riding centre ${n}.`],
-  playground: ["nature", 1, "Aire de jeux", "Playground", ["balloons-party_DNWA3H3LCU", "children-toys_R8U6CVZ24Q"], n => `Une aire de jeux ${n}.`, n => `A playground ${n}.`],
+  ice_rink: ["sport", 3, "Patinoire", "Ice rink", ["sports-hockey_MQYJBYKTVK"], n => `Une patinoire ${n}.`, n => `An ice rink ${n}.`],
+  trampoline_park: ["sport", 3, "Trampoline park", "Trampoline park", ["fitness-woman_SSO1M7IJTN"], n => `Un parc de trampolines ${n}.`, n => `A trampoline park ${n}.`],
+  horse_riding: ["nature", 2, "Centre équestre", "Horse riding", ["horse-portrait_DPZROCOI17"], n => `Un centre équestre ${n}.`, n => `A riding centre ${n}.`],
+  playground: ["nature", 1, "Aire de jeux", "Playground", ["swings-park_M9JT8O48O0"], n => `Une aire de jeux ${n}.`, n => `A playground ${n}.`],
   park: ["nature", 1, "Parc", "Park", ["autumn-foliage_UGRM4VH92Y", "autumn-hiking_24XFCMCASN", "sun-trees_NKXROHGQGF"], n => `Un parc ${n}.`, n => `A park ${n}.`],
-  beach: ["nature", 1, "Plage", "Beach", ["hiking-trail_HTYBXCKX4P"], n => `Une plage ${n}.`, n => `A beach ${n}.`],
-  zoo: ["nature", 3, "Parc animalier", "Zoo", ["sun-trees_NKXROHGQGF"], n => `Un parc animalier ${n}.`, n => `A zoo ${n}.`],
-  theme_park: ["jeux", 3, "Parc d'attractions", "Theme park", ["balloons-party_DNWA3H3LCU"], n => `Un parc d'attractions ${n}.`, n => `A theme park ${n}.`],
-  aquarium: ["nature", 3, "Aquarium", "Aquarium", ["water-glasses_TIPQRIT46G"], n => `Un aquarium ${n}.`, n => `An aquarium ${n}.`],
-  miniature_golf: ["sport", 3, "Mini-golf", "Mini golf", ["sun-trees_NKXROHGQGF"], n => `Un mini-golf ${n}. Vérifie qu'il est ouvert en cette saison, puis choisis ton adversaire.`, n => `A mini golf course ${n}. Check it's open this season, then pick your opponent.`],
+  beach: ["nature", 1, "Plage", "Beach", ["ocean-beach_ZJXS6NHIC1"], n => `Une plage ${n}.`, n => `A beach ${n}.`],
+  zoo: ["nature", 3, "Parc animalier", "Zoo", ["giraffe-animal_PI65INGJA5", "giraffe-head_AR94HXHCDI"], n => `Un parc animalier ${n}.`, n => `A zoo ${n}.`],
+  theme_park: ["jeux", 3, "Parc d'attractions", "Theme park", ["ferriswheel-fair_XP6VR5P9RM", "park-roller_VBAMVNWQRS"], n => `Un parc d'attractions ${n}.`, n => `A theme park ${n}.`],
+  aquarium: ["nature", 3, "Aquarium", "Aquarium", ["tropical-fish_YJ3ZPYNTH0"], n => `Un aquarium ${n}.`, n => `An aquarium ${n}.`],
+  miniature_golf: ["sport", 3, "Mini-golf", "Mini golf", ["golf-ball_FAEOPECD4T"], n => `Un mini-golf ${n}. Vérifie qu'il est ouvert en cette saison, puis choisis ton adversaire.`, n => `A mini golf course ${n}. Check it's open this season, then pick your opponent.`],
 };
-PLACES.charity = PLACES.vintage = PLACES.second_hand; PLACES.pottery = PLACES.craft;
+PLACES.vintage = PLACES.second_hand; PLACES.pottery = PLACES.craft;
 const CHAINS = /micromania|jou[eé] ?club|king jouet|la grande r[eé]cr[eé]|mie c[aâ]line|fnac|cultura|starbucks|costa coffee|nespresso|jeff de bruges|leonidas|easy ?cash|cash converters|comptoir irlandais|columbus caf/i; // on cherche ce que les gens ne connaissent pas
 function toPlace(e) {
   const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
@@ -1211,9 +1209,10 @@ function feedList() {
 }
 const size = t => { const l = Math.max(...t.split(/\s+/).map(w => w.length)); return Math.min(t.length <= 16 ? 1.3 : t.length <= 34 ? 1 : t.length <= 60 ? .8 : .66, 11 / l * 1.25); };
 const propIn = (kind, title, text, why, btns) => `<div class="pin">${kind}<h2 style="--s:${size(title).toFixed(2)}">${esc(title)}</h2><p>${text}</p>${why ? `<div class="why">${why}</div>` : ""}<div class="two">${btns}</div></div>`;
+const shortBody = t => t.replace(/^[«“][^»”]*[»”]/, LANG === "fr" ? "Il" : "It"); // sur la carte, le titre est déjà écrit juste au-dessus
 function propPick(p) {
   const h = hype(p), link = pickLink(p), t = p.t || pickT(p);
-  return `<article class="prop ${scr(p)}" data-t="${t}" data-k="${esc(p.kind + p.id)}"><div class="bg" ${link}>${pickArt(p)}${playBtn(p)}</div>${propIn(`<span class="kind ${p.lvl === 3 ? "top" : ""}">${[p.lvl === 3 ? tr("h_top") : p.kind === "film" ? tr("film") : catName(p.ev.category), pickWhen(p)].join(" · ")}</span>`, p.title, `<strong>${esc(h.open)}</strong> ${esc(h.body)}`, p.nm || p.why ? pickWhy(p) : "", `<button class="tb" data-seen="${esc(pid(p))}">${tr(p.kind === "film" && p.n <= 0 ? "seen" : "nope")}</button><button class="tb main" ${link}>${tr("see_it")}</button>`)}</article>`;
+  return `<article class="prop ${scr(p)}" data-t="${t}" data-k="${esc(p.kind + p.id)}"><div class="bg" ${link}>${pickArt(p)}${playBtn(p)}</div>${propIn(`<span class="kind ${p.lvl === 3 ? "top" : ""}">${[p.lvl === 3 ? tr("h_top") : p.kind === "film" ? tr("film") : catName(p.ev.category), pickWhen(p)].join(" · ")}</span>`, p.title, `<strong>${esc(h.open)}</strong> ${esc(p.kind === "film" ? shortBody(h.body) : h.body)}`, p.nm || p.why ? pickWhy(p) : "", `<button class="tb" data-seen="${esc(pid(p))}">${tr(p.kind === "film" && p.n <= 0 ? "seen" : "nope")}</button><button class="tb main" ${link}>${tr("see_it")}</button>`)}</article>`;
 }
 function propPlace(p) {
   const l = PLACES[p.type][0], likes = S.prefs?.likes || [];
