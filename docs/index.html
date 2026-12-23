@@ -7,10 +7,18 @@
 <meta name="theme-color" content="#120c2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StreetEZ">
+<link rel="preload" href="fonts/app.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --ink:#1c2554; --muted:#5d6482; --blue:#1f6bff; --violet:#4b3df5; --lav:#e7e2ff; --line:#eceef5; --red:#ff3b5c; }
+  :root { --ink:#1c2554; --muted:#5d6482; --blue:#1f6bff; --violet:#4b3df5; --lav:#e7e2ff; --line:#eceef5; --red:#ff3b5c;
+    --w8:640; --w7:580; --sans:"app", "app-ext", -apple-system,BlinkMacSystemFont,"SF Pro Rounded","Nunito","Segoe UI",Roboto,sans-serif; --plain:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Nunito","Segoe UI",Roboto,sans-serif; }
+  /* Une seule police partout ; les univers de « Tu connais ? » ont la leur, le Profil et les mentions techniques gardent celle du téléphone */
+  @font-face { font-family:"app"; src:url("fonts/app.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
+  @font-face { font-family:"app-ext"; src:url("fonts/app-ext.woff2") format("woff2"); font-weight:100 900; font-display:swap; unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family:"t-serif"; src:url("fonts/serif.woff2") format("woff2"); font-display:swap; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; background:#fff; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Nunito","Segoe UI",Roboto,sans-serif; }
+  html, body { margin:0; background:#fff; color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; word-spacing:.05em; text-rendering:optimizeLegibility; }
+  b, h1, h2, h3, h4 { font-weight:var(--w8); } h1, h2, h3, h4 { letter-spacing:-.018em; } input { font-family:inherit; }
+  .app[data-view=profile], .credits, .credit, .src { --w8:800; --w7:700; font-family:var(--plain); } .app[data-view=profile] h3 { letter-spacing:-.5px; }
   .app { max-width:520px; margin:0 auto; min-height:100vh; padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
   button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; padding:0; }
   [data-open], [data-detail], [data-place] { cursor:pointer; }
@@ -21,29 +29,30 @@
   .slides { display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .slides::-webkit-scrollbar { display:none; }
   .slide { flex:0 0 100%; height:100%; scroll-snap-align:start; position:relative; overflow:hidden; }
+  .hero .slide img.cover { animation:drift 16s ease-in-out infinite alternate; } @keyframes drift { from { transform:scale(1); } to { transform:scale(1.08); } } @media (prefers-reduced-motion:reduce) { .hero .slide img.cover { animation:none; } }
   .slide .shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,.72) 0%, rgba(10,6,30,.5) 36%, rgba(10,6,30,.12) 50%, rgba(10,6,30,.6) 68%, rgba(10,6,30,.92) 100%); }
   .slide .info { position:absolute; left:20px; right:20px; bottom:46px; }
-  .pill-red { display:inline-block; background:var(--red); color:#fff; font-weight:700; font-size:15px; padding:5px 13px; border-radius:999px; }
-  .slide h2 { margin:10px 0 8px; font-size:clamp(24px, 6.6vw, 34px); line-height:1.1; font-weight:800; letter-spacing:-.5px; text-shadow:0 2px 12px rgba(0,0,0,.5);
+  .pill-red { display:inline-block; background:var(--red); color:#fff; font-weight:var(--w7); font-size:15px; padding:5px 13px; border-radius:999px; }
+  .slide h2 { margin:10px 0 8px; font-size:clamp(24px, 6.6vw, 34px); line-height:1.1; font-weight:var(--w8); letter-spacing:-.5px; text-shadow:0 2px 12px rgba(0,0,0,.5);
               display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .slide .where { display:flex; align-items:center; gap:8px; font-size:16px; text-shadow:0 1px 6px rgba(0,0,0,.6); }
   .slide .where svg { flex:none; } .slide .where .pl { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .slide .where .km { flex:none; }
   .slide .badge { margin-top:9px; }
-  .pill-free { display:inline-block; background:var(--lav); color:var(--violet); font-weight:700; font-size:14px; padding:4px 13px; border-radius:999px; text-shadow:none; }
-  .pill-cat { display:inline-block; background:rgba(0,0,0,.35); color:#fff; font-weight:700; font-size:13px; padding:4px 11px; border-radius:999px; backdrop-filter:blur(4px); }
+  .pill-free { display:inline-block; background:var(--lav); color:var(--violet); font-weight:var(--w7); font-size:14px; padding:4px 13px; border-radius:999px; text-shadow:none; }
+  .pill-cat { display:inline-block; background:rgba(0,0,0,.35); color:#fff; font-weight:var(--w7); font-size:13px; padding:4px 11px; border-radius:999px; backdrop-filter:blur(4px); }
   .hero .top { position:absolute; top:0; left:0; right:0; z-index:4; padding:18px 18px 0; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .loc-btn { position:relative; display:inline-flex; align-items:center; gap:5px; font-size:15px; font-weight:800; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.6); max-width:75%; }
+  .loc-btn { position:relative; display:inline-flex; align-items:center; gap:5px; font-size:15px; font-weight:var(--w8); color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.6); max-width:75%; }
   .loc-btn svg { width:15px; height:15px; flex:none; } .loc-btn span.nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .loc-btn .rad { font-size:11px; font-weight:700; background:rgba(255,255,255,.22); padding:2px 7px; border-radius:999px; text-shadow:none; flex:none; }
+  .loc-btn .rad { font-size:11px; font-weight:var(--w7); background:rgba(255,255,255,.22); padding:2px 7px; border-radius:999px; text-shadow:none; flex:none; }
   .loc-btn::before, .hero .title .alt::before { content:""; position:absolute; inset:-13px -10px; } /* petit à l'œil, facile à toucher */
   .search-btn { width:52px; height:52px; border-radius:50%; background:#fff; display:grid; place-items:center; box-shadow:0 4px 14px rgba(0,0,0,.3); flex:none; }
   .hero .title { position:absolute; z-index:4; top:68px; left:19px; display:flex; align-items:flex-start; gap:9px; pointer-events:none; }
   .hero .title > svg { width:36px; height:36px; flex:none; }
-  .hero .title h1 { margin:0; font-size:24px; line-height:1; font-weight:800; letter-spacing:-.5px; text-shadow:0 1px 8px rgba(0,0,0,.6); }
+  .hero .title h1 { margin:0; font-size:24px; line-height:1; font-weight:var(--w8); letter-spacing:-.5px; text-shadow:0 1px 8px rgba(0,0,0,.6); }
   .hero .title .tap { pointer-events:auto; padding-bottom:3px; }
   .hero .title .count { font-size:12.5px; opacity:.95; margin-top:3px; text-shadow:0 1px 5px rgba(0,0,0,.7); }
-  .hero .title .alt { position:relative; pointer-events:auto; margin-top:5px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.22); color:#fff; font-size:12px; font-weight:700; } .hero .title .alt::before { inset:-4px -10px -14px; }
-  .slide .all { margin-top:4px; padding:14px 24px; border-radius:18px; background:#fff; color:var(--ink); font-size:17px; font-weight:800; }
+  .hero .title .alt { position:relative; pointer-events:auto; margin-top:5px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.22); color:#fff; font-size:12px; font-weight:var(--w7); } .hero .title .alt::before { inset:-4px -10px -14px; }
+  .slide .all { margin-top:4px; padding:14px 24px; border-radius:18px; background:#fff; color:var(--ink); font-size:17px; font-weight:var(--w8); }
   .dots { position:absolute; z-index:4; bottom:16px; left:0; right:0; display:flex; justify-content:center; gap:10px; pointer-events:none; }
   .dots { gap:7px; } .dots i { width:7px; height:7px; border-radius:4px; background:rgba(255,255,255,.45); transition:width .25s, background .25s; }
   .dots i.on { width:22px; background:#fff; }
@@ -53,7 +62,7 @@
   .sec-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:0 18px 12px 16px; }
   .tile { width:56px; height:56px; border-radius:16px; display:grid; place-items:center; flex:none; }
   .tile.blue { background:#e6f0ff; color:var(--blue); } .tile.teal { background:#dff6f0; color:#14a38b; } .tile.pink { background:#ffe6ee; color:#e0245e; }
-  .sec-head h3 { margin:0; font-size:clamp(22px, 6.6vw, 28px); font-weight:800; letter-spacing:-.6px; line-height:1.1; } .sec-head h3 button { letter-spacing:inherit; }
+  .sec-head h3 { margin:0; font-size:clamp(22px, 6.6vw, 28px); font-weight:var(--w8); letter-spacing:-.6px; line-height:1.1; } .sec-head h3 button { letter-spacing:inherit; }
   .sec-head .count { flex:none; color:var(--muted); font-size:14.5px; }
   .row { display:flex; gap:12px; overflow-x:auto; scroll-padding-left:16px; padding:2px 16px 12px; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .row::-webkit-scrollbar { display:none; }
@@ -63,17 +72,17 @@
   .tcard .fade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 22%, rgba(0,0,0,.58) 52%, rgba(0,0,0,.86) 100%); }
   .tcard .txt { position:absolute; left:12px; right:12px; bottom:12px; }
   .tcard b { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:15.5px; line-height:1.15; text-shadow:0 1px 6px rgba(0,0,0,.6); margin-bottom:6px; }
-  .tcard .tm { font-size:12.5px; font-weight:700; opacity:.95; margin-bottom:7px; text-shadow:0 1px 4px rgba(0,0,0,.6); line-height:1.25; }
+  .tcard .tm { font-size:12.5px; font-weight:var(--w7); opacity:.95; margin-bottom:7px; text-shadow:0 1px 4px rgba(0,0,0,.6); line-height:1.25; }
   .tcard .pill-free, .tcard .pill-cat { font-size:12px; padding:3px 10px; }
 
   /* Listes */
   .bar { position:sticky; top:0; z-index:5; background:#fff; padding:16px 16px 6px; border-bottom:1px solid var(--line); }
   .bar .r { display:flex; align-items:center; gap:12px; }
   .back { width:44px; height:44px; border-radius:50%; background:#f3f4fa; display:grid; place-items:center; flex:none; }
-  .bar h3 { margin:0; font-size:26px; font-weight:800; letter-spacing:-.5px; }
+  .bar h3 { margin:0; font-size:26px; font-weight:var(--w8); letter-spacing:-.5px; }
   .chips { display:flex; gap:8px; overflow-x:auto; padding:12px 0 8px; scrollbar-width:none; }
   .chips::-webkit-scrollbar { display:none; }
-  .chip { flex:none; padding:8px 14px; border-radius:999px; background:#f3f4fa; font-size:14px; font-weight:700; color:var(--ink); }
+  .chip { flex:none; padding:8px 14px; border-radius:999px; background:#f3f4fa; font-size:14px; font-weight:var(--w7); color:var(--ink); }
   .chip.on { background:var(--violet); color:#fff; }
   .search-in { width:100%; font-size:17px; padding:12px 16px; border-radius:14px; border:2px solid var(--line); outline:none; margin-top:12px; }
   .search-in:focus { border-color:var(--violet); }
@@ -88,10 +97,10 @@
   .ev .where { color:var(--muted); font-size:14px; }
   .ev .sum { font-size:14px; line-height:1.45; color:#3b4262; margin:8px 0 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .ev .tags { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
-  .ev .t { font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:#f0f1f7; color:#4b5170; }
+  .ev .t { font-size:12px; font-weight:var(--w7); padding:3px 10px; border-radius:999px; background:#f0f1f7; color:#4b5170; }
   .ev .t.free { background:var(--lav); color:var(--violet); } .ev .t.fam { background:#e6f0ff; color:var(--blue); } .ev .t.full { background:#ffe3ea; color:#e0245e; }
   .empty { text-align:center; color:var(--muted); padding:50px 20px; font-size:15px; line-height:1.5; }
-  .more { display:block; margin:0 16px; padding:13px; border-radius:16px; background:#f3f4fa; font-weight:700; width:calc(100% - 32px); }
+  .more { display:block; margin:0 16px; padding:13px; border-radius:16px; background:#f3f4fa; font-weight:var(--w7); width:calc(100% - 32px); }
   .meta { color:var(--muted); font-size:13px; padding:8px 16px 0; }
   .thin { margin:16px 16px 0; padding:12px 14px; border-radius:14px; background:#fff6e0; color:#6b4e00; font-size:14px; line-height:1.4; }
   .empty b { color:var(--ink); font-size:18px; }
@@ -107,20 +116,20 @@
   .welcome p { font-size:17px; opacity:.9; margin:0 0 28px; line-height:1.45; }
   .ask { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; padding:18px 16px calc(20px + env(safe-area-inset-bottom)); background:#120c2e; color:#fff; }
   .ask-top { display:flex; align-items:center; justify-content:space-between; }
-  .ask-top button { padding:10px 4px 10px 20px; font-size:16px; font-weight:700; color:#fff; opacity:.85; }
+  .ask-top button { padding:10px 4px 10px 20px; font-size:16px; font-weight:var(--w7); color:#fff; opacity:.85; }
   .steps { display:flex; gap:6px; } .steps i { width:34px; height:5px; border-radius:3px; background:rgba(255,255,255,.25); } .steps i.on { background:#fff; }
-  .ask h1 { margin:22px 0 18px; font-size:clamp(30px, 9vw, 40px); line-height:1.08; font-weight:800; letter-spacing:-1px; }
+  .ask h1 { margin:22px 0 18px; font-size:clamp(30px, 9vw, 40px); line-height:1.08; font-weight:var(--w8); letter-spacing:-1px; }
   .opts { flex:1; display:grid; gap:12px; grid-auto-rows:minmax(120px, 1fr); } .opts.with { grid-template-columns:1fr 1fr; }
   .opts button { position:relative; overflow:hidden; border-radius:22px; background:#2b2350; text-align:left; }
   .opts button::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,.05) 25%, rgba(10,6,30,.8) 100%); }
-  .opts button span { position:absolute; z-index:1; left:16px; right:12px; bottom:14px; color:#fff; font-size:21px; font-weight:800; letter-spacing:-.3px; }
+  .opts button span { position:absolute; z-index:1; left:16px; right:12px; bottom:14px; color:#fff; font-size:21px; font-weight:var(--w8); letter-spacing:-.3px; }
   .opts button:active { transform:scale(.98); } .opts button:focus-visible, .ask-top button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
   .ask h1:has(+ .sub) { font-size:clamp(25px, 7.6vw, 36px); }
   .ask .sub { margin:-10px 0 16px; opacity:.8; font-size:16px; } .opts.likes { flex:none; grid-template-columns:1fr 1fr; grid-auto-rows:96px; padding-bottom:88px; }
   .opts.likes button span { left:13px; right:36px; bottom:10px; font-size:16.5px; line-height:1.15; } .opts.likes button.on { box-shadow:0 0 0 3px #fff; }
   .opts.likes button i { position:absolute; z-index:1; right:10px; top:10px; width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,.85); background:rgba(10,6,30,.3); color:transparent; display:grid; place-items:center; font:800 15px/1 sans-serif; } .opts.likes button.on i { background:#fff; border-color:#fff; color:var(--violet); }
-  .ask .go-on { position:fixed; z-index:3; left:0; right:0; bottom:0; max-width:520px; margin:0 auto; padding:26px 16px calc(16px + env(safe-area-inset-bottom)); background:linear-gradient(180deg, rgba(18,12,46,0), #120c2e 38%); } .ask .go-on button { width:100%; min-height:56px; border-radius:18px; background:#fff; color:var(--ink); font-size:17px; font-weight:800; }
-  .big-btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:17px; border-radius:18px; background:#fff; color:var(--ink); font-size:17px; font-weight:800; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+  .ask .go-on { position:fixed; z-index:3; left:0; right:0; bottom:0; max-width:520px; margin:0 auto; padding:26px 16px calc(16px + env(safe-area-inset-bottom)); background:linear-gradient(180deg, rgba(18,12,46,0), #120c2e 38%); } .ask .go-on button { width:100%; min-height:56px; border-radius:18px; background:#fff; color:var(--ink); font-size:17px; font-weight:var(--w8); }
+  .big-btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:17px; border-radius:18px; background:#fff; color:var(--ink); font-size:17px; font-weight:var(--w8); box-shadow:0 8px 24px rgba(0,0,0,.25); }
   .or { text-align:center; opacity:.7; margin:18px 0 12px; font-size:14px; }
   .welcome .search-in { margin-top:0; border:0; }
   .sugg { margin-top:8px; border-radius:14px; overflow:hidden; background:#fff; }
@@ -132,7 +141,7 @@
   .sheet h3 { margin:0 0 14px; font-size:22px; }
   .sheet .big-btn { background:var(--violet); color:#fff; box-shadow:none; }
   .sheet .sugg { border:1px solid var(--line); }
-  .sheet .lbl { font-size:13px; color:var(--muted); margin:18px 0 6px; font-weight:700; }
+  .sheet .lbl { font-size:13px; color:var(--muted); margin:18px 0 6px; font-weight:var(--w7); }
   .loading { text-align:center; padding:80px 20px; color:var(--muted); }
   .spin { width:34px; height:34px; border-radius:50%; border:4px solid var(--lav); border-top-color:var(--violet); margin:0 auto 14px; animation:sp 0.9s linear infinite; }
   @keyframes sp { to { transform:rotate(360deg); } }
@@ -148,30 +157,29 @@
   @font-face { font-family:"t-histoire"; src:url("fonts/histoire.woff2") format("woff2"); font-display:swap; }
   @font-face { font-family:"t-nature"; src:url("fonts/nature.woff2") format("woff2"); font-display:swap; }
   @font-face { font-family:"t-sport"; src:url("fonts/sport.woff2") format("woff2"); font-display:swap; }
-  @font-face { font-family:"t-jour"; src:url("fonts/jour.woff2") format("woff2"); font-weight:500; font-display:swap; }
   /* fond, encre, encre douce, accent, encre sur accent, bouton discret, titre de section, taille */
   [data-t] { --r:26px; --body:inherit; --k:1; }
   [data-t=jeux]     { --b:15px; --f:"t-jeux";     --bg:#1a1033; --tk:#f3ecff; --soft:#bcaae8; --acc:#29e6ff; --on:#12082a; --two:#3a2670; --head:#5a2fd0; --r:8px; }
   [data-t=cine]     { --b:13.5px; --f:"t-cine";     --bg:#5e0b15; --tk:#fff3dd; --soft:#efc3b0; --acc:#f6c453; --on:#3a0509; --two:#84202b; --head:#8c1522; --r:16px; --k:.9; }
   [data-t=musique]  { --b:14.5px; --f:"t-musique";  --bg:#f4a62a; --tk:#2b1208; --soft:#5f2c0c; --acc:#2b1208; --on:#ffd98a; --two:#ffd07a; --head:#b3480a; --r:30px; --k:.95; }
-  [data-t=livres]   { --b:16px; --f:"t-livres";   --bg:#f4ead2; --tk:#2f2418; --soft:#6d5836; --acc:#5a1f2e; --on:#fbf0d8; --two:transparent; --head:#5a1f2e; --r:12px; --body:Georgia,"Noto Serif",serif; }
+  [data-t=livres]   { --b:16px; --f:"t-livres";   --bg:#f4ead2; --tk:#2f2418; --soft:#6d5836; --acc:#5a1f2e; --on:#fbf0d8; --two:transparent; --head:#5a1f2e; --r:12px; --body:"t-serif",Georgia,"Noto Serif",serif; }
   [data-t=art]      { --b:18.5px; --f:"t-art";      --bg:#fff;    --tk:#1b1b1f; --soft:#5c5c66; --acc:#1d3fe0; --on:#fff;    --two:#ffd8cf; --head:#1d3fe0; --r:24px; --k:1.18; }
   [data-t=chiner]   { --b:18px; --f:"t-chiner";   --bg:#1a5c59; --tk:#fff4dc; --soft:#c4e0d2; --acc:#f2b632; --on:#2a1c05; --two:#124542; --head:#1a5c59; --r:20px; --k:1.18; }
   [data-t=miam]     { --b:16.5px; --f:"t-miam";     --bg:#e3ebbd; --tk:#3b1a12; --soft:#654733; --acc:#b92a19; --on:#fff;    --two:#fff;    --head:#b92a19; --r:32px; }
-  [data-t=histoire] { --b:13px; --f:"t-histoire"; --bg:#2c3440; --tk:#f2ead8; --soft:#c0bcac; --acc:#c9a24b; --on:#1c222b; --two:transparent; --head:#2c3440; --r:3px; --k:.86; --body:Georgia,"Noto Serif",serif; }
+  [data-t=histoire] { --b:13px; --f:"t-histoire"; --bg:#2c3440; --tk:#f2ead8; --soft:#c0bcac; --acc:#c9a24b; --on:#1c222b; --two:transparent; --head:#2c3440; --r:3px; --k:.86; --body:"t-serif",Georgia,"Noto Serif",serif; }
   [data-t=nature]   { --b:16px; --f:"t-nature";   --bg:#1f4a2e; --tk:#eef6e2; --soft:#b9d3b0; --acc:#cfe86b; --on:#17351f; --two:#326845; --head:#1f6b3a; --r:44px 10px 44px 10px; }
   [data-t=sport]    { --b:15.5px; --f:"t-sport";    --bg:#c4251a; --tk:#fff;    --soft:#ffdcd6; --acc:#fff;    --on:#a5180e; --two:#92170d; --head:#c4251a; --r:18px; }
   .tip-head { padding:14px 20px 16px; } .tip-head h3 { margin:0; font-family:var(--f), sans-serif; font-weight:400; font-size:calc(clamp(33px, 10.4vw, 44px) * var(--k)); line-height:1.05; letter-spacing:0; color:var(--head); } 
-  .tip-next { margin:24px 20px 8px; color:var(--muted); font-size:14px; text-align:center; }
+  .tip-next { margin:26px 20px 10px; color:var(--head); font:500 17px/1.3 var(--sans); letter-spacing:-.005em; text-align:center; }
   .tip { margin:0 16px; border-radius:var(--r); overflow:hidden; background:var(--bg); color:var(--tk); box-shadow:0 10px 34px rgba(20,16,40,.18); box-shadow:0 2px 5px rgba(20,16,40,.1), 0 24px 44px -20px color-mix(in srgb, var(--head) 62%, #14102866); cursor:pointer; transition:transform .3s cubic-bezier(.2,.85,.25,1); }
   .tip .ph { position:relative; height:clamp(290px, 88vw, 420px); background:#2b2350; overflow:hidden; } .tip .ph::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,30,0) 38%, rgba(10,6,30,.42) 62%, rgba(10,6,30,.86)); }
   .tip .on { position:absolute; z-index:1; left:22px; right:22px; bottom:20px; color:#fff; }
   .tip .on b { display:block; margin-top:12px; font-family:var(--f), sans-serif; font-weight:400; font-size:calc(clamp(33px, 10.6vw, 44px) * var(--k)); line-height:1.06; text-shadow:0 2px 10px rgba(0,0,0,.55); overflow-wrap:break-word; }
-  .tip .seal { position:absolute; z-index:2; right:16px; top:16px; padding:10px 17px 11px; border-radius:999px; white-space:nowrap; color:#fff; font:500 14.5px/1 "t-jour", system-ui, sans-serif; background:rgba(16,11,28,.62); border:1px solid rgba(255,255,255,.5); }
+  .tip .seal { position:absolute; z-index:2; right:16px; top:16px; padding:10px 17px 11px; border-radius:999px; white-space:nowrap; color:#fff; font:500 14.5px/1 var(--sans); background:rgba(16,11,28,.62); border:1px solid rgba(255,255,255,.5); }
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { .tip .seal { background:rgba(16,11,28,.44); -webkit-backdrop-filter:blur(14px) saturate(1.4) brightness(.74); backdrop-filter:blur(14px) saturate(1.4) brightness(.74); } }
-  .tip .kind { display:inline-block; padding:5px 12px; border-radius:min(var(--r), 999px); background:var(--acc); color:var(--on); font-size:13px; font-weight:800; } .tip[data-t=nature] .kind, [data-t=nature] .kind { border-radius:12px 3px 12px 3px; }
-  .tip .in { position:relative; z-index:1; margin-top:-1px; padding:23px 22px 24px; background:var(--bg); } .tip p { margin:0; font-family:var(--body); font-size:17px; line-height:1.55; color:var(--tk); } .tip .why { margin-top:12px; color:var(--soft); font-size:13.5px; }
-  .tip .two { display:flex; gap:9px; margin-top:22px; } .tip .two .tb { flex:1 1 auto; padding-inline:10px; white-space:nowrap; }
+  .tip .kind { display:inline-block; padding:5px 12px; border-radius:min(var(--r), 999px); background:var(--acc); color:var(--on); font-size:13px; font-weight:var(--w8); } .tip[data-t=nature] .kind, [data-t=nature] .kind { border-radius:12px 3px 12px 3px; }
+  .tip .in { position:relative; z-index:1; margin-top:-1px; padding:23px 22px 24px; background:var(--bg); } .tip p { margin:0; font-family:var(--body); font-size:17px; line-height:1.55; color:var(--tk); } .tip .why { margin-top:18px; padding-top:15px; border-top:1px solid color-mix(in srgb, var(--soft) 30%, transparent); color:var(--soft); font:400 15px/1.35 var(--sans); } .tip .why b { color:var(--tk); font-weight:500; -webkit-text-stroke:0; }
+  .tip .two { display:flex; gap:9px; margin-top:20px; } .tip .two .tb { flex:1 1 auto; padding-inline:10px; white-space:nowrap; }
   /* un bouton par univers : pixel, ticket, disque, reliure, coup de pinceau, étiquette, menu, pierre, feuille, dossard */
   .tb { position:relative; flex:1; min-height:50px; padding:9px 12px; display:flex; align-items:center; justify-content:center; border-radius:16px; background:var(--two); color:var(--tk); font-family:var(--f), sans-serif; font-weight:400; font-size:var(--b, 16px); line-height:1.1; text-align:center; text-decoration:none; transition:transform .18s cubic-bezier(.2,.8,.2,1); }
   .tb.main { background:var(--acc); color:var(--on); } .tb:active { transform:scale(.95); } .tb:focus-visible { outline:3px solid var(--tk); outline-offset:3px; }
@@ -187,7 +195,7 @@
   [data-t=nature] .tb { border-radius:26px 7px 26px 7px; }
   [data-t=sport] .tb { border-radius:6px; transform:skewX(-9deg); } [data-t=sport] .tb:active { transform:skewX(-9deg) scale(.95); }
   .tip[data-place] .two .tb, .dt .tb { min-width:0; } [data-t=chiner] .two .tb, [data-t=chiner] .dt-bar .tb { padding-left:29px; padding-right:12px; } [data-t=cine] .two .tb { padding-inline:15px; }
-  .askme { display:block; width:calc(100% - 32px); min-height:48px; padding:8px 10px; border-radius:16px; font-size:15px; font-weight:800; margin:12px 16px 0; background:var(--lav); color:var(--violet); transition:transform .18s; } .askme:active { transform:scale(.96); }
+  .askme { display:block; width:calc(100% - 32px); min-height:48px; padding:8px 10px; border-radius:16px; font-size:15px; font-weight:var(--w8); margin:12px 16px 0; background:var(--lav); color:var(--violet); transition:transform .18s; } .askme:active { transform:scale(.96); }
   .tip.wait .ph img { transform:scale(1.14); } .tip.wait :is(.seal, .kind, .on b, .in p, .why, .two) { opacity:0; }
   .tip.enter { animation:tipcard .55s cubic-bezier(.16,.9,.25,1) both; } .tip.enter .ph img { animation:tipzoom 1.6s cubic-bezier(.16,.8,.25,1) both; }
   .tip.enter :is(.kind, .on b, .in p, .why, .two) { animation:tiprise .7s cubic-bezier(.16,.9,.25,1) var(--d, 0s) both; } .tip .kind { --d:.2s; } .tip .on b { --d:.28s; } .tip .in p { --d:.42s; } .tip .why { --d:.52s; } .tip .two { --d:.62s; }
@@ -196,7 +204,7 @@
   @keyframes tipcard { from { transform:translateY(18px); } } @keyframes tipzoom { from { transform:scale(1.14); } } @keyframes tiprise { from { transform:translateY(16px); opacity:0; } }
   /* la fiche du lieu porte les mêmes couleurs */
   .dt[data-t], .dt[data-t] .dt-body { background:var(--bg); color:var(--tk); } .dt[data-t] h1, .dt[data-t] h2 { font-family:var(--f), sans-serif; font-weight:400; letter-spacing:0; } .dt[data-t] h1 { font-size:calc(clamp(29px, 8.4vw, 38px) * var(--k)); } .dt[data-t] h2 { font-size:calc(24px * var(--k)); }
-  .dt[data-t] .kind { display:inline-block; padding:6px 13px; border-radius:10px; background:var(--acc); color:var(--on); font-size:13.5px; font-weight:800; } .dt[data-t] .txt-full, .dt[data-t] .hrs-full { font-family:var(--body); color:var(--tk); } .dt[data-t] .fact span, .dt[data-t] .careful, .dt[data-t] .src { color:var(--soft); }
+  .dt[data-t] .kind { display:inline-block; padding:6px 13px; border-radius:10px; background:var(--acc); color:var(--on); font-size:13.5px; font-weight:var(--w8); } .dt[data-t] .txt-full, .dt[data-t] .hrs-full { font-family:var(--body); color:var(--tk); } .dt[data-t] .fact span, .dt[data-t] .careful, .dt[data-t] .src { color:var(--soft); }
   .dt[data-t] .fact .tile { background:var(--acc); color:var(--on); } .dt[data-t] .dt-bar { background:var(--bg); box-shadow:0 -6px 22px rgba(0,0,0,.18); } .dt[data-t] .dt-bar .tb { flex:1; min-height:54px; padding:9px 12px; } .dt[data-t] .dt-bar .tb.main { flex:1.4; }
   .ev[data-t] h4 { font-family:var(--f), sans-serif; font-weight:400; font-size:calc(23px * var(--k)); color:var(--head); }
   .dt .hrs-full { margin:0; font-size:15.5px; line-height:1.6; color:#333a5c; white-space:pre-line; } .dt .careful { margin:8px 0 0; color:var(--muted); font-size:13.5px; line-height:1.45; }
@@ -227,21 +235,47 @@
   .dt-top button { flex:none; width:46px; height:46px; border-radius:50%; background:#fff; color:var(--ink); display:grid; place-items:center; box-shadow:0 3px 12px rgba(0,0,0,.25); font-size:22px; line-height:1; }
   .dt-top button:first-child { margin-right:auto; } .dt-top .fav.on { color:#e0245e; }
   .dt-body { position:relative; z-index:2; margin-top:-24px; padding:22px 20px 0; border-radius:26px 26px 0 0; background:#fff; }
-  .dt .tags { display:flex; gap:7px; flex-wrap:wrap; } .dt .t { font-size:13px; font-weight:700; padding:5px 12px; border-radius:999px; background:#f0f1f7; color:#4b5170; }
+  .dt .tags { display:flex; gap:7px; flex-wrap:wrap; } .dt .t { font-size:13px; font-weight:var(--w7); padding:5px 12px; border-radius:999px; background:#f0f1f7; color:#4b5170; }
   .dt .t.free { background:var(--lav); color:var(--violet); } .dt .t.fam { background:#e6f0ff; color:var(--blue); } .dt .t.full { background:#ffe3ea; color:#e0245e; }
-  .dt h1 { margin:12px 0 18px; font-size:clamp(25px, 7.4vw, 34px); line-height:1.12; font-weight:800; letter-spacing:-.7px; overflow-wrap:break-word; }
+  .dt h1 { margin:12px 0 18px; font-size:clamp(25px, 7.4vw, 34px); line-height:1.12; font-weight:var(--w8); letter-spacing:-.7px; overflow-wrap:break-word; }
   .fact { display:flex; gap:14px; align-items:center; margin-bottom:14px; } .fact .tile { width:48px; height:48px; border-radius:14px; } .fact .tile svg { width:24px; height:24px; }
-  .fact b { display:block; font-size:17px; line-height:1.25; } .fact span { display:block; margin-top:2px; color:var(--muted); font-size:15px; line-height:1.35; } .fact .hot { color:#d81f45; font-weight:700; }
-  .dt h2 { margin:26px 0 10px; font-size:22px; font-weight:800; letter-spacing:-.4px; }
+  .fact b { display:block; font-size:17px; line-height:1.25; } .fact span { display:block; margin-top:2px; color:var(--muted); font-size:15px; line-height:1.35; } .fact .hot { color:#d81f45; font-weight:var(--w7); }
+  .dt h2 { margin:26px 0 10px; font-size:22px; font-weight:var(--w8); letter-spacing:-.4px; }
   .dt .txt-full { margin:0; font-size:16px; line-height:1.6; color:#333a5c; white-space:pre-line; overflow-wrap:break-word; }
   .dt .txt-full.cut { max-height:15.4em; overflow:hidden; -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
-  .dt .unfold { margin-top:8px; padding:8px 0; font-size:16px; font-weight:800; color:var(--violet); }
-  .dt .dates { display:flex; flex-wrap:wrap; gap:8px; } .dt .dates span { padding:8px 13px; border-radius:12px; background:#f3f4fa; font-size:14px; font-weight:700; }
+  .dt .unfold { margin-top:8px; padding:8px 0; font-size:16px; font-weight:var(--w8); color:var(--violet); }
+  .dt .dates { display:flex; flex-wrap:wrap; gap:8px; } .dt .dates span { padding:8px 13px; border-radius:12px; background:#f3f4fa; font-size:14px; font-weight:var(--w7); }
   .dt .src { margin:16px 0 0; color:var(--muted); font-size:12px; } .dt .row { margin:0 -20px; padding-left:20px; scroll-padding-left:20px; } .dt .row .tcard { flex-basis:150px; height:200px; }
   .dt-end { height:calc(110px + env(safe-area-inset-bottom)); }
   .dt-bar { position:fixed; left:0; right:0; bottom:0; z-index:4; max-width:520px; margin:0 auto; display:flex; gap:10px; padding:12px 16px calc(14px + env(safe-area-inset-bottom)); background:#fff; box-shadow:0 -6px 22px rgba(28,37,84,.1); }
-  .dt-bar a:not(.tb) { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:54px; padding:6px 8px; border-radius:17px; font-size:16px; font-weight:800; line-height:1.2; text-align:center; text-decoration:none; color:var(--violet); background:var(--lav); }
+  .dt-bar a:not(.tb) { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:54px; padding:6px 8px; border-radius:17px; font-size:16px; font-weight:var(--w8); line-height:1.2; text-align:center; text-decoration:none; color:var(--violet); background:var(--lav); }
   .dt-bar a.main:not(.tb) { flex:1.5; color:#fff; background:var(--violet); } .dt-bar small { max-width:100%; font-size:11.5px; font-weight:500; opacity:.85; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* Le week-end de Gav et « Mon planning » : une ligne avec ses arrêts */
+  .plus { color:#fff; background:#1b1147; border-radius:0 0 30px 30px; } .plus-in { padding:calc(22px + env(safe-area-inset-top)) 20px 26px; }
+  .plus-top { display:flex; align-items:center; justify-content:space-between; gap:12px; } .plus-top h1 { margin:0; font-size:26px; } .plus-top span { flex:none; padding:7px 13px; border-radius:999px; background:#d8cfff; color:#2a1a78; font-size:14px; font-weight:var(--w8); line-height:1; }
+  .gav { margin-top:34px; min-height:120px; } .gav h2 { margin:0; text-wrap:balance; font-size:clamp(33px, 10.2vw, 44px); line-height:1.02; letter-spacing:-.035em; font-weight:var(--w8); } .gav p { margin:12px 0 0; font-size:17px; line-height:1.45; color:#d6cff5; } .gav .spin { margin:40px auto; border-color:rgba(255,255,255,.2); border-top-color:#fff; }
+  .gav .line { position:relative; display:flex; justify-content:space-between; margin:28px 0 24px; } .gav .line::before { content:""; position:absolute; left:32px; right:32px; top:31px; border-top:3px dotted #a99bff; }
+  .gav .line div { position:relative; width:64px; text-align:center; font-size:13.5px; line-height:1.3; color:#d6cff5; } .gav .line b { display:block; margin-top:9px; color:#fff; font-size:14.5px; }
+  .gav .ring { display:block; position:relative; width:64px; height:64px; border-radius:50%; overflow:hidden; border:3px solid #a99bff; background:#3b2c86; box-shadow:0 0 0 5px #1b1147; } .gav .line:has(> :only-child) { justify-content:center; }
+  .gav .go { width:100%; min-height:54px; border-radius:17px; background:#fff; color:var(--ink); font-size:16.5px; font-weight:var(--w8); transition:transform .18s cubic-bezier(.2,.8,.2,1); } .gav .go:active { transform:scale(.97); }
+  .gav-in { padding:12px 20px 0; } .gavp .dt-top { height:auto; } .gavp .dt-top b { visibility:hidden; } .gavp .dt-top.solid > div { box-shadow:none; } .gav-in h1 { margin:8px 0 14px; font-size:clamp(34px, 10.4vw, 44px); letter-spacing:-.035em; line-height:1.02; }
+  .say { position:relative; margin:0 0 30px; padding:18px 20px 20px; border-radius:22px 22px 22px 6px; background:var(--lav); font-size:17px; line-height:1.5; } .say span { display:block; margin-top:8px; font-weight:var(--w8); color:var(--violet); }
+  .gav-in h2, .myplan h2 { margin:30px 0 18px; font-size:22px; font-weight:var(--w8); letter-spacing:-.02em; } .myplan { padding:28px 20px 0; scroll-margin-top:0; } .myplan > h3 { margin:0 0 16px; font-size:26px; } .myplan .none { margin:0; color:var(--muted); font-size:16px; line-height:1.5; }
+  .rest { margin:-6px 0 0; color:var(--muted); font-size:16px; line-height:1.5; }
+  .stop, .leg { position:relative; padding-left:30px; } .stop::before, .leg::before { content:""; position:absolute; left:8px; top:0; bottom:0; border-left:3px solid var(--violet); } .stop::before { top:9px; } .leg::before { border-left-style:dotted; }
+  .stop::after { content:""; box-sizing:border-box; position:absolute; left:0; top:2px; width:19px; height:19px; border-radius:50%; background:#fff; border:5px solid var(--violet); } .route .stop:last-child::before { bottom:auto; height:0; border:0; }
+  .stop .at { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; margin-bottom:11px; line-height:1.25; } .stop .at b { font-size:19px; letter-spacing:-.01em; } .stop .at span { color:var(--muted); font-size:14px; }
+  .stop .ph { position:relative; height:clamp(140px, 42vw, 190px); border-radius:20px; overflow:hidden; background:#d9d3f8; } .stop h4 { margin:13px 0 3px; font-size:19px; line-height:1.2; overflow-wrap:anywhere; } .stop .where { color:var(--muted); font-size:14.5px; line-height:1.35; }
+  .stop p { margin:9px 0 0; font-size:16px; line-height:1.5; color:#333a5c; } .stop small { display:block; margin-top:7px; color:var(--muted); font-size:13px; line-height:1.4; } .warn { margin-top:10px; padding:10px 13px; border-radius:12px; background:#fff0d6; color:#5f4300; font-size:14px; line-height:1.4; }
+  .stop .act { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; } .stop .act button { min-height:44px; padding:8px 16px; border-radius:999px; background:#f3f4fa; font-size:14.5px; font-weight:var(--w7); } .stop .act button:first-child { background:var(--lav); color:var(--violet); } .stop .act button.ok { background:#dff6ea; color:#0d6b43; } .stop .act button:active { transform:scale(.95); }
+  .leg { min-height:52px; padding-top:18px; padding-bottom:18px; color:var(--muted); font-size:14px; line-height:1.2; } .leg::before { top:6px; bottom:6px; } .leg .warn { margin:0; } .stop:has(+ .leg) { padding-bottom:4px; }
+  .cal-all { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:56px; padding:8px 14px; border-radius:18px; background:var(--violet); color:#fff; font-size:16px; font-weight:var(--w8); line-height:1.2; } .cal-all svg { width:22px; height:22px; flex:none; } .cal-all:active { transform:scale(.97); }
+  .planbox { display:flex; gap:9px; margin:18px 0 20px; } .planbox button { flex:1; min-height:50px; padding:8px 10px; border-radius:16px; background:#dff6ea; color:#0d6b43; font-size:15.5px; font-weight:var(--w8); line-height:1.2; } .planbox button.main { background:var(--lav); color:var(--violet); } .planbox button:active { transform:scale(.96); }
+  .dt-bar button { flex:1; min-height:54px; padding:6px 8px; border-radius:17px; font-size:16px; font-weight:var(--w8); line-height:1.2; color:var(--violet); background:var(--lav); } .dt-bar button.main { flex:1.4; background:var(--violet); color:#fff; } .dt-bar button:active { transform:scale(.96); }
+  .cal-g { padding:16px 0 6px; border-top:1px solid var(--line); } .cal-g h4 { margin:0 0 4px; font-size:18px; } .cal-g p { margin:0 0 10px; color:var(--muted); font-size:14px; line-height:1.4; } .cal-g a, .cal-g button { display:block; width:100%; margin-bottom:9px; padding:12px 16px; border-radius:16px; background:var(--lav); color:var(--ink); text-decoration:none; text-align:left; } .cal-g a b { display:block; font-size:16px; line-height:1.25; } .cal-g a span { font-size:14px; color:#454d78; } .cal-g a.ok { background:#dff6ea; } .cal-g a.ok span::after { content:"  ✓"; color:#0d6b43; } .cal-g button { min-height:52px; text-align:center; color:var(--violet); font-weight:var(--w8); }
+  #toast { position:fixed; z-index:2100; left:16px; right:16px; bottom:calc(92px + env(safe-area-inset-bottom)); max-width:488px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:6px 8px 6px 18px; min-height:52px; border-radius:17px; background:var(--ink); color:#fff; font-size:15.5px; opacity:0; transform:translateY(16px); pointer-events:none; transition:opacity .2s, transform .28s cubic-bezier(.2,.85,.25,1); } #toast.on { opacity:1; transform:none; pointer-events:auto; } #toast button { min-height:44px; padding:0 14px; font-weight:var(--w8); color:#cfc7ff; }
+  nav button { position:relative; } nav em { position:absolute; top:2px; left:calc(50% + 7px); min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--violet); color:#fff; font:600 11px/18px var(--sans); }
 
   /* Navigation flottante */
   nav { position:fixed; left:0; right:0; bottom:0; z-index:1000; background:rgba(255,255,255,.92); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); border-top:1px solid rgba(28,37,84,.08);
@@ -251,7 +285,7 @@
   @media (prefers-reduced-motion:reduce) { nav { transition:none; } }
   nav button { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11.5px; font-weight:600; color:var(--ink); padding:7px 0 6px; border-radius:20px; white-space:nowrap; transition:background .2s, color .2s; }
   nav button svg { width:23px; height:23px; }
-  nav button.on { background:var(--lav); color:var(--violet); font-weight:800; }
+  nav button.on { background:var(--lav); color:var(--violet); font-weight:var(--w8); }
 </style>
 </head>
 <body>
@@ -259,6 +293,7 @@
 <nav id="navwrap"><div class="in" id="nav"></div></nav>
 <div id="detail"></div>
 <div id="sheet"></div>
+<div id="toast" role="status"></div>
 <script>
 /* =========================================================
    Sources
@@ -319,12 +354,19 @@ const TXT = {
   uncov:p => `${p} n'est pas encore couvert`, uncov_txt:"Aucun agenda public gratuit n'est encore branché ici. En attendant, voici les zones couvertes les plus proches :",
   thin:n => `Couverture encore partielle ici : seulement ${n} sortie${n > 1 ? "s" : ""} connue${n > 1 ? "s" : ""}. Il y en a sûrement d'autres.`,
   within:(n, k, p) => `${n} à moins de ${k} km de ${p}`, nofilter:"Rien pour ces filtres. Essaie une autre période.",
-  search:"Rechercher", search_ph:"Concert, expo, lieu…", search_min:"Tape au moins 2 lettres : un artiste, un lieu, « jazz », « marché »…", search_none:"Aucun résultat sur les 30 prochains jours.",
-  home:"Découvrir", agenda:"Agenda", map:"Carte", favs:"Mes favoris", profile:"Profil", favs_none:"Appuie sur ♡ sur une sortie pour la retrouver ici.", mapoff:"Carte indisponible hors connexion.",
+  search:"Rechercher", search_ph:"Concert, expo, lieu…", search_min:"Tape au moins 2 lettres : un artiste, un lieu, « jazz », « marché »…", search_none:"Aucun résultat sur les 30 prochains jours.",
+  home:"Découvrir", map:"Carte", favs:"Mes favoris", favs_tab:"Favoris", profile:"Profil", favs_none:"Appuie sur ♡ sur une sortie pour la retrouver ici.", mapoff:"Carte indisponible hors connexion.",
   zone:"Ma zone", change:"Changer de lieu ou de rayon", lang:"Langue", sources:"Sources", live:"en direct", updated:d => `mis à jour le ${d}`, down:"indisponible", covered:"Villes et régions couvertes hors de France", credits:"Crédits",
-  q_likes:"Qu'est-ce qui te plaît ?", q_likes_sub:"Choisis tout ce que tu aimes.", lets:"C'est parti", tip:"Tu connais ?", tip_day:"Recommandation du jour", tip_next:"Demain, une nouvelle trouvaille.", because:l => `Parce que tu aimes : ${l}`, see_place:"Voir le lieu", known:"Je connais déjà", tell_me:"Dis-moi ce que tu aimes",
+  q_likes:"Qu'est-ce qui te plaît ?", q_likes_sub:"Choisis tout ce que tu aimes.", lets:"C'est parti", tip:"Tu connais ?", tip_day:"Recommandation du jour", tip_next:"Demain, une nouvelle trouvaille.", because:"Parce que tu aimes :", see_place:"Voir le lieu", known:"Je connais déjà", tell_me:"Dis-moi ce que tu aimes",
   site:"Voir le site", hours:"Horaires", careful:"Indiqués par des contributeurs : vérifie avant de te déplacer.", nohours:"Horaires inconnus : vérifie avant de te déplacer.", always:"Ouvert en permanence", places:"Lieux", events:"Sorties", also:"Côté sorties, pour toi", osm:"© Contributeurs OpenStreetMap (ODbL)", away:(d, w) => w ? `à ${d}` : `à ${d} d'ici`,
   stats:"Statistiques anonymes", stats_txt:"On compte les visites pour améliorer l'app, avec GoatCounter : pas de nom, pas de cookie, jamais ta position exacte (au mieux ton pays ou ta région), et ton adresse IP n'est pas conservée. Ton téléphone garde seulement la date de ta première et de ta dernière visite, 13 mois au plus.", stats_on:"Activées", stats_off:"Désactivées",
+  gav_h:"Ton week-end est prêt", gav_h2:"Ton prochain week-end est prêt", gav_done:"Ton week-end est calé", gav_sub:n => `Gav t'a calé ${n} sorties. Tu n'as plus qu'à y aller.`, gav_open:"Voir le week-end", gav_none:"Je n'ai rien trouvé d'assez sûr pour ce week-end. Je regarde à nouveau à ta prochaine visite.", gav_t:"Ton week-end", gav_t2:"Le week-end prochain", by:"par Gav",
+  gav_in:(l, k, n) => `${l ? "Je suis parti de ce que tu aimes" : "J'ai gardé le meilleur"}, avec du temps pour souffler.${k ? " Deux sorties par jour au maximum : avec des enfants, c'est bien assez." : ""}${n ? " Et rien le soir." : ""}`,
+  gav_off:x => `C'est ${x} : beaucoup de lieux sont fermés, alors je n'ai rien prévu.`, gav_next:(d, h, t) => `Prochaine sortie : ${d}${h ? " à " + h : ""}, ${t}.`, xmas:"Noël", newyear:"le jour de l'an", why_one:d => `Une seule date annoncée : ${d}.`, why_like:l => `Pile dans ce que tu aimes : ${l}.`, why_kids:"Pensé pour les enfants.", why_last:d => `Ça se termine le ${d}.`, why_flex:(a, b, h) => `Viens quand tu veux entre ${a} et ${b}, je t'ai mis ${h}.`, why_free:"Et c'est gratuit.",
+  check_h:"Horaires donnés par des contributeurs : vérifie avant d'y aller.", swap:"Autre idée", drop:"Retirer", no_swap:"Je n'ai rien d'autre de sûr ce jour-là.", around_h:h => `vers ${h}`, open_h:(a, b) => `ouvert de ${a} à ${b}`, leg_far:k => `${k} de trajet`,
+  add_all:"Ajouter à mon planning", add_one:"Ajouter à mon planning", in_plan:"Dans ton planning", added:"C'est dans ton planning", removed:"Retiré de ton planning", undo:"Annuler", see:"Voir", mine:"Mon planning", see_mine:"Voir mon planning", plan:"Planning", coming:"Mes sorties prévues", plan_none:"Rien de prévu pour l'instant. Ajoute le week-end de Gav, ou une sortie depuis sa fiche.", cal_add:"Ajouter au calendrier", cal_all:n => n > 1 ? `Mettre les ${n} sorties dans mon calendrier` : "Mettre dans mon calendrier", cal_sent:"Envoyé au calendrier",
+  cal_t:"Dans quel calendrier ?", cal_g:"Google Agenda", cal_g_note:"Une sortie à la fois : appuie, puis enregistre.", cal_f:"iPhone, Outlook ou autre", cal_f_note:"Un fichier avec toutes les sorties. Rappels la veille et 1 h avant.", cal_rem:"Avec Google Agenda, les rappels sont ceux que tu as déjà réglés.", cal_end:"Heure de fin non précisée.", cal_by:"Ajouté avec StreetEZ.",
+  gone:"Cette sortie n'apparaît plus dans l'agenda officiel. Vérifie avant d'y aller.", moved:h => `L'horaire a changé : c'est maintenant à ${h}. Pense à corriger ton calendrier.`, clash:"Deux sorties se chevauchent.",
   about:"À propos", nodesc:"L'organisateur n'a pas donné de description.", dates:"Prochaines dates", alike:"Ça peut aussi te plaire", unfold:"Lire la suite", ages:(a, b) => b && b < 99 ? `De ${a || 0} à ${b} ans` : `Dès ${a} ans`, close:"Fermer", source:"Source",
   data:"Données", images:"Les images appartiennent à leurs organisateurs. Photos d'illustration : StockSnap (CC0).", illus:"Photo d'illustration", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
  en: { tonight:"Tonight", weekend:"This weekend", week:"This week", month:"This month", count:n => `${n} event${n === 1 ? "" : "s"}`,
@@ -343,11 +385,18 @@ const TXT = {
   thin:n => `Coverage is still thin here: only ${n} known event${n === 1 ? "" : "s"}. There are surely more.`,
   within:(n, k, p) => `${n} within ${k} km of ${p}`, nofilter:"Nothing for these filters. Try another period.",
   search:"Search", search_ph:"Concert, exhibition, venue…", search_min:"Type at least 2 letters: an artist, a venue, “jazz”, “market”…", search_none:"No results in the next 30 days.",
-  home:"Discover", agenda:"Agenda", map:"Map", favs:"Saved", profile:"Profile", favs_none:"Tap ♡ on an event to find it here.", mapoff:"The map isn't available offline.",
+  home:"Discover", map:"Map", favs:"Saved", favs_tab:"Saved", profile:"Profile", favs_none:"Tap ♡ on an event to find it here.", mapoff:"The map isn't available offline.",
   zone:"My area", change:"Change place or radius", lang:"Language", sources:"Sources", live:"live", updated:d => `updated ${d}`, down:"unavailable", covered:"Cities and regions covered outside France", credits:"Credits",
-  q_likes:"What are you into?", q_likes_sub:"Pick everything you like.", lets:"Let's go", tip:"Been here?", tip_day:"Today's recommendation", tip_next:"A new find tomorrow.", because:l => `Because you like: ${l}`, see_place:"See the place", known:"I know it", tell_me:"Tell me what you like",
+  q_likes:"What are you into?", q_likes_sub:"Pick everything you like.", lets:"Let's go", tip:"Been here?", tip_day:"Today's recommendation", tip_next:"A new find tomorrow.", because:"Because you like:", see_place:"See the place", known:"I know it", tell_me:"Tell me what you like",
   site:"Visit the website", hours:"Opening hours", careful:"Provided by volunteers: check before you go.", nohours:"Hours unknown: check before you go.", always:"Always open", places:"Places", events:"Events", also:"Events for you", osm:"© OpenStreetMap contributors (ODbL)", away:(d, w) => w ? `a ${parseInt(d)}-minute walk away` : `${d} away`,
   stats:"Anonymous statistics", stats_txt:"We count visits to improve the app, using GoatCounter: no name, no cookies, never your exact location (at most your country or region), and your IP address isn't kept. Your phone only stores the dates of your first and last visit, for 13 months at most.", stats_on:"On", stats_off:"Off",
+  gav_h:"Your weekend is ready", gav_h2:"Your next weekend is ready", gav_done:"Your weekend is set", gav_sub:n => `Gav lined up ${n} outings. All you have to do is go.`, gav_open:"See the weekend", gav_none:"I haven't found anything I'm sure enough about for this weekend. I'll look again next time you visit.", gav_t:"Your weekend", gav_t2:"Next weekend", by:"by Gav",
+  gav_in:(l, k, n) => `${l ? "I started from what you like" : "I kept the best"}, with time to breathe.${k ? " Two outings a day at most: that's plenty with kids." : ""}${n ? " And nothing at night." : ""}`,
+  gav_off:x => `It's ${x}: a lot of places are closed, so I left it empty.`, gav_next:(d, h, t) => `Next up: ${d}${h ? " at " + h : ""}, ${t}.`, xmas:"Christmas Day", newyear:"New Year's Day", why_one:d => `Only one date listed: ${d}.`, why_like:l => `Right up your street: ${l}.`, why_kids:"Made for kids.", why_last:d => `It ends on ${d}.`, why_flex:(a, b, h) => `Come any time between ${a} and ${b}. I put you down for ${h}.`, why_free:"And it's free.",
+  check_h:"Hours provided by volunteers: check before you go.", swap:"Another idea", drop:"Remove", no_swap:"I have nothing else I'm sure of that day.", around_h:h => `around ${h}`, open_h:(a, b) => `open ${a} to ${b}`, leg_far:k => `${k} away`,
+  add_all:"Add to my planner", add_one:"Add to my planner", in_plan:"In your planner", added:"It's in your planner", removed:"Removed from your planner", undo:"Undo", see:"View", mine:"My planner", see_mine:"See my planner", plan:"Planner", coming:"My planned outings", plan_none:"Nothing planned yet. Add Gav's weekend, or an event from its page.", cal_add:"Add to calendar", cal_all:n => n > 1 ? `Put all ${n} outings in my calendar` : "Put it in my calendar", cal_sent:"Sent to calendar",
+  cal_t:"Which calendar?", cal_g:"Google Calendar", cal_g_note:"One outing at a time: tap, then save.", cal_f:"iPhone, Outlook or other", cal_f_note:"One file with every outing. Reminders the day before and 1 h before.", cal_rem:"With Google Calendar, you get the reminders you've already set.", cal_end:"End time not given.", cal_by:"Added with StreetEZ.",
+  gone:"This event is no longer in the official listings. Check before you go.", moved:h => `The time has changed: it's now ${h}. Remember to update your calendar.`, clash:"Two outings overlap.",
   about:"About", nodesc:"The organiser hasn't given a description.", dates:"Upcoming dates", alike:"You might also like", unfold:"Read more", ages:(a, b) => b && b < 99 ? `Ages ${a || 0} to ${b}` : `Ages ${a} and up`, close:"Close", source:"Source",
   data:"Data", images:"Images belong to their organisers. Stock photos: StockSnap (CC0).", illus:"Stock photo", oa:"OpenAgenda via Opendatasoft (ODbL)", dt:"DATAtourisme (Licence Ouverte 2.0)" },
 };
@@ -416,8 +465,11 @@ function countDay() { // une fois par jour : nouvelle personne, ou quelqu'un qui
 }
 const countPanel = () => COUNT ? `<div class="panel"><label>${tr("stats")}</label>${tr("stats_txt")}<br><br><button class="chip ${store.get("nocount", false) ? "" : "on"}" data-count-toggle>${tr(store.get("nocount", false) ? "stats_off" : "stats_on")}</button></div>` : "";
 
+// À chaque ouverture, l'accueil commence ailleurs : autre événement en vitrine, autres photos d'ambiance
+let TURN = (store.get("turn", 0) + 1) % 100000; store.set("turn", TURN);
+const rotate = (a, n) => a.length ? [...a.slice(n % a.length), ...a.slice(0, n % a.length)] : a;
 const S = { place: store.get("place", null), radius: store.get("radius", 10), events: null, status: "", view: "home",
-            range: null, prefs: store.get("prefs", null), ask: 0, q: "", cat: null, free: false, family: false, shown: 30, favs: store.get("favs", {}), sources: {}, tz: DEVICE_TZ, places: null, spots: store.get("spots", {}) };
+            range: null, prefs: store.get("prefs", null), ask: 0, q: "", cat: null, free: false, family: false, shown: 30, favs: store.get("favs", {}), sources: {}, tz: DEVICE_TZ, places: null, spots: store.get("spots", {}), plan: store.get("plan", []) };
 
 /* ---------- Lieu : géolocalisation, adresse, recherche ---------- */
 async function reverseGeocode(lat, lon) {
@@ -529,7 +581,7 @@ async function fetchTiles(lat, lon, radius) {
 }
 async function fetchWorld(lat, lon, radius) { return worldIndex ? tilesAround(worldIndex, "data/world", 2, lat, lon, radius) : []; }
 
-function untag(title) { const m = /^\s*\[([^\]]{2,40})\]\s*[:–-]?\s*(\S.{2,})$/.exec(title); return m ? { title: cap(m[2]), tag: m[1] } : { title }; }
+function untag(title) { title = title.replace(/^\s*\[([^\[\]]+)\]\s*$/, "$1"); const m = /^\s*\[([^\]]{2,40})\]\s*[:–-]?\s*(\S.{2,})$/.exec(title); return m ? { title: cap(m[2]), tag: m[1] } : { title }; }
 const sameKey = s => fold(s).replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 40);
 async function loadEvents() {
   const place = S.place, { lat, lon } = place, radius = S.radius;
@@ -710,9 +762,9 @@ const I = {
 };
 const NAV = [
   ["home",`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>`],
-  ["agenda",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`],
-  ["map",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.6"/></svg>`],
   ["favs",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg>`],
+  ["plan",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="18.500" r="2.5"/><path d="M8.500 5.500H15a3.250 3.250 0 0 1 0 6.500H9a3.250 3.250 0 0 0 0 6.500h6.500"/></svg>`],
+  ["map",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.6"/></svg>`],
   ["profile",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`],
 ];
 /* ---------- Photos d'ambiance ----------
@@ -756,7 +808,7 @@ function theme(ev) { const t = fold(`${ev.tag || ""} ${ev.title}`); return THEME
 // Distribution à tour de rôle, par date : deux événements voisins n'ont pas la même photo
 function giveAmbiance(events) {
   const turn = {}, when = e => { const p = e.periods[0]; return p.start_date + (p.start_time || "99") + e.title; };
-  for (const e of [...events].sort((a, b) => when(a).localeCompare(when(b)))) { const k = theme(e), i = turn[k] = (turn[k] ?? -1) + 1; e.amb = AMBIANCE[k][i % AMBIANCE[k].length]; }
+  for (const e of [...events].sort((a, b) => when(a).localeCompare(when(b)))) { const k = theme(e), i = turn[k] = (turn[k] ?? TURN - 1) + 1; e.amb = AMBIANCE[k][i % AMBIANCE[k].length]; }
 }
 const ambiance = (id, small) => [`ambiance/${id.split("_")[1]}${small ? "-s" : ""}.jpg`, `https://cdn.stocksnap.io/img-thumbs/${small ? "280h" : "960w"}/${id}.jpg`];
 // Photo officielle, sinon photo d'ambiance ; si l'une ne se charge pas, on passe à la suivante
@@ -810,7 +862,7 @@ function pick(all, n) {
   return items.map((x, i) => [-taste(x) * 1.2 - (x.ev.image ? 1.5 : 0) + i / items.length * 2.5, x]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
 }
 function hero() {
-  const key = mainKey(), items = select(key, false), top = key === "tonight" ? onceEach(items).slice(0, 6) : pick(items, 6), other = key === "tomorrow" ? tonight().length : 0, more = items.length > top.length;
+  const key = mainKey(), items = select(key, false), top = key === "tonight" ? rotate(onceEach(items).slice(0, 6), TURN) : rotate(pick(items, 12), TURN).slice(0, 6), other = key === "tomorrow" ? tonight().length : 0, more = items.length > top.length;
   const slides = top.length ? top.map((x, i) => `<div class="slide" data-detail="${esc(x.ev.id)}" data-in="${key}">${visual(x.ev)}<div class="shade"></div>
       <div class="info"><span class="pill-red">${esc(soon(x) || [tr(x.ev.long_running && key !== "tomorrow" ? "now" : key), hours(x)].filter(Boolean).join(" · "))}</span>
         <h2>${esc(x.ev.title)}</h2>
@@ -826,7 +878,8 @@ const miniCard = (x, key) => `<div class="tcard" data-detail="${esc(x.ev.id)}" d
       <div class="txt"><b>${esc(x.ev.title)}</b><div class="tm">${shortWhen(x)}</div>${badge(x.ev)}</div></div>`;
 function rowSection(key, items) {
   if (!items.length) return "";
-  const cards = pick(items, 12).map(x => miniCard(x, key)).join("");
+  const first = key === "weekend" ? 0 : key === "week" ? 3 : 7; // les rangées ne commencent pas toutes par le même événement
+  const cards = rotate(pick(items, 12), TURN + first).map(x => miniCard(x, key)).join("");
   const all = items.length > 3 ? `<button class="tcard all" data-open="${key}"><b>${tr("seeall")}</b>${plural(items.length)}</button>` : "";
   return `<section class="sec"><div class="sec-head" data-open="${key}"><h3><button data-open="${key}">${RANGES[key].title}</button></h3><span class="count">${plural(items.length)}</span></div>
     <div class="row">${cards}${all}</div></section>`;
@@ -893,9 +946,10 @@ async function loadPlaces() { // une fois par ville, gardé 14 jours sur le tél
   const out = [];
   for (const p of list) { p.dist = km(place.lat, place.lon, p.lat, p.lon); if (p.dist <= r && !out.some(o => sameKey(o.name).slice(0, 14) === sameKey(p.name).slice(0, 14) && km(o.lat, o.lon, p.lat, p.lon) < .25)) out.push(p); }
   S.places = out; const box = document.getElementById("tip"); if (box) { box.innerHTML = tipSection(); stageTip(); }
+  const g = document.getElementById("gav"); if (g) g.innerHTML = gavSection();
 }
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-const placeOf = id => S.places?.find(p => p.id === id) || S.spots[id];
+const placeOf = id => S.places?.find(p => p.id === id) || S.spots[id] || [...S.plan, ...(store.get("gav", null)?.stops || [])].find(s => s.p?.id === id)?.p;
 const placePic = (p, small) => { const pics = PLACES[p.type][4], l = ambiance(pics[hash(p.id) % pics.length], small); return `<img class="cover" src="${esc(l[0])}" data-next="${esc(l.slice(1).join("|"))}" alt="" onerror="nextPic(this)">`; };
 const placeType = p => PLACES[p.type][LANG === "fr" ? 2 : 3];
 const placeText = p => { const w = walk(p); return PLACES[p.type][LANG === "fr" ? 5 : 6](tr("away", w, /min/.test(w))); };
@@ -914,7 +968,7 @@ function tipSection() {
   const l = PLACES[p.type][0], likes = S.prefs?.likes || [];
   return `<section class="sec" data-t="${l}"><div class="tip-head"><h3>${tr("tip").replace(" ?", "\u202f?")}</h3></div>
     <article class="tip" data-place="${esc(p.id)}"><div class="ph">${placePic(p)}<div class="seal">${tr("tip_day")}</div><div class="on"><span class="kind">${esc(placeType(p))}</span><b>${esc(p.name)}</b></div></div>
-      <div class="in"><p>${esc(placeText(p))}</p>${likes.includes(l) ? `<div class="why">${esc(tr("because", likeName(l)))}</div>` : ""}
+      <div class="in"><p>${esc(placeText(p))}</p>${likes.includes(l) ? `<div class="why">${tr("because")} <b>${esc(likeName(l))}</b></div>` : ""}
       <div class="two"><button class="tb" data-known="${esc(p.id)}">${tr("known")}</button><button class="tb main" data-place="${esc(p.id)}">${tr("see_place")}</button></div></div></article>
     <p class="tip-next">${tr("tip_next")}</p>${likes.length ? "" : `<button class="askme" data-ask-likes>${tr("tell_me")}</button>`}</section>`;
 }
@@ -935,6 +989,210 @@ async function nextTip(btn) { // l'ancienne carte s'en va, la suivante n'arrive 
   if (!still()) card.classList.add("leave");
   await Promise.all([pause(still() ? 0 : 230), Promise.race([Promise.allSettled([img.decode(), document.fonts?.load(`20px t-${t.content.querySelector("[data-t]")?.dataset.t}`)]), pause(900)])]);
   delete box.dataset.busy; if (!box.isConnected) return; box.innerHTML = html; stageTip(true);
+}
+/* ---------- Gav : un week-end prêt, puis « Mon planning » ----------
+   Des règles simples, sans IA : seulement des sorties dont l'horaire est donné, jamais deux en même temps,
+   le temps du trajet entre les deux. Un lieu n'entre que si ses horaires se lisent sans ambiguïté. */
+const tight = t => LANG === "fr" ? t.replace(/ ([:?!»])/g, "\u00a0$1") : t; // jamais de « : » seul en début de ligne
+const pad = n => String(n).padStart(2, "0"), toHM = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+const OFF = { "12-25":"xmas", "01-01":"newyear" }; // presque partout fermé : Gav ne prévoit rien ces jours-là
+const sessionsOn = (ev, d) => ev.periods.filter(p => d >= p.start_date && d <= (isNight(p) && p.end_date > p.start_date ? addDays(p.end_date, -1) : p.end_date) && (!p.days || p.days.includes(weekday(d)))).map(p => ({ ev, d, time: p.start_time || null, end: p.end_time || null }));
+const DOW = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const inSpan = (list, names, i) => list.split(",").some(r => { const [a, b] = r.split("-").map(x => names.indexOf(x)); return b === undefined || b < 0 ? a === i : a <= b ? i >= a && i <= b : i >= a || i <= b; });
+function openOn(h, d) { // horaires d'ouverture ce jour-là, en minutes ; null dès que quelque chose n'est pas clair
+  if (!h) return null; if (h === "24/7") return [[0, 1440]];
+  let out = null; const day = `(?:${DOW.join("|")}|PH)`, mon = `(?:${MON.join("|")})`, days = `${day}(?:-${day})?(?:,${day}(?:-${day})?)*`, hrs = "\\d\\d:\\d\\d-\\d\\d:\\d\\d";
+  const rx = new RegExp(`^(?:(${mon}(?:-${mon})?):? )?(?:(${days}) )?(${hrs}(?:,${hrs})*|off|closed)$`);
+  h = h.replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").replace(/,\s+(?=\d)/g, ",").replace(/(\d\d:\d\d), ?(?=(?:Mo|Tu|We|Th|Fr|Sa|Su)\b)/g, "$1;+").replace(/, /g, ",");
+  for (let rule of h.split(";")) {
+    rule = rule.trim(); if (!rule) continue; const more = rule[0] === "+"; if (more) rule = rule.slice(1).trim();
+    const m = rx.exec(rule); if (!m) return null;
+    if (m[1] && !inSpan(m[1], MON, +d.slice(5, 7) - 1)) continue;
+    if (m[2] && !inSpan(m[2].split(",").filter(x => x !== "PH").join(",") || "-", DOW, weekday(d))) continue;
+    const t = /^(off|closed)$/.test(m[3]) ? [] : m[3].split(",").map(r => { const [a, b] = r.split("-").map(toMin); return [a, b <= a ? b + 1440 : b]; });
+    out = more && out ? [...out, ...t] : t;
+  }
+  return out?.length ? out.sort((a, b) => a[0] - b[0]) : null;
+}
+const leg = (a, b) => { if (a.approx || b.approx) return null; const d = km(a.lat, a.lon, b.lat, b.lon), foot = d <= 2; return { d, foot, min: foot ? Math.max(1, Math.ceil(d * 16)) : Math.ceil(10 + d * 2.2) }; };
+const startOf = s => toMin(s.time), stopOf = s => startOf(s) + s.len;
+const crosses = (a, b, air = 0) => a.time && b.time && a.d === b.d && startOf(a) < stopOf(b) + air && startOf(b) < stopOf(a) + air;
+const liked = ev => (S.prefs?.likes || []).filter(l => LIKES[l]?.cats.includes(ev.category) || LIKES[l]?.rx?.test(fold(`${ev.tag || ""} ${ev.title}`)));
+const datesOf = ev => ev.nb ??= new Set(sessions(ev, 12).map(x => x.d)).size;
+// Une étape garde tout ce qu'il faut pour s'afficher plus tard, même loin d'ici ou hors connexion
+function eventStop(x) {
+  const { ev } = x, a = x.time && toMin(x.time), b = x.end && toMin(x.end) + (x.end <= x.time ? 1440 : 0), flex = b && (b - a >= 300 || b - a >= 150 && !GO_OUT.has(ev.category)), [name, ...rest] = (ev.venue || ev.commune || "").split(" / ");
+  return { k: `${ev.id}|${x.d}|${x.time || ""}`, id: ev.id, d: x.d, t0: x.time, time: x.time, end: flex ? null : x.end, len: flex ? 75 : b ? b - a : 90, flex: flex ? [x.time, x.end] : null, title: ev.title, name, addr: [...new Set([ev.address, ...rest, ev.commune].filter(v => v && v !== name))].join(", "),
+    lat: ev.lat, lon: ev.lon, approx: !!ev.approx, tz: S.tz, src: ev.source, url: safeUrl(ev), free: !!ev.free, family: !!ev.family, nb: datesOf(ev), last: ev.long_running ? ev.end_date : "", likes: liked(ev), pic: { title: ev.title, tag: ev.tag, category: ev.category, image: ev.image, thumb: ev.thumb, amb: ev.amb } };
+}
+const placeStop = (p, d, [a, b]) => ({ k: `${p.id}|${d}|`, id: p.id, d, t0: null, time: toHM(a), end: null, len: 45, flex: [toHM(a), toHM(b)], title: p.name, name: p.street || p.city || S.place.name, addr: p.street ? p.city || S.place.name : "", lat: p.lat, lon: p.lon, tz: S.tz, url: p.site, p: { ...p } });
+// Trouver une heure : fixe pour un rendez-vous, au choix pour une expo ou une boutique
+function timeFor(s, others, from = 0) {
+  const ok = m => { const t = { ...s, time: toHM(m) }; return m >= from && !others.some(o => crosses(t, o, 15 + (leg(t, o)?.min ?? 15))); };
+  if (!s.flex) return ok(startOf(s)) ? s : null;
+  const a = toMin(s.flex[0]), b = toMin(s.flex[1]) + (s.flex[1] <= s.flex[0] ? 1440 : 0), tries = [];
+  for (let m = Math.ceil(Math.max(a, 600, from) / 30) * 30; m <= Math.min(b - s.len, 1080); m += 30) if (m <= 705 || m >= 810) tries.push(m); // pas pendant le déjeuner
+  const off = m => Math.min(Math.abs(m - 630), Math.abs(m - 900) + 5, Math.abs(m - 990) + 10), m = tries.filter(ok).sort((x, y) => off(x) - off(y))[0];
+  return m == null ? null : { ...s, time: toHM(m) };
+}
+function ideas(d) { // tout ce qui est possible ce jour-là, le plus intéressant d'abord
+  const p = S.prefs || {}, kids = p.with === "kids", fri = weekday(d) === 5, out = []; if (OFF[d.slice(5)]) return out;
+  for (const ev of S.events) {
+    if (ev.full) continue;
+    for (const x of sessionsOn(ev, d)) {
+      if (!x.time || x.time < "08:00" || (fri && x.time < "17:00") || (x.time >= "18:00" && p.night === "rare") || (x.time >= "19:00" && kids && !ev.family)) continue;
+      const n = datesOf(ev);
+      out.push([taste(x) * 1.4 + (n === 1 ? 2.2 : n <= 3 ? 1 : 0) - (ev.long_running ? 1.2 : 0) + (ev.image ? .4 : 0) + (ev.free ? .4 : 0) - ev.dist * .12 - (["Sport", "Conférence", "Autre"].includes(ev.category) && !liked(ev).length ? 1.5 : 0), eventStop(x)]);
+    }
+  }
+  if (!fri) for (const q of S.places) {
+    const h = q.hours && !(kids && q.type === "wine") && openOn(q.hours, d); if (!h) continue; const [l, wow] = PLACES[q.type];
+    for (const w of h) if (w[1] - w[0] >= 60) out.push([wow * .5 + ((p.likes || []).includes(l) ? 3 : 0) - q.dist * .12 + hash(q.id) % 10 / 20, placeStop(q, d, w)]);
+  }
+  return out.sort((a, b) => b[0] - a[0]).map(o => o[1]);
+}
+const soonest = d => d === today() ? toMin(nowHM()) + 45 : 0, byTime = (a, b) => a.d.localeCompare(b.d) || (a.time || "99").localeCompare(b.time || "99");
+function makeWeekend(shift) {
+  const t = today(), w = weekday(t), sat = addDays(t, (w === 0 ? -1 : 6 - w) + shift), stops = [], kids = S.prefs?.with === "kids"; let nights = 0;
+  for (const d of [addDays(sat, -1), sat, addDays(sat, 1)]) {
+    if (d < t) continue;
+    const day = [], max = weekday(d) === 5 ? 1 : kids ? 2 : 3, list = ideas(d), same = s => stops.concat(day).some(o => o.id === s.id || sameKey(o.title) === sameKey(s.title) || (s.p && o.p && o.p.type === s.p.type)), kind = s => s.pic?.category;
+    const take = (want, n) => { for (const s of list) { if (day.length >= n) return; if (!want(s) || same(s) || day.some(o => kind(o) && kind(o) === kind(s))) continue; const night = s.t0 >= "18:00"; if (night && (day.some(o => o.t0 >= "18:00") || (nights && S.prefs?.night !== "often"))) continue; const ok = timeFor(s, day, soonest(d)); if (ok) { day.push(ok); nights += night; } } };
+    take(s => !s.p, max - (list.some(s => s.p) ? 1 : 0)); take(s => s.p, Math.min(max, day.length + 1)); take(s => !s.p, max); stops.push(...day.sort(byTime));
+  }
+  return { sat, stops };
+}
+function gavPlan() { // le même week-end reste affiché tant qu'il n'est pas passé et que rien n'a changé
+  if (!S.events?.length || !S.places || S.status) return null;
+  const key = [S.place.lat.toFixed(2), S.place.lon.toFixed(2), S.radius, JSON.stringify(S.prefs), S.places.length > 0].join("|"), t = today(), old = store.get("gav", null);
+  if (old?.key === key && old.stops.some(s => s.d >= t) && !old.stops.some(s => s.d >= t && news(s))) return old;
+  if (gavPlan.none === key + t) return null;
+  for (const shift of [0, 7]) { const g = makeWeekend(shift); if (g.stops.length > 1) { g.key = key; g.skip = []; store.set("gav", g); return g; } }
+  gavPlan.none = key + t; return null;
+}
+function news(s) { // l'agenda officiel a-t-il changé depuis ? On ne le dit que si on en est sûr
+  if (s.p || !S.events?.length || S.status || s.d < today()) return null;
+  const same = S.events.filter(e => e.source === s.src), ev = same.find(e => e.id === s.id) || S.events.find(e => sameKey(e.title) === sameKey(s.title) && sessionsOn(e, s.d).length);
+  if (!ev) { const d = km(S.place.lat, S.place.lon, s.lat, s.lon); return same.some(e => e.dist > d) ? { gone: true, txt: tr("gone") } : null; }
+  const list = sessionsOn(ev, s.d); if (!list.length) return { gone: true, txt: tr("gone") };
+  if (ev.full) return { txt: tr("full") + "." };
+  return s.t0 && !list.some(x => x.time === s.t0) && list[0].time ? { txt: tr("moved", hm(list[0].time)) } : null;
+}
+const inPlan = k => S.plan.some(s => s.k === k), savePlan = () => { S.plan.sort(byTime); store.set("plan", S.plan); badgePlan(); };
+const coming = () => S.plan.filter(s => s.d >= today());
+function badgePlan() { const b = document.querySelector('#nav [data-nav="plan"]'); if (!b) return; b.querySelector("em")?.remove(); const n = coming().length; if (n) b.insertAdjacentHTML("beforeend", `<em>${n}</em>`); }
+const dayName = (d, o = { weekday:"long" }) => fmtDay(d, o);
+function stopWhen(s) { return !s.time ? tr("nohour") : s.flex ? cap(tr("around_h", hm(s.time))) : hours(s); }
+function gavSays(s) { // une ou deux raisons, toutes vérifiables dans les données
+  if (s.p) { const l = PLACES[s.p.type][0]; return esc(tight([placeText(s.p).replace(/([.!]) .*$/, "$1"), (S.prefs?.likes || []).includes(l) ? tr("why_like", likeName(l)) : ""].filter(Boolean).join(" "))); }
+  const out = [];
+  if (s.family && S.prefs?.with === "kids") out.push(tr("why_kids"));
+  if (s.nb === 1) out.push(tr("why_one", dayName(s.d)));
+  if (s.likes.length) out.push(tr("why_like", likeName(s.likes[0])));
+  if (s.last && Date.parse(s.last) - Date.parse(s.d) <= 9 * 864e5) out.push(tr("why_last", fmtDay(s.last, { day:"numeric", month:"long" })));
+  if (s.flex) out.push(tr("why_flex", hm(s.flex[0]), hm(s.flex[1]), hm(s.time)));
+  if (s.free && out.length < 2) out.push(out.length ? tr("why_free") : tr("free") + ".");
+  return esc(tight(out.slice(0, 2).join(" ")));
+}
+const stopPic = (s, small) => s.p ? placePic(s.p, small) : visual(s.pic, small);
+const stopLink = s => s.p ? `data-place="${esc(s.id)}"` : S.events?.some(e => e.id === s.id) ? `data-detail="${esc(s.id)}" data-in="${s.d}|${s.t0 || ""}"` : "";
+const whole = t => t.replace(/week-end/g, `<span style="white-space:nowrap">$&</span>`); // « week-end » ne se coupe pas en fin de ligne
+const isNext = g => g.sat > addDays(today(), weekday(today()) ? 6 - weekday(today()) : 0);
+function gavSection() {
+  if (!S.events || !S.places && !S.status) return `<div class="spin"></div>`;
+  const g = gavPlan(); if (!g) return `<p>${tr("gav_none")}</p>`;
+  const left = g.stops.filter(s => s.d >= today()), done = left.every(s => inPlan(s.k));
+  return `<h2>${whole(tr(done ? "gav_done" : isNext(g) ? "gav_h2" : "gav_h"))}</h2><p>${done ? esc(tight(tr("gav_next", left[0].d === today() || left[0].d === addDays(today(), 1) ? dayLabel(left[0].d).toLowerCase() : dayName(left[0].d), hm(left[0].time), left[0].title))) : tr("gav_sub", left.length)}</p>
+    <div class="line">${left.slice(0, 4).map(s => `<div><span class="ring">${stopPic(s, true)}</span><b>${esc(cap(dayName(s.d, { weekday:"short" })))}</b>${hm(s.time)}</div>`).join("")}</div>
+    <button class="go" data-gav>${tr("gav_open")}</button>`;
+}
+// La ligne : chaque étape est un arrêt, les pointillés sont le trajet entre deux
+function route(stops, mode) {
+  let html = "", day = "";
+  stops.forEach((s, i) => {
+    if (s.d !== day) { html += `${day ? "</div>" : ""}<h2>${esc(cap(fmtDay(s.d, { weekday:"long", day:"numeric", month:"long" })))}</h2><div class="route">`; day = s.d; }
+    const link = stopLink(s), n = news(s), after = stops[i + 1]?.d === s.d ? stops[i + 1] : null, l = after && leg(s, after), hit = mode === "plan" && after && crosses(s, after);
+    html += `<article class="stop" data-k="${esc(s.k)}"><div class="at"><b>${esc(stopWhen(s))}</b>${s.flex ? `<span>${esc(tr("open_h", hm(s.flex[0]), hm(s.flex[1])))}</span>` : ""}</div>
+      <div class="ph" ${link}>${stopPic(s)}</div><h4 ${link}>${esc(s.title)}</h4><div class="where">${esc(s.p ? [placeType(s.p), s.p.street || s.p.city || S.place.name].join(" · ") : [s.name, s.addr.split(", ").pop()].filter((v, j) => v && !(j && s.name.includes(v))).join(", "))}</div>
+      ${mode === "gav" ? `<p>${gavSays(s)}</p>` : ""}${s.p ? `<small>${tight(tr("check_h"))}</small>` : ""}${n ? `<div class="warn">${esc(n.txt)}</div>` : ""}
+      <div class="act">${mode === "gav" ? `<button data-swap="${esc(s.k)}">${tr("swap")}</button><button data-drop="${esc(s.k)}">${tr("drop")}</button>` : `<button class="${s.cal ? "ok" : ""}" data-cal="${esc(s.k)}">${s.cal ? "✓ " + tr("cal_sent") : tr("cal_add")}</button><button data-unplan="${esc(s.k)}">${tr("drop")}</button>`}</div></article>`;
+    if (hit) html += `<div class="leg"><div class="warn">${tr("clash")}</div></div>`; else if (l) html += `<div class="leg">${l.foot ? tr("walk", l.min) : tr("leg_far", fmtKm(l.d))}</div>`; else if (after) html += `<div class="leg"></div>`;
+  });
+  return html + (day ? "</div>" : "");
+}
+function gavView(g) {
+  const p = S.prefs || {}, left = g.stops.filter(s => s.d >= today()), done = left.every(s => inPlan(s.k)), fri = addDays(g.sat, -1), off = [fri, g.sat, addDays(g.sat, 1)].find(d => OFF[d.slice(5)] && d >= today() && !left.some(s => s.d === d)), rest = off ? `<h2>${esc(cap(fmtDay(off, { weekday:"long", day:"numeric", month:"long" })))}</h2><p class="rest">${esc(tight(tr("gav_off", tr(OFF[off.slice(5)]))))}</p>` : "";
+  return `<div class="dt gavp" role="dialog" aria-modal="true" aria-label="${tr("gav_t")}" tabindex="-1">
+    <div class="dt-top solid"><div><button data-close aria-label="${tr("close")}">${I.back}</button><b>${tr("gav_t")}</b></div></div>
+    <div class="gav-in"><h1>${whole(tr(isNext(g) ? "gav_t2" : "gav_t"))}</h1><p class="say">${esc(tight(tr("gav_in", !!p.likes?.length, p.with === "kids", p.night === "rare")))}<span>Gav</span></p>${off && off < left[0].d ? rest : ""}${route(left, "gav")}${off && off > left[0].d ? rest : ""}<div class="dt-end"></div></div>
+    <div class="dt-bar">${done ? `<button data-mine-open>${tr("see_mine")}</button><button class="main" data-cal="*">${tr("cal_add")}</button>` : `<button class="main" data-addall>${tr("add_all")}</button>`}</div></div>`;
+}
+function showGav(scroll) {
+  const g = gavPlan(), box = document.getElementById("detail"); if (!g || !g.stops.some(s => s.d >= today())) { hideDetail(); return; }
+  box.innerHTML = gavView(g); document.body.classList.add("locked"); S.open = "gav"; const page = box.firstElementChild; page.scrollTop = scroll || 0; page.focus({ preventScroll: true });
+}
+function openGav() {
+  if (!gavPlan()) return; count("gav"); history.pushState({ ...(S.view !== "home" ? { view: S.view, range: S.range } : {}), gav: true }, ""); smooth(() => showGav());
+}
+function redrawGav() { const page = document.querySelector("#detail .gavp"); if (page) showGav(page.scrollTop); const b = document.getElementById("gav"); if (b) b.innerHTML = gavSection(); }
+function swapStop(k, drop) {
+  const g = gavPlan(), i = g?.stops.findIndex(s => s.k === k) ?? -1; if (i < 0) return;
+  const s = g.stops[i], rest = g.stops.filter((_, j) => j !== i), skip = new Set([...g.skip, s.id]); let n = null;
+  if (!drop) { for (const o of ideas(s.d)) { if (skip.has(o.id) || rest.some(r => r.id === o.id || sameKey(r.title) === sameKey(o.title))) continue; if (n = timeFor(o, rest.filter(r => r.d === s.d), soonest(s.d))) break; }
+    if (!n) return toast(tr("no_swap")); }
+  else if (rest.length < 1) return;
+  g.skip = [...skip]; g.stops = [...rest, ...(n ? [n] : [])].sort(byTime); store.set("gav", g);
+  if (inPlan(k)) { S.plan = S.plan.filter(x => x.k !== k); if (n) S.plan.push(n); savePlan(); } // déjà dans le plan : le plan suit
+  smooth(redrawGav);
+}
+// StreetEZ+ : la page de Gav. En haut son week-end, en dessous ce que la personne a prévu.
+function planPage() {
+  const list = coming();
+  return `<header class="plus"><div class="plus-in"><div class="plus-top"><h1>${tr("mine")}</h1><span>StreetEZ+</span></div><div class="gav" id="gav">${gavSection()}</div></div></header>
+    <div class="myplan">${list.length ? `<h3>${tr("coming")}</h3><button class="cal-all" data-cal="*">${I.cal}<span>${tr("cal_all", list.length)}</span></button>${route(list, "plan")}` : S.events ? `<p class="none">${whole(tr("plan_none"))}</p>` : ""}</div>${credits()}`;
+}
+function openMine() { // la fiche ou le week-end se referme et laisse place au planning
+  const from = S.view, over = !!S.open; if (from === "home") S.pos ??= homePos();
+  if (over && from === "plan") { S.toPlan = true; return history.back(); }
+  history[over || from !== "home" ? "replaceState" : "pushState"]({ view: "plan", range: S.range }, "");
+  smooth(() => { hideDetail(); S.view = "plan"; render(); window.scrollTo(0, 0); bar.last = 0; bar.show(true); });
+}
+function planBox(x) {
+  const k = `${x.ev.id}|${x.d}|${x.time || ""}`;
+  return `<div class="planbox" data-box="${esc(k)}">${inPlan(k) ? `<button data-mine-open>✓ ${tr("in_plan")}</button><button class="main" data-cal="${esc(k)}">${tr("cal_add")}</button>` : `<button class="main" data-plan="${esc(k)}">${tr("add_one")}</button>`}</div>`;
+}
+/* ---------- Calendrier du téléphone ----------
+   Rien ne passe par un serveur : un lien Google Agenda par sortie, ou un fichier .ics fabriqué sur place. */
+function utcOf(d, t, tz) { const want = Date.parse(`${d}T${t}:00Z`); let ms = want; for (let i = 0; i < 2; i++) ms += want - Date.parse(new Date(ms).toLocaleString("sv-SE", { timeZone: tz }).replace(" ", "T") + "Z"); return ms; }
+const stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
+function calData(s) {
+  const a = s.time && utcOf(s.d, s.time, s.tz), b = a && (s.end ? utcOf(s.end <= s.time ? addDays(s.d, 1) : s.d, s.end, s.tz) : a + s.len * 6e4), z = d => d.replace(/-/g, "");
+  const note = [s.flex ? cap(tr("open_h", hm(s.flex[0]), hm(s.flex[1]))) + "." : s.time && !s.end ? tr("cal_end") : "", s.p ? tr("check_h") : !s.time ? tr("nohour") + "." : "", s.url, tr("cal_by")].filter(Boolean).join("\n");
+  return { from: a ? stamp(a) : z(s.d), to: a ? stamp(b) : z(addDays(s.d, 1)), day: !a, note, where: [...new Set([s.name, ...s.addr.split(", ")].filter(Boolean))].join(", ") };
+}
+const googleUrl = s => { const c = calData(s); return "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action:"TEMPLATE", text: s.title, dates: `${c.from}/${c.to}`, details: c.note, location: c.where, ctz: s.tz }); };
+function icsOf(stops) {
+  const t = v => String(v).replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([;,])/g, "\\$1"), size = new TextEncoder(), now = stamp(Date.now());
+  const fold75 = l => { let out = "", n = 0; for (const c of l) { const w = size.encode(c).length; if (n + w > 74) { out += "\r\n "; n = 1; } out += c; n += w; } return out; };
+  const alarm = (when, s) => ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${t(s.title)}`, `TRIGGER:${when}`, "END:VALARM"];
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//StreetEZ//Mon planning//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...stops.flatMap(s => { const c = calData(s), v = c.day ? ";VALUE=DATE" : "";
+    return ["BEGIN:VEVENT", `UID:${s.k.replace(/[^\w-]/g, "-")}@streetez`, `DTSTAMP:${now}`, `DTSTART${v}:${c.from}`, `DTEND${v}:${c.to}`, `SUMMARY:${t(s.title)}`, `LOCATION:${t(c.where)}`, `DESCRIPTION:${t(c.note)}`, ...(s.approx ? [] : [`GEO:${s.lat};${s.lon}`]), ...(s.url ? [`URL:${s.url}`] : []), ...alarm("-P1D", s), ...(c.day ? [] : alarm("-PT1H", s)), "END:VEVENT"]; }), "END:VCALENDAR", ""].map(fold75).join("\r\n");
+}
+function saveIcs(stops) {
+  const url = URL.createObjectURL(new Blob([icsOf(stops)], { type: "text/calendar;charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = "streetez.ics"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60e3); return true;
+}
+const calStops = k => k === "*" ? (S.open === "gav" ? S.plan.filter(s => gavPlan()?.stops.some(g => g.k === s.k)) : coming()) : S.plan.filter(s => s.k === k);
+function calSheet(k) {
+  const list = calStops(k); if (!list.length) return; document.getElementById("toast").classList.remove("on");
+  const apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent), g = `<div class="cal-g"><h4>${tr("cal_g")}</h4>${list.length > 1 ? `<p>${tr("cal_g_note")}</p>` : ""}${list.map(s => `<a class="${s.cal ? "ok" : ""}" href="${esc(googleUrl(s))}" target="_blank" rel="noopener" data-sent="${esc(s.k)}" data-count="calendrier-google"><b>${esc(s.title)}</b><span>${esc([cap(dayName(s.d, { weekday:"short", day:"numeric", month:"short" })), hm(s.time)].filter(Boolean).join(" · "))}</span></a>`).join("")}<p>${tr("cal_rem")}</p></div>`;
+  const f = `<div class="cal-g"><h4>${tr("cal_f")}</h4><p>${tr("cal_f_note")}</p><button data-ics="${esc(k)}">${tr("cal_all", list.length)}</button></div>`;
+  document.getElementById("sheet").innerHTML = `<div class="sheet-bg"><div class="sheet"><h3>${tr("cal_t")}</h3>${apple ? f + g : g + f}</div></div>`;
+}
+function sentToCal(keys) { for (const s of S.plan) if (keys.includes(s.k)) s.cal = true; savePlan(); if (S.view === "plan" && !S.open) { const y = window.scrollY; render(); window.scrollTo(0, y); } }
+let toastTimer = null;
+function toast(msg, act, fn) {
+  const t = document.getElementById("toast"); clearTimeout(toastTimer); t.innerHTML = `<span>${esc(msg)}</span>${act ? `<button>${esc(act)}</button>` : ""}`; if (act) t.querySelector("button").onclick = e => { e.stopPropagation(); t.classList.remove("on"); fn(); };
+  t.classList.add("on"); toastTimer = setTimeout(() => t.classList.remove("on"), 4200);
 }
 const DAYS_FR = { Mo:"lun.", Tu:"mar.", We:"mer.", Th:"jeu.", Fr:"ven.", Sa:"sam.", Su:"dim.", PH:"jours fériés", SH:"vacances scolaires", off:"fermé", closed:"fermé", Jan:"janv.", Feb:"févr.", Mar:"mars", Apr:"avr.", May:"mai", Jun:"juin", Jul:"juil.", Aug:"août", Sep:"sept.", Oct:"oct.", Nov:"nov.", Dec:"déc." };
 function hoursText(h) {
@@ -1014,12 +1272,6 @@ function listBlock(items, emptyMsg) {
 }
 function listView() {
   return `<div class="bar"><div class="r"><button class="back" data-nav="home">${I.back}</button><h3>${RANGES[S.range].title}</h3></div>${chips()}</div>
-    ${listBlock(select(S.range), tr("nofilter"))}`;
-}
-function agenda() {
-  S.range ??= mainKey();
-  const tabs = Object.entries(RANGES).map(([k, v]) => `<button class="chip ${S.range === k ? "on" : ""}" data-range="${k}">${v.title}</button>`).join("");
-  return `<div class="bar"><h3>${tr("agenda")}</h3><div class="chips">${tabs}</div>${chips().replace('class="chips"', 'class="chips" style="padding-top:0"')}</div>
     ${listBlock(select(S.range), tr("nofilter"))}`;
 }
 function searchResults() {
@@ -1107,13 +1359,14 @@ function render() {
     if (app.dataset.ask !== now) { app.dataset.ask = now; app.innerHTML = askView(); window.scrollTo(0, 0); }
     return;
   }
-  delete app.dataset.ask; nav.style.display = "";
-  const views = { home, list: listView, agenda, search, map: mapView, favs: favorites, profile };
+  delete app.dataset.ask; nav.style.display = ""; app.dataset.view = S.view;
+  const views = { home, list: listView, search, map: mapView, favs: favorites, plan: planPage, profile };
   app.innerHTML = (views[S.view] || home)();
   const active = S.view === "list" || S.view === "search" ? "home" : S.view;
-  document.getElementById("nav").innerHTML = NAV.map(([k, svg]) => `<button class="${active === k ? "on" : ""}" data-nav="${k}">${svg}${tr(k)}</button>`).join("");
+  document.getElementById("nav").innerHTML = NAV.map(([k, svg]) => `<button class="${active === k ? "on" : ""}" data-nav="${k}">${svg}${tr(k === "favs" ? "favs_tab" : k)}</button>`).join(""); badgePlan();
   const slides = document.getElementById("slides"), dots = document.getElementById("dots");
   if (slides && dots) slides.onscroll = () => { const i = Math.round(slides.scrollLeft / slides.clientWidth); [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i)); };
+  playHero();
   const q = document.getElementById("q");
   if (q) { q.oninput = () => { S.q = q.value; S.shown = 30; document.getElementById("results").innerHTML = searchResults(); }; if (S.view === "search") q.focus(); }
   if (S.view === "map" && S.events) drawMap();
@@ -1122,6 +1375,7 @@ function render() {
 /* ---------- Fiche d'un événement ---------- */
 // La bonne séance : celle de la rangée où on a appuyé, sinon la prochaine
 function sessionOf(id, key) {
+  if (/^\d{4}-/.test(key || "")) { const [d, t] = key.split("|"), ev = S.events?.find(e => e.id === id), l = ev ? sessionsOn(ev, d) : [], x = l.find(y => (y.time || "") === t) || l[0]; if (x) return x; } // depuis « Mon planning » : la séance prévue
   for (const k of [key, mainKey(), "today", "tonight", "month"]) { const x = RANGES[k] && select(k, false).find(y => y.ev.id === id); if (x) return x; }
   const ev = S.events?.find(e => e.id === id), hit = ev && firstDayIn(ev, today(), addDays(today(), WINDOW_DAYS * 2), null);
   return hit ? { ev, ...hit } : null;
@@ -1178,6 +1432,7 @@ function detailView(x) {
       <h1>${esc(ev.title)}</h1>
       <div class="fact"><div class="tile blue">${I.cal}</div><div><b>${esc(cap(dayLabel(x.d, true)))}</b><span>${hrs}${ev.long_running ? " · " + until(ev) : ""}</span>${in_ ? `<span class="hot">${esc(in_)}</span>` : ""}</div></div>
       <div class="fact"><div class="tile pink">${I.pin}</div><div><b>${esc(name)}</b><span>${esc([addr, walk(ev).replace(/ /g, "\u00a0")].filter(Boolean).join(" · "))}</span></div></div>
+      ${planBox(x)}
       ${ev.price ? `<div class="fact"><div class="tile teal">${I.ticket}</div><div><b style="font-weight:600">${esc(ev.price)}</b></div></div>` : ""}
       <h2>${tr("about")}</h2><div id="dtText">${ev.summary ? `<p class="txt-full">${esc(ev.summary)}</p>` : `<div class="spin" style="margin:14px 0"></div>`}</div>
       ${next.length && !daily ? `<h2>${tr("dates")}</h2><div class="dates">${next.slice(0, 6).map(s => `<span>${esc([cap(fmtDay(s.d, { weekday:"short", day:"numeric", month:"short" })), hours(s, "–")].filter(Boolean).join(" · "))}</span>`).join("")}</div>` : ""}
@@ -1203,6 +1458,22 @@ function showDetail(id, key, scroll) {
   return true;
 }
 function hideDetail() { document.getElementById("detail").innerHTML = ""; document.body.classList.remove("locked"); S.open = null; }
+// La vitrine avance seule, doucement. Dès qu'on la touche, elle s'arrête : c'est la personne qui conduit.
+let heroTimer = null, heroHeld = false;
+function playHero() {
+  clearInterval(heroTimer); const s = document.getElementById("slides"), n = s ? s.querySelectorAll("[data-detail]").length : 0;
+  if (n < 2 || heroHeld || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const hold = () => { heroHeld = true; clearInterval(heroTimer); };
+  for (const e of ["pointerdown", "touchstart", "wheel", "keydown"]) s.addEventListener(e, hold, { passive: true });
+  heroTimer = setInterval(async () => {
+    if (!s.isConnected) return clearInterval(heroTimer);
+    if (document.hidden || S.open || window.scrollY > s.clientHeight * .6 || document.getElementById("sheet").innerHTML) return;
+    const next = Math.round(s.scrollLeft / s.clientWidth) + 1;
+    if (next < n) return s.scrollTo({ left: next * s.clientWidth, behavior: "smooth" });
+    await s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" }).finished.catch(() => {}); // retour au début en fondu, sans tout rembobiner
+    s.scrollTo({ left: 0, behavior: "instant" }); s.getAnimations().forEach(a => a.cancel()); s.animate([{ opacity: 0 }, { opacity: 1 }], 320);
+  }, 5500);
+}
 // Fondu natif du navigateur quand il existe ; sinon le changement est immédiat
 function smooth(fn) {
   if (!document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion:reduce)").matches) return fn();
@@ -1246,14 +1517,14 @@ function comeBack(st) {
     S.view = view; if (st.range) S.range = st.range; S.shown = 30; render();
     if (view === "home" && S.pos) { const s = document.getElementById("slides"); if (s) s.scrollLeft = S.pos.slide; document.querySelectorAll("#app .row").forEach((r, i) => r.scrollLeft = S.pos.rows[i] || 0); }
     window.scrollTo(0, view === "home" && S.pos ? S.pos.y : 0); bar.last = window.scrollY; bar.show(true);
-  }
-  if (st.ev && S.events) showDetail(st.ev, st.key, st.y); else if (st.place) showPlace(st.place, st.y); else hideDetail();
+  } else if (view === "plan") { const y = window.scrollY; render(); window.scrollTo(0, y); if (S.toPlan) document.querySelector(".myplan")?.scrollIntoView(); S.toPlan = false; bar.last = window.scrollY; }
+  if (st.ev && S.events) showDetail(st.ev, st.key, st.y); else if (st.place) showPlace(st.place, st.y); else if (st.gav) showGav(st.y); else hideDetail();
 }
 history.scrollRestoration = "manual"; // la page derrière la fiche ne doit pas bouger
 // Le geste « retour » du téléphone ferme la fiche au lieu de quitter l'app
 window.addEventListener("popstate", e => {
   const st = e.state || {}, id = S.open; if (e.hasUAVisualTransition) return comeBack(st); // le téléphone a déjà animé le geste
-  const other = st.ev || st.place; if (id && !other) markPic(banner());
+  const other = st.ev || st.place || st.gav; if (id && !other) markPic(banner());
   smooth(() => {
     markPic(null); comeBack(st); if (!id || other) return;
     const card = [...document.querySelectorAll("#app [data-detail], #app article[data-place]")].find(c => { const b = (c.dataset.detail || c.dataset.place) === id && c.getBoundingClientRect(); return b && b.top < innerHeight && b.bottom > 0 && b.left >= -4 && b.left < innerWidth; });
@@ -1272,9 +1543,9 @@ window.addEventListener("scroll", () => {
 document.addEventListener("keydown", e => { if (e.key === "Escape" && S.open) history.back(); });
 document.addEventListener("click", async e => {
   if (e.target.classList?.contains("sheet-bg")) { closeSheet(); return; }
-  const out = e.target.closest("a:not([data-detail])"); if (out?.dataset.count) count(out.dataset.count);
+  const out = e.target.closest("a:not([data-detail])"); if (out?.dataset.count) count(out.dataset.count); if (out?.dataset.sent) { out.classList.add("ok"); sentToCal([out.dataset.sent]); }
   if (out) return; // un vrai lien garde son effet, sans ouvrir la fiche derrière
-  const t = e.target.closest("[data-open], [data-detail], [data-place], button"); if (!t) return;
+  const t = e.target.closest("[data-open], [data-detail], [data-place], [data-gav], [data-mine-open], button"); if (!t) return;
   if (t.tagName === "A" && t.dataset.detail) e.preventDefault();
   const top = () => window.scrollTo(0, 0);
   if ("locate" in t.dataset) locate(document.getElementById("note"));
@@ -1292,6 +1563,21 @@ document.addEventListener("click", async e => {
   else if (t.dataset.radius) { S.radius = +t.dataset.radius; store.set("radius", S.radius); closeSheet(); loadEvents(); }
   else if ("sheet" in t.dataset) openSheet();
   else if ("reload" in t.dataset) loadEvents();
+  else if ("gav" in t.dataset) openGav();
+  else if ("mineOpen" in t.dataset) openMine();
+  else if (t.dataset.swap) swapStop(t.dataset.swap);
+  else if (t.dataset.drop) swapStop(t.dataset.drop, true);
+  else if ("addall" in t.dataset) { const g = gavPlan(), add = g.stops.filter(s => s.d >= today() && !inPlan(s.k)); S.plan.push(...add); savePlan(); count("plan-week-end"); navigator.vibrate?.(8); redrawGav(); toast(tr("added")); }
+  else if (t.dataset.plan) {
+    const x = sessionOf(t.dataset.plan.split("|")[0], t.dataset.plan.split("|").slice(1).join("|")); if (!x) return;
+    const s = eventStop(x), day = S.plan.filter(o => o.d === s.d); S.plan.push(s.flex ? timeFor(s, day, soonest(s.d)) || timeFor(s, [], soonest(s.d)) || s : s); savePlan(); count("plan-ajout"); navigator.vibrate?.(8);
+    const b = t.closest("[data-box]"); if (b) b.outerHTML = planBox(x); toast(tr("added"), tr("see"), openMine);
+  }
+  else if (t.dataset.unplan) {
+    const i = S.plan.findIndex(s => s.k === t.dataset.unplan), [s] = S.plan.splice(i, 1), y = window.scrollY, draw = () => { savePlan(); render(); window.scrollTo(0, y); }; smooth(draw); toast(tr("removed"), tr("undo"), () => { S.plan.push(s); smooth(draw); });
+  }
+  else if (t.dataset.cal) calSheet(t.dataset.cal);
+  else if (t.dataset.ics) { const l = calStops(t.dataset.ics); if (saveIcs(l)) { count("calendrier-fichier"); closeSheet(); sentToCal(l.map(s => s.k)); } }
   else if (t.dataset.open) go("list", t.dataset.open);
   else if (t.dataset.detail) openDetail(t.dataset.detail, t.dataset.in, t);
   else if ("countToggle" in t.dataset) { const off = !store.get("nocount", false); store.set("nocount", off); if (off) { delete memo.visits; try { localStorage.removeItem("visits"); } catch (_) {} } const y = window.scrollY; render(); window.scrollTo(0, y); }
@@ -1324,13 +1610,15 @@ document.addEventListener("click", async e => {
 });
 
 if (history.state) history.replaceState(null, ""); // page rechargée fiche ouverte : on repart de l'accueil
+S.plan = S.plan.filter(s => s.d >= addDays(new Date().toLocaleDateString("sv-SE"), -2)); store.set("plan", S.plan); // une sortie passée s'en va toute seule
 if (S.place && !S.prefs) S.ask = 1;
 render();
 countDay();
 // L'app rouverte plus tard dans la journée doit être à l'heure
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) return;
+  if (document.hidden) { S.left = Date.now(); return; }
   countDay();
+  if (S.left && Date.now() - S.left > 5 * 60e3 && S.view === "home" && !S.open) { TURN++; store.set("turn", TURN); heroHeld = false; if (S.events) giveAmbiance(S.events); } // revenu après un moment : on change la vitrine
   if (!S.events || S.ask) return;
   if (Date.now() - S.loaded > 3 * 3600e3) loadEvents(); else if (S.view === "home" && !window.scrollY) render();
 });

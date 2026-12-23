@@ -40,5 +40,10 @@ sport.woff2 : racing-sans-one
 Copyright (c) 2012, Pablo Impallari (www.impallari.com|impallari@gmail.com) and Rodrigo Fuenzalida (www.rfuenzalida.com), with Reserved Font Name Racing Sans.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 
-jour.woff2 : outfit
+app.woff2, app-ext.woff2 : outfit
 Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+
+
+serif.woff2 : literata
+Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata) Literata-Italic[opsz,wght].ttf: Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
+

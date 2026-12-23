@@ -86,3 +86,13 @@ L'app demande à OpenStreetMap (serveur Overpass, sans clé) les boutiques et li
 Le choix dépend des goûts cochés (`LIKES`), qui servent aussi à classer les sorties. Les phrases (`PLACES`) ne disent que ce que la carte sait : le type du lieu, son nom, sa distance. Ne jamais y ajouter d'affirmation non vérifiée. Si l'app grandit beaucoup, il faudra préparer ces lieux avec le robot plutôt que d'interroger Overpass depuis chaque téléphone.
 
 Chaque goût a son univers (police, couleurs, forme des boutons) : bloc `[data-t=…]` dans les styles de `docs/index.html`, polices libres dans `docs/fonts/` (licences dans `LICENCES.txt`).
+
+## Gav et « Mon planning » (StreetEZ+)
+
+Dès que l'agenda et les lieux sont chargés, la page Planning propose un week-end prêt (`makeWeekend`, dans `docs/index.html`). Des règles simples, sans IA :
+
+- seulement des sorties dont l'horaire est donné ; un lieu seulement si ses horaires se lisent sans ambiguïté (`openOn`) ;
+- jamais deux sorties en même temps, avec le temps du trajet entre les deux ; deux par jour au maximum avec des enfants ;
+- rien le soir pour qui sort rarement le soir ; rien le 25 décembre ni le 1er janvier.
+
+« Mon planning » reste sur le téléphone. La page porte la mention StreetEZ+ mais rien n'est encore bloqué ni payant. Si une sortie prévue disparaît de l'agenda officiel ou change d'heure, l'app le signale (`news`). Le calendrier passe par un lien Google Agenda ou un fichier `.ics` fabriqué sur place (rappels la veille et 1 h avant) : aucun serveur.
