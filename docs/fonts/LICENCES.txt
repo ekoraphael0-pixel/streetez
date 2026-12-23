@@ -47,3 +47,33 @@ Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fo
 serif.woff2 : literata
 Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata) Literata-Italic[opsz,wght].ttf: Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
 
+
+u-heros.woff2 : bangers
+Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)
+
+u-espace.woff2 : zen-dots
+Copyright 2021 The Dots Project Authors (https://github.com/googlefonts/zen-dots)
+
+u-magie.woff2 : metamorphous
+Copyright (c) 2011, Sorkin Type Co, Reserved Font Name Metamorphous
+
+u-anime.woff2 : dela-gothic-one
+Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+
+u-peur.woff2 : creepster
+Copyright (c) 2011, Font Diner, Inc, Reserved Font Name Creepster
+
+u-famille.woff2 : chewy (Apache 2.0)
+Licence Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+
+u-rire.woff2 : bowlby-one
+Copyright (c) 2011 by vernon adams, Reserved Font Names Bowlby, Bowlby One
+
+u-polar.woff2 : special-elite (Apache 2.0)
+Licence Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+
+u-action.woff2 : anton
+Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+
+u-coeur.woff2 : playfair-display
+Copyright 2017 The Playfair Display Project Authors, Reserved Font Name Playfair Display
