@@ -24,6 +24,7 @@ from zoneinfo import ZoneInfo
 
 from . import datatourisme, hours
 from .categorize import LLMEnricher, rule_based
+from .prix import prix_annonce
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "docs", "data")
@@ -213,6 +214,9 @@ def main():
                 ev["family"] = ev["family"] or extra["family"]
             ev.pop("types", None)
             text = ev.pop("description")
+            prix = prix_annonce(ev["title"] + "\n" + text)
+            if prix:
+                ev["price"] = prix
             if len(text) > 180:  # au-delà du résumé
                 texts[ev["id"]] = text
                 ev["more"] = 1
